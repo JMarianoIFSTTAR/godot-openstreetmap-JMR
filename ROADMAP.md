@@ -42,8 +42,10 @@ Evolution outlook for the JMR fork of godot-openstreetmap (Godot 4.2).
 - R7 — Keep the `testing/` gdUnit4 suite (geometry and OSM helper tests) green
   under the pinned Godot 4.2.x and extend its coverage to the full pipeline:
   OSM parse → `.twm`, straight skeleton and roof meshing, HTTP queue.
-  Justification: the headless test scaffold is in place but coverage stops at
-  pure helpers and a first green run still depends on a Godot 4.2 binary.
+  Justification: the headless scaffold now runs green (validated with the
+  nixpkgs `godot` package, which tracks 4.7.x, since no 4.2 build ships there)
+  but coverage still stops at pure helpers and the target 4.2.x is not yet
+  re-validated end to end.
 - R8 — Wire a CI pipeline (Godot 4.2 headless: import, test suite, simple-demo
   boot) to run on every push and PR. Justification: regressions (such as the
   broken vehicle demo state) are currently only caught by manual runs.

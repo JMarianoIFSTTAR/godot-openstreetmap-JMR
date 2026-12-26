@@ -12,6 +12,13 @@ The suite runs headless, no display needed:
 ./testing/run_tests.sh
 ```
 
+An alternative with Nix (the nixpkgs `godot` package tracks Godot 4.7.x, so it
+runs the suite on a newer engine than the project target):
+
+```bash
+nix shell nixpkgs#godot --command bash -c 'GODOT_BIN=godot ./testing/run_tests.sh'
+```
+
 If Godot is not on `PATH`, point the runner to a binary:
 
 ```bash
@@ -27,6 +34,18 @@ The runner:
 3. writes the log to `testing/results/tests.log`.
 
 Exit code is `0` only when every test passes.
+
+## Validated run
+
+The suite was run headless on 2026-12-26 with `nix shell nixpkgs#godot` (Godot
+`4.7.2.stable.nixpkgs`): **23/23 test cases passed, exit code 0** (test suites
+`test_geometry.gd` and `test_osm.gd`). No test exercises network, file or scene
+access, so the run is deterministic. This run also surfaced a genuine Godot 3
+leftover in `addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove`
+→ `remove_at` in `triangulate_polygon`), which was fixed so the suite passes.
+
+The project target remains Godot 4.2.x; a confirmation run on that version is
+still pending (see TODO T16).
 
 ## What is covered
 

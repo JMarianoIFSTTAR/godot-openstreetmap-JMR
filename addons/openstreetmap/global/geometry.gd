@@ -82,7 +82,7 @@ func triangulate_polygon(polygon):
 			triangles.append(vertices[i])
 			triangles.append(vertices[(i+new_s-1) % new_s])
 			triangles.append(vertices[(i+1) % new_s])
-			vertices.remove(i)
+			vertices.remove_at(i)
 			if vertices.size() < 3:
 				break
 		if s == vertices.size():

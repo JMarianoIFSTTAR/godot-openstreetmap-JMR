@@ -24,14 +24,14 @@ func test_tile_size_is_about_611_meters() -> void:
 
 
 func test_pos2tile_origin() -> void:
-	var tile := osm.pos2tile(0.0, 0.0)
+	var tile: Vector2 = osm.pos2tile(0.0, 0.0)
 	assert_float(tile.x).is_equal_approx(N / 2.0, 1e-3)
 	assert_float(tile.y).is_equal_approx(N / 2.0, 1e-3)
 
 
 func test_tile2pos_top_left_corner() -> void:
 	# tile (0,0) is the Web-Mercator top-left corner
-	var pos := osm.tile2pos(0, 0)
+	var pos: Vector2 = osm.tile2pos(0, 0)
 	assert_float(pos.x).is_equal_approx(-180.0, 1e-4)
 	assert_float(pos.y).is_equal_approx(85.0511287798, 1e-5)
 
@@ -39,15 +39,15 @@ func test_tile2pos_top_left_corner() -> void:
 func test_pos2tile_roundtrip() -> void:
 	# pairs are (lon, lat), both within the Web-Mercator validity range
 	for lon_lat in [[9.1008, 48.7419], [151.21, -33.86], [0.0, 0.0], [-74.0, 40.7128], [30.0, 60.0]]:
-		var tile := osm.pos2tile(lon_lat[0], lon_lat[1])
-		var back := osm.tile2pos(tile.x, tile.y)
+		var tile: Vector2 = osm.pos2tile(lon_lat[0], lon_lat[1])
+		var back: Vector2 = osm.tile2pos(tile.x, tile.y)
 		assert_float(back.x).is_equal_approx(lon_lat[0], 1e-3)
 		assert_float(back.y).is_equal_approx(lon_lat[1], 1e-3)
 
 
 func test_way_center_is_average() -> void:
 	var pts := [Vector2(0, 0), Vector2(2, 0), Vector2(2, 2)]
-	var c := osm.way_center(pts)
+	var c: Vector2 = osm.way_center(pts)
 	assert_float(c.x).is_equal_approx(4.0 / 3.0, 1e-6)
 	assert_float(c.y).is_equal_approx(2.0 / 3.0, 1e-6)
 

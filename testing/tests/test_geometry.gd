@@ -42,39 +42,39 @@ func test_polygon_is_convex_cw_square_is_false() -> void:
 func test_fix_polygon_drops_closing_vertex() -> void:
 	# first == last: the duplicate closing vertex is removed
 	var closed := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(0, 0)]
-	var fixed := geometry.fix_polygon(closed)
+	var fixed: Array = geometry.fix_polygon(closed)
 	assert_int(fixed.size()).is_equal(4)
 	assert_float(geometry.polygon_area(fixed)).is_equal_approx(1.0, 1e-6)
 
 
 func test_fix_polygon_keeps_open_ring_untouched() -> void:
 	var open_ring := SQUARE.duplicate()
-	var fixed := geometry.fix_polygon(open_ring)
+	var fixed: Array = geometry.fix_polygon(open_ring)
 	assert_int(fixed.size()).is_equal(4)
 
 
 func test_triangulate_polygon_square_emits_two_triangles() -> void:
-	var idx := geometry.triangulate_polygon(SQUARE)
+	var idx: PackedInt32Array = geometry.triangulate_polygon(SQUARE)
 	# (n - 2) triangles * 3 indices for n = 4
 	assert_int(idx.size()).is_equal(6)
 
 
 func test_triangulated_area_matches_polygon_area() -> void:
-	var idx := geometry.triangulate_polygon(SQUARE)
+	var idx: PackedInt32Array = geometry.triangulate_polygon(SQUARE)
 	assert_float(geometry.triangles_area(SQUARE, idx)).is_equal_approx(1.0, 1e-6)
 
 
 func test_clamp_polygon_fully_inside_is_unchanged() -> void:
 	var rect := Rect2(Vector2(0, 0), Vector2(2, 2))
-	var clamped := geometry.clamp_polygon(SQUARE.duplicate(), rect)
+	var clamped: PackedVector2Array = geometry.clamp_polygon(SQUARE.duplicate(), rect)
 	assert_float(geometry.polygon_area(clamped)).is_equal_approx(1.0, 1e-6)
 
 
 func test_clamp_polygon_partial_overlap_area() -> void:
 	# square [0,1]^2 clipped to x in [0.5, 1.5]: intersection area is 0.5
 	var rect := Rect2(Vector2(0.5, 0.0), Vector2(1.0, 1.0))
-	var clamped := geometry.clamp_polygon(SQUARE.duplicate(), rect)
-	var area := geometry.polygon_area(clamped)
+	var clamped: PackedVector2Array = geometry.clamp_polygon(SQUARE.duplicate(), rect)
+	var area: float = geometry.polygon_area(clamped)
 	assert_float(absf(area)).is_equal_approx(0.5, 1e-6)
 	for p in clamped:
 		assert_bool(p.x >= 0.5 - 1e-6).is_true()
@@ -83,8 +83,8 @@ func test_clamp_polygon_partial_overlap_area() -> void:
 
 func test_clamp_polygon_partial_area_and_bounds() -> void:
 	var rect := Rect2(Vector2(0, 0), Vector2(0.5, 0.5))
-	var clamped := geometry.clamp_polygon(SQUARE.duplicate(), rect)
-	var area := geometry.polygon_area(clamped)
+	var clamped: PackedVector2Array = geometry.clamp_polygon(SQUARE.duplicate(), rect)
+	var area: float = geometry.polygon_area(clamped)
 	assert_float(absf(area)).is_equal_approx(0.25, 1e-6)
 	for p in clamped:
 		assert_bool(p.x >= -1e-6 and p.x <= 0.5 + 1e-6).is_true()
@@ -92,7 +92,7 @@ func test_clamp_polygon_partial_area_and_bounds() -> void:
 
 
 func test_straight_skeleton_square() -> void:
-	var faces := geometry.create_straight_skeleton(SQUARE.duplicate())
+	var faces: Array = geometry.create_straight_skeleton(SQUARE.duplicate())
 	# one face per polygon edge
 	assert_int(faces.size()).is_equal(4)
 	for face in faces:
