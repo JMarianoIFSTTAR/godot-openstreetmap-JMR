@@ -16,7 +16,7 @@ func process_queue():
 				print("Downloading "+request.file+" from "+request.url)
 				break
 			else:
-				print("Cannot download "+request.url)
+				push_error("Cannot download "+request.url)
 				queue.pop_front()
 
 func download(url, file, object, method, args):
@@ -44,6 +44,6 @@ func _on_HTTPRequest_completed(result, response_code, headers, body):
 		for a in request.actions:
 			a.object.callv(a.method, a.args)
 	else:
-		print("HTTP request for "+request.url+" failed")
+		push_error("HTTP request for "+request.url+" failed")
 	queue.pop_front()
 	process_queue()

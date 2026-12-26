@@ -76,7 +76,10 @@ func load_twm(twm_file_name, osm_file_name):
 				break
 			file.close()
 		set_state("Converting")
+		var t_convert = Time.get_ticks_usec()
 		osm.gen_twm(osm_file_name, twm_file_name, x, y)
+		print("[osm] convert tile %d_%d in %.1f ms" % [x, y, (Time.get_ticks_usec()-t_convert)/1000.0])
+	var t_load = Time.get_ticks_usec()
 	set_state("Loading")
 	#
 	# Read buildings
@@ -141,6 +144,7 @@ func load_twm(twm_file_name, osm_file_name):
 		if c.has_method("update_data"):
 			c.update_data(data)
 	get_parent().generate_ground_texture(self)
+	print("[osm] load tile %d_%d in %.1f ms" % [x, y, (Time.get_ticks_usec()-t_load)/1000.0])
 	set_state("Ready")
 
 func set_ground_texture(t):
@@ -166,5 +170,3 @@ func fill_multimesh(array, parent, mesh):
 	multimesh.set_aabb(AABB(Vector3(0, 0, 0), Vector3(osm.TILE_SIZE, 1, osm.TILE_SIZE)))
 	multimesh_instance.set_multimesh(multimesh)
 
-func _on_Viewport_tree_exiting():
-	print("Viewport exits tree")

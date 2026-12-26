@@ -18,7 +18,6 @@ func _ready():
 
 func set_target_pos(pos):
 	var abs_pos = get_node("../Map").reference_position + Vector2(pos.x, pos.z)/osm.TILE_SIZE
-	print("Moving to "+str(Vector2(abs_pos.x, abs_pos.y)))
 	game_state.set_var("Player/Position/X", abs_pos.x)
 	game_state.set_var("Player/Position/Y", abs_pos.y)
 	game_state.write()

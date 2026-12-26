@@ -5,7 +5,6 @@ const variables_file_name = "user://savedata.bin"
 var variables = { "Player/Position/X": 0.0, "Player/Position/Y": 0.0 }
 
 func _ready():
-	print("game state ready")
 	read()
 
 # user configuration

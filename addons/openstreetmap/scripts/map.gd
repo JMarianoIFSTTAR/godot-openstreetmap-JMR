@@ -22,7 +22,6 @@ func tile_order(t1, t2):
 	return tile_distance(t1) < tile_distance(t2)
 
 func set_center(p):
-	print("Setting center to "+str(p))
 	var map_pos = reference_position + p/osm.TILE_SIZE
 	var _x = int(map_pos.x)
 	var _y = int(map_pos.y)
@@ -69,6 +68,7 @@ func generate_ground_texture(o):
 	if ground_texture_queue.size() == 1:
 		while !ground_texture_queue.is_empty():
 			var object = ground_texture_queue.front()
+			var t_texture = Time.get_ticks_usec()
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			$GroundTextureGenerator/DrawGround.data = object.data
 			await get_tree().process_frame # await get_tree().idle_frame
@@ -79,4 +79,5 @@ func generate_ground_texture(o):
 			target_texture.create_from_image(viewport_texture.get_image())
 			# target_texture.flags = Texture.FLAG_MIPMAPS | Texture.FLAG_FILTER
 			object.set_ground_texture(target_texture)
+			print("[osm] ground texture tile %d_%d in %.1f ms" % [object.x, object.y, (Time.get_ticks_usec()-t_texture)/1000.0])
 			ground_texture_queue.pop_front()

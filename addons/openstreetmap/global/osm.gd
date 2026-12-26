@@ -6,10 +6,6 @@ const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 const TWM_ID      = 7938
 const TWM_VERSION = 4
 
-func _ready():
-	print(TILE_SIZE)
-	pass
-
 func pos2tile(lon, lat):
 	var n = 1 << ZOOM
 	var x = n * (lon / 360.0 + 0.5)
@@ -37,7 +33,7 @@ func is_valid(f):
 				break
 			elif name == "osm":
 				return true
-	print("Incorrect OSM file "+f)
+	push_error("Incorrect OSM file "+f)
 	DirAccess.remove_absolute(f)
 	return false
 
@@ -75,7 +71,7 @@ func gen_twm(in_file, out_file, x, y):
 				pos *= osm.TILE_SIZE
 				var id = parser.get_named_attribute_value("id")
 				if nodes.has(id):
-					print("Duplicate node "+id)
+					push_warning("tile "+str(x)+"_"+str(y)+": duplicate node "+id)
 				nodes[id] = pos
 				stack.back().pos = pos
 			elif name == "way":
@@ -160,7 +156,7 @@ func gen_twm(in_file, out_file, x, y):
 						if geometry.polygon_has_problems(grassland_nodes) == 0:
 							grasslands.append(grassland_nodes)
 						else:
-							print("grassland polygon has problems")
+							push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
 				elif stack.back().type == "water":
 					var water_nodes = stack.back().nodes
 					if water_nodes.front() == water_nodes.back():

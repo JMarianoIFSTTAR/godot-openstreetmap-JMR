@@ -15,10 +15,6 @@ static func polygon_has_problems(polygon):
 			var p = Geometry2D.segment_intersects_segment(polygon[i], polygon[(i+1) % s], polygon[j], polygon[(j+1) % s])
 			if p != null:
 				problems += 1
-				print(p)
-				#print("problem: "+str(i)+"-"+str((i+1)%s)+" intersects "+str(j)+"-"+str((j+1) % s)+"   "+str((polygon[(i+1) % s]-polygon[j]).length()))
-	if problems > 0:
-		print("polygon has "+str(problems)+" problems")
 	return problems
 
 static func polygon_is_convex(polygon):
