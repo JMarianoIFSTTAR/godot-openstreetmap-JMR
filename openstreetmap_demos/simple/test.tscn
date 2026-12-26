@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://b1rkltcvp3i7t"]
+[gd_scene load_steps=23 format=3 uid="uid://b1rkltcvp3i7t"]
 
 [ext_resource type="Script" path="res://openstreetmap_demos/simple/test.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://pmgtsmqeruxd" path="res://openstreetmap_demos/simple/camera.tscn" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/road_sides.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/grass.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/water.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/parking.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/sport.tscn" id="19"]
 [ext_resource type="PackedScene" uid="uid://bwn11q77t1244" path="res://openstreetmap_demos/demo_interface.tscn" id="12"]
 [ext_resource type="PackedScene" uid="uid://lecy11mwj2sp" path="res://openstreetmap_demos/locations.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/traffic_lights.tscn" id="14"]
@@ -40,7 +42,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 environment = SubResource("2")
 
 [node name="Map" parent="." instance=ExtResource("3")]
-map_objects = [ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")]
+map_objects = [ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("18"), ExtResource("19"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")]
 
 [node name="Ground" type="Area3D" parent="."]
 

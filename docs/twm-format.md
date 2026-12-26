@@ -5,8 +5,12 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 5           (TWM_VERSION)
+version u8  = 12          (TWM_VERSION)
 ```
+
+The byte layout has not changed since v11: v12 only revalidates caches after
+`railway=tram` ways were folded into the `roads` section (see
+[`data-pipeline.md`](data-pipeline.md)).
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -24,9 +28,18 @@ u16  grassland_count
   per polygon: u16 point_count, then point_count × (x, y)
 u16  water_count
   per polygon: u16 point_count, then point_count × (x, y)
+u16  parking_count
+  per polygon: u16 point_count, then point_count × (x, y)
+u16  sport_count
+  per polygon:
+    u8   surface_id             (0 unknown/none, 1 clay, 2 acrylic,
+                                 3 asphalt, 4 artificial turf, 5 grass)
+    u16  point_count
+    f32  point_count × (x, y)
 u16  road_count
   per road:
     u8   lanes
+    u8   parking_aisle_flag        (0 or 1, `service=parking_aisle`)
     u16  node_count
     f32  node_count × (x, y)
 u16  trees_count
@@ -53,7 +66,13 @@ u16  benches_count
 data.buildings       # [ { height: int, points: PackedVector2Array } ]
 data.grass           # [ PackedVector2Array ]
 data.water           # [ PackedVector2Array ]
-data.roads           # [ { width: float, points: PackedVector2Array } ]
+data.parking         # [ PackedVector2Array ]
+data.sport           # [ PackedVector2Array ]
+data.sport_surface   # [ int ], parallel to data.sport: per-polygon surface
+                     #   id (0 unknown, 1 clay, 2 acrylic, 3 asphalt,
+                     #   4 artificial turf, 5 grass)
+data.roads           # [ { width: float, points: PackedVector2Array,
+                     #     parking_aisle: bool } ]
                      #   width = SPLAT_SIZE * lanes / 128  (SPLAT_SIZE = 512)
 data.trees / data.traffic_lights / data.postboxes / data.fountains /
 data.bus_stops / data.street_lamps / data.benches

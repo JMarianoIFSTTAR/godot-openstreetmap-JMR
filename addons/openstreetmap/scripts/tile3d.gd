@@ -98,9 +98,9 @@ func load_twm(twm_file_name, osm_file_name):
 			polygon.append(p)
 		data.buildings.append({ height=height, points=polygon })
 	#
-	# Read and create grasslands and water
+	# Read grasslands, water and parking lots
 	#
-	for area in [ "grass", "water" ]:
+	for area in [ "grass", "water", "parking" ]:
 		data[area] = []
 		var count = file.get_16()
 		for i in range(count):
@@ -113,6 +113,23 @@ func load_twm(twm_file_name, osm_file_name):
 			if polygon.size() > 2:
 				data[area].append(polygon)
 	#
+	# Read sports lots (with per-polygon `surface` id)
+	#
+	data.sport = []
+	data.sport_surface = []
+	var sport_count = file.get_16()
+	for i in range(sport_count):
+		var surf = file.get_8()
+		var polygon = PackedVector2Array()
+		var point_count = file.get_16()
+		for j in range(point_count):
+			var x = file.get_float()
+			var y = file.get_float()
+			polygon.append(Vector2(x, y))
+		if polygon.size() > 2:
+			data.sport.append(polygon)
+			data.sport_surface.append(surf)
+	#
 	# Read and create roads
 	#
 	data.roads = []
@@ -121,6 +138,7 @@ func load_twm(twm_file_name, osm_file_name):
 	var roads_normals = []
 	for i in range(roads_count):
 		var lanes = file.get_8()
+		var is_parking_aisle = file.get_8() != 0
 		var line = PackedVector2Array()
 		var point_count = file.get_16()
 		for j in range(point_count):
@@ -128,7 +146,7 @@ func load_twm(twm_file_name, osm_file_name):
 			var y = file.get_float()
 			var point = Vector2(x, y)
 			line.append(point)
-		data.roads.append( { width = SPLAT_SIZE*lanes/128, points = line } )
+		data.roads.append( { width = SPLAT_SIZE*lanes/128, points = line, parking_aisle = is_parking_aisle } )
 	#
 	# Read and create trees, traffic_lights, postboxes and fountains
 	#

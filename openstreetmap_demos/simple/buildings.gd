@@ -1,6 +1,7 @@
 extends MeshInstance3D
 
-@export var building_height : float = 1.0
+# Metres per storey used to convert the TWM levels to a flat-slab height.
+@export var building_height : float = 3.0
 @export var building_wall_material : Material
 @export var building_roof_material : Material
 
@@ -12,10 +13,10 @@ func update_data(data):
 	# Create buildings
 	#
 	for b in data.buildings:
-		var _height = b.height
 		var polygon = b.points
-		flat_roofs.add(polygon, building_height)
-		building_walls.add(polygon, null, building_height, 0.5, 0, 0.25)
+		var h = b.height * building_height
+		flat_roofs.add(polygon, h)
+		building_walls.add(polygon, null, h, 0.5, 0, 0.25)
 	building_walls.add_to_mesh(generated_mesh, building_wall_material)
 	flat_roofs.add_to_mesh(generated_mesh, building_roof_material)
 	call_deferred("on_updated", generated_mesh)

@@ -23,6 +23,26 @@ func _draw():
 	if data.has("grass"):
 		for g in data.grass:
 			draw_colored_polygon(g, Color(0, 1, 0), empty_vec2_array, null) # Careful: antialiasing 
+	if data.has("parking"):
+		for p in data.parking:
+			draw_colored_polygon(p, Color(0.72, 0.72, 0.74), empty_vec2_array, null) # Careful: antialiasing
+	if data.has("sport"):
+		for i in range(data.sport.size()):
+			var s = data.sport[i]
+			var col = Color(0.3, 0.62, 0.31)
+			if data.has("sport_surface"):
+				match data.sport_surface[i]:
+					osm.SURFACE_CLAY:
+						col = Color(0.78, 0.52, 0.36)
+					osm.SURFACE_ACRYLIC:
+						col = Color(0.25, 0.5, 0.8)
+					osm.SURFACE_ASPHALT:
+						col = Color(0.45, 0.45, 0.48)
+					osm.SURFACE_ARTIFICIAL_TURF:
+						col = Color(0.25, 0.55, 0.3)
+					osm.SURFACE_GRASS:
+						col = Color(0.3, 0.7, 0.3)
+			draw_colored_polygon(s, col, empty_vec2_array, null) # Careful: antialiasing
 	if data.has("buildings"):
 		for g in data.buildings:
 			draw_colored_polygon(g.points, Color(0, 0, 0), empty_vec2_array, null) # Careful: antialiasing 

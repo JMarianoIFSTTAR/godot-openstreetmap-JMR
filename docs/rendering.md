@@ -10,7 +10,7 @@ The demos mount (approximately, they differ slightly):
 
 | Demo | map_objects |
 |---|---|
-| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, stones (details), traffic lights, bus stops, street lamps, benches (objects) |
+| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects) |
 | car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider |
 | third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider |
 
@@ -44,7 +44,10 @@ referenced anywhere and is dead code.
 
 - `lane_width` (default 1.5) per lane + `border_width` (default 0);
 - `road_height` 0.001 above ground;
-- normals are averaged from adjacent segments for clean miter joins.
+- normals are averaged from adjacent segments for clean miter joins;
+- closed rings (OSM `junction=roundabout`/`circular`) are smoothed with two
+  Chaikin subdivision iterations so few-node roundabouts read as round; open
+  polylines keep the exact OSM points.
 
 The road width coming from the data is `SPLAT_SIZE · lanes / 128`
 (512 → `4 · lanes` units) and is scaled down again for the flat colour stamp:
@@ -62,6 +65,11 @@ the demo center). The `simple` environment (`test.tscn`) uses
 previous 0.2 the ambient light crushed shadowed geometry, so the road fill
 read as near-black whatever its albedo.
 
+**Tramway alignments** (`railway=tram`) are folded into `data.roads` (see
+[`data-pipeline.md`](data-pipeline.md)): they appear as thin 1-lane road
+ribbons with the regular road material — a deliberate simplification, with no
+dedicated scene or material yet.
+
 ## Buildings and roofs
 
 `buildings.gd` (MeshInstance3D) builds one mesh per tile:
@@ -77,10 +85,48 @@ read as near-black whatever its albedo.
   (`hue` from `polygon[0].x + polygon[0].y`);
 - wall/roof materials are exported per scene.
 
-## Water and grass
+The **simple** demo uses its own flat-slab renderer
+(`openstreetmap_demos/simple/buildings.gd`): no roofs, one box per footprint at
+`building_height × levels` (default 3 m/storey).
 
-`zones_poly.gd` (MeshInstance3D) triangulates the water/grass polygons
-(`zone` export: `Grass`/`Water`) into a flat mesh at `height = 0.001`.
+## Water, grass, parking and sports lots
+
+`zones_poly.gd` (MeshInstance3D) triangulates the water/grass/parking/sport
+polygons (`zone` export: `Grass`/`Water`/`Parking`/`Sport`) into a flat mesh at
+the per-scene `height` (0.02 in the `simple` demo). The parking surfaces
+(`amenity=parking` footprints) share the same pipeline; the `simple` demo adds
+a dedicated `parking.tscn` with a neutral concrete material, and the ground
+splatmap stamps them light grey (`draw_ground.gd`).
+
+Sports facilities (`leisure=stadium`, `pitch`, `sports_centre`,
+`sports_hall`) are carried as `data.sport` and rendered the same way:
+`simple/sport.tscn` uses a grass-green material, and the ground splatmap
+stamps them mid-green (darker than the bright `grass` green).
+
+**Court surfaces** are identified per polygon through the `surface` tag
+(`data.sport_surface[]`, parallel to `data.sport`): tennis courts for instance
+are tagged `sport=tennis` + `surface=clay|acrylic|asphalt`. `sport.tscn`
+exposes `surface_materials` (indexed by surface id minus one) and the splatmap
+stamps the same palette:
+
+| surface id | OSM `surface=` | colour |
+|---|---|---|
+| 0 | — / unknown | default green |
+| 1 | `clay` | terracotta |
+| 2 | `acrylic` | blue |
+| 3 | `asphalt` | grey |
+| 4 | `artificial_turf` | dark green |
+| 5 | `grass` | light green |
+
+## Parking aisles
+
+Roads tagged `service=parking_aisle` are carried through the TWM as
+`data.roads[].parking_aisle`. `roads_poly.gd` renders them:
+
+- **narrower** than regular roads of the same lane count
+  (`parking_aisle_width_scale = 0.5`, default);
+- with the **`parking_aisle_material`** export when set (the `simple` demo
+  provides a darker grey), otherwise the regular `material`.
 
 ## Street objects
 

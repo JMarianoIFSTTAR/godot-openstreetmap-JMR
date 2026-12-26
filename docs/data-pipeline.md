@@ -113,12 +113,31 @@ fountains, bus stops, street lamps, benches).
 | `building` (any value) | `buildings` | extruded volume + roof |
 | `landuse=grass` **or** `natural=grassland` | `grass` | flat grass zone |
 | `natural=water`, `waterway=*` **or** `water=*` | `water` | flat water plane |
-| `highway=*` (any value) | `roads` | road ribbon along the polyline |
+| `amenity=parking` (closed way) | `parking` | flat parking-lot surface |
+| `leisure=stadium`, `pitch`, `sports_centre` **or** `sports_hall` | `sport` | flat sports surface |
+| `highway=*` (except `footway`, `path`) | `roads` | road ribbon along the polyline |
+
+Pedestrian paths are deliberately **not represented**: `highway=footway` and
+`highway=path` ways are skipped (they were previously drawn as thin road
+ribbons). `highway=pedestrian`, `steps`, `cycleway`, `track`, … are still kept.
+
+Tramway alignments (`railway=tram`) are currently **folded into the roads**
+section: they run through the same pipeline as `highway=*` and are rendered as
+thin (default 1-lane) road ribbons, visually identical to the smallest
+streets. This is a deliberate simplification — the OSM data also carries
+`railway=tram_stop` nodes and `electrified=contact_line`, which a dedicated
+section could exploit later (see [`rendering.md`](rendering.md)).
 
 Supporting attributes:
 
 - `lanes` on a highway sets the road width (`SPLAT_SIZE·lanes/128`, default
   1 lane);
+- `service=parking_aisle` on a `highway=service` marks the road
+  (`data.roads[].parking_aisle`): renderers may draw it narrower and with a
+  distinct material (see [`rendering.md`](rendering.md));
+- `surface` on a sport way (clay, acrylic, asphalt, artificial turf, grass)
+  sets the per-polygon surface id (`data.sport_surface[]`), used to paint the
+  court with a surface-specific colour;
 - `height` (metres) sets the building height, converted to levels
   (`round(height / 3)`); it takes priority over `building:levels`;
 - `building:levels` sets the building height in levels; when absent or `< 1`,
@@ -130,7 +149,7 @@ Spatial rules:
 - building: kept when its centroid is inside the tile;
 - road: kept when at least one of its nodes is inside the tile;
 - water: the polygon is clamped to the tile rect;
-- grassland: kept unconditionally.
+- grassland, parking, sport: kept unconditionally.
 
 #### Rendering choices (see [`rendering.md`](rendering.md))
 

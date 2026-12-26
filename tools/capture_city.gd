@@ -9,9 +9,9 @@ extends SceneTree
 
 var frames_wait = 0
 var frames_settle = 0
-var max_frames = 2400
+var max_frames = 900
 var scene_root = null
-var cam = null
+var cam3d = null
 var view_set = false
 var out_path = "/tmp/opencode/render_city.png"
 
@@ -29,12 +29,13 @@ func _process(_delta: float) -> bool:
 	if frames_wait < max_frames:
 		return false
 	if not view_set:
-		# The demo rig (Camera > RotateY > RotateX > Camera3D) already looks
-		# straight down over the map origin; raise it and magnify a bit to get
-		# a wider bird's-eye shot. zoom/look_at are Camera3D-only members.
-		cam = scene_root.get_node("Camera/RotateY/RotateX/Camera")
-		cam.position.y = 400
-		cam.zoom = 1.4
+		# The demo rig looks straight down over the city center already; zoom out
+		# through camera.gd's API (camera.set_perspective(60, zoom, zoom*750) and
+		# repositioning), then raise the Camera3D a bit for a wider bird's-eye shot.
+		var cam_root = scene_root.get_node("Camera")
+		cam_root.set_zoom(2.2)
+		cam3d = cam_root.get_node("RotateY/RotateX/Camera")
+		cam3d.position.y = 320
 		view_set = true
 		frames_settle = 0
 	frames_settle += 1

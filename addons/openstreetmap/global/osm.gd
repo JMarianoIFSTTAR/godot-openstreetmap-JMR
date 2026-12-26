@@ -4,10 +4,17 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 6
+const TWM_VERSION = 13
 
 # Storey height used to convert the OSM `height` tag (in metres) to levels.
 const STOREY_HEIGHT_M = 3.0
+
+# `surface` tag ids carried per sport polygon in the TWM (0 = unknown/none).
+const SURFACE_CLAY = 1
+const SURFACE_ACRYLIC = 2
+const SURFACE_ASPHALT = 3
+const SURFACE_ARTIFICIAL_TURF = 4
+const SURFACE_GRASS = 5
 
 func pos2tile(lon, lat):
 	var n = 1 << ZOOM
@@ -49,6 +56,8 @@ func gen_twm(in_file, out_file, x, y):
 	var houses = [ ]
 	var grasslands = [ ]
 	var water = [ ]
+	var parkings = [ ]
+	var sports = [ ]
 	var roads = [ ]
 	var trees = [ ]
 	var rocks = [ ]
@@ -57,6 +66,9 @@ func gen_twm(in_file, out_file, x, y):
 	var bus_stops = [ ]
 	var street_lamps = [ ]
 	var benches = [ ]
+	# Way geometry kept by id so that multipolygon relations (which come after
+	# the ways and reference them) can assemble their outer rings.
+	var way_points = { }
 	var stack = [ ]
 	var count = 0
 	var last_node
@@ -86,6 +98,19 @@ func gen_twm(in_file, out_file, x, y):
 				stack.back().type = "none"
 				last_node = null
 				last_node2 = null
+			elif name == "relation":
+				stack.back().id = parser.get_named_attribute_value("id")
+				stack.back().members = [ ]
+				stack.back().type = "none"
+				last_node = null
+				last_node2 = null
+			elif name == "member":
+				# Members belong to the enclosing relation element.
+				stack[stack.size()-2].members.append({
+					type = parser.get_named_attribute_value("type"),
+					ref = parser.get_named_attribute_value("ref"),
+					role = parser.get_named_attribute_value("role")
+				})
 			elif name == "nd":
 				var node = nodes[parser.get_named_attribute_value("ref")]
 				if last_node == null || (node-last_node).length() > 2:
@@ -124,8 +149,21 @@ func gen_twm(in_file, out_file, x, y):
 					stack[stack.size()-2].type = "grassland"
 				elif k == "natural" && v == "water" || k == "waterway" || k == "water":
 					stack[stack.size()-2].type = "water"
+				elif k == "amenity" && v == "parking":
+					stack[stack.size()-2].type = "parking"
+				elif k == "leisure" && (v == "stadium" || v == "pitch" || v == "sports_centre" || v == "sports_hall"):
+					stack[stack.size()-2].type = "sport"
 				elif k == "highway":
+					if v != "footway" && v != "path":
+						stack[stack.size()-2].type = "road"
+				elif k == "railway" && v == "tram":
+					# Tramway alignments are rendered as thin roads (simplification:
+					# same pipeline, no dedicated section yet).
 					stack[stack.size()-2].type = "road"
+				elif k == "service":
+					stack[stack.size()-2].service = v
+				elif k == "surface":
+					stack[stack.size()-2].surface = v
 				elif k == "lanes":
 					stack[stack.size()-2].lanes = int(v)
 				elif k == "building:levels":
@@ -138,32 +176,10 @@ func gen_twm(in_file, out_file, x, y):
 			# Operations that must be executed when exiting an XML node
 			if stack.back().name == "way":
 				var way_nodes = stack.back().nodes
+				# Keep the (processed) geometry for multipolygon relations.
+				way_points[stack.back().id] = way_nodes
 				if stack.back().type == "building":
-					var building_nodes = geometry.fix_polygon(way_nodes)
-					if rect.has_point(way_center(building_nodes)):
-						var area = geometry.polygon_area(way_nodes)
-						if area < 0:
-							area = -area
-						else:
-							geometry.reverse_polygon(way_nodes)
-						var height = building_levels(
-							stack.back().get("height", 0),
-							stack.back().get("height_m", 0.0),
-							area)
-						if height > 0 && geometry.polygon_has_problems(building_nodes) == 0:
-							var fixed_nodes
-							for i in range(10):
-								var retry = false
-								fixed_nodes = [ ]
-								for n in building_nodes:
-									fixed_nodes.append(n+0.1*Vector2(randf(), randf()))
-								var skeleton = geometry.create_straight_skeleton(building_nodes)
-								for p in skeleton:
-									if Geometry2D.triangulate_polygon(p).size() == 0:
-										retry = true
-								if !retry:
-									break
-							buildings.append({ height = height, polygon = fixed_nodes})
+					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 				elif stack.back().type == "grassland":
 					var grassland_nodes = geometry.fix_polygon(way_nodes)
 					if true || rect.has_point(way_center(grassland_nodes)):
@@ -177,6 +193,23 @@ func gen_twm(in_file, out_file, x, y):
 						water_nodes = geometry.clamp_polygon(water_nodes, rect)
 						if water_nodes.size() > 0:
 							water.append(water_nodes)
+				elif stack.back().type == "parking":
+					var parking_nodes = geometry.fix_polygon(way_nodes)
+					if true || rect.has_point(way_center(parking_nodes)):
+						if geometry.polygon_has_problems(parking_nodes) == 0:
+							parkings.append(parking_nodes)
+						else:
+							push_warning("tile "+str(x)+"_"+str(y)+": parking polygon has problems")
+				elif stack.back().type == "sport":
+					var sport_nodes = geometry.fix_polygon(way_nodes)
+					if true || rect.has_point(way_center(sport_nodes)):
+						if geometry.polygon_has_problems(sport_nodes) == 0:
+							sports.append({
+								points = sport_nodes,
+								surface = surface_id(stack.back().get("surface", ""))
+							})
+						else:
+							push_warning("tile "+str(x)+"_"+str(y)+": sport polygon has problems")
 				elif stack.back().type == "road":
 					var road_nodes = way_nodes
 					var visible = false
@@ -188,7 +221,23 @@ func gen_twm(in_file, out_file, x, y):
 						var lanes = 1
 						if stack.back().has("lanes"):
 							lanes = stack.back().lanes
-						roads.append( { nodes = road_nodes, lanes = lanes } )
+						var aisle = stack.back().get("service", "") == "parking_aisle"
+						roads.append( { nodes = road_nodes, lanes = lanes, parking_aisle = aisle } )
+			elif stack.back().name == "relation":
+				# Multipolygon relations with a `building` tag: extrude each
+				# `outer` member way as a solid building (inner rings / courts
+				# are ignored by design). This covers stadiums, hospitals,
+				# schools, courtyarded blocks, etc. whose footprint lives on a
+				# relation instead of a plain way.
+				if stack.back().type == "building":
+					for m in stack.back().members:
+						if m.type != "way" || m.role != "outer":
+							continue
+						if !way_points.has(m.ref):
+							# Member way outside this tile: skip the ring.
+							continue
+						add_building(buildings, rect, way_points[m.ref].duplicate(),
+							stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 			stack.pop_back()
 	var out = FileAccess.open(out_file,FileAccess.WRITE)
 	out.store_16(TWM_ID)
@@ -212,9 +261,23 @@ func gen_twm(in_file, out_file, x, y):
 		for v in w:
 			out.store_float(v.x)
 			out.store_float(v.y)
+	out.store_16(parkings.size())
+	for p in parkings:
+		out.store_16(p.size())
+		for v in p:
+			out.store_float(v.x)
+			out.store_float(v.y)
+	out.store_16(sports.size())
+	for s in sports:
+		out.store_8(s.surface)
+		out.store_16(s.points.size())
+		for v in s.points:
+			out.store_float(v.x)
+			out.store_float(v.y)
 	out.store_16(roads.size())
 	for r in roads:
 		out.store_8(r.lanes)
+		out.store_8(1 if r.parking_aisle else 0)
 		out.store_16(r.nodes.size())
 		for v in r.nodes:
 			out.store_float(v.x)
@@ -227,6 +290,22 @@ func gen_twm(in_file, out_file, x, y):
 	store_list(out, street_lamps)
 	store_list(out, benches)
 	out.close()
+
+## Resolve a `surface` tag (of a sport way) to a TWM surface id.
+## 0 = unknown/none (rendered with the default sport material).
+func surface_id(surface: String) -> int:
+	match surface:
+		"clay":
+			return SURFACE_CLAY
+		"acrylic":
+			return SURFACE_ACRYLIC
+		"asphalt":
+			return SURFACE_ASPHALT
+		"artificial_turf":
+			return SURFACE_ARTIFICIAL_TURF
+		"grass":
+			return SURFACE_GRASS
+	return 0
 
 ## Resolve a building height in levels: prefer the OSM `height` tag (metres,
 ## converted with STOREY_HEIGHT_M), then `building:levels`, then a fallback
@@ -244,6 +323,35 @@ func way_center(points):
 	for p in points:
 		c += p
 	return c / points.size()
+
+## Extrude a closed footprint ring (a `building` way or a multipolygon
+## `building` relation outer ring) into a solid building appended to
+## `buildings`. `height_storeys` is the OSM `building:levels` value (0 when
+## absent), `height_m` the OSM `height` value in metres (0.0 when absent).
+func add_building(buildings, rect, ring, height_storeys, height_m):
+	var building_nodes = geometry.fix_polygon(ring)
+	if !rect.has_point(way_center(building_nodes)):
+		return
+	var area = geometry.polygon_area(ring)
+	if area < 0:
+		area = -area
+	else:
+		geometry.reverse_polygon(ring)
+	var height = building_levels(height_storeys, height_m, area)
+	if height > 0 && geometry.polygon_has_problems(building_nodes) == 0:
+		var fixed_nodes
+		for i in range(10):
+			var retry = false
+			fixed_nodes = [ ]
+			for n in building_nodes:
+				fixed_nodes.append(n+0.1*Vector2(randf(), randf()))
+			var skeleton = geometry.create_straight_skeleton(building_nodes)
+			for p in skeleton:
+				if Geometry2D.triangulate_polygon(p).size() == 0:
+					retry = true
+			if !retry:
+				break
+		buildings.append({ height = height, polygon = fixed_nodes})
 
 func add_item(list, item, min_dist):
 	for i in list:
