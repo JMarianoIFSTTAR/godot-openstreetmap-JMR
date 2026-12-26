@@ -6,8 +6,6 @@ number.
 
 ## P1 — Runtime correctness
 
-- T1. Replace the Godot 3 `object.instance()` calls with `instantiate()` in
-  `addons/openstreetmap/global/factory.gd` and `addons/openstreetmap/buildings.gd`.
 - T2. Guard `_on_HTTPRequest_completed` against an empty queue in
   `addons/openstreetmap/global/http.gd` (it dereferences `queue.front()`
   unconditionally; `map.set_center`'s `http.cancel()` already reaches this
