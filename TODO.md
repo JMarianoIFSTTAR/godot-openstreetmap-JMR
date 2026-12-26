@@ -58,17 +58,8 @@ number.
 
 ## P3 — Broken assets and cleanup
 
-- T7. Delete the tracked temporary file `addons/openstreetmap/materials/groD8F4.tmp`.
-- T8. Remove the orphan foliage scenes (`tree1.tscn`, `tree2.tscn`, `fern.tscn`,
-  `pine_tree.tscn`) in `addons/openstreetmap/objects/` or commit the missing
-  textures of the `objects/foliage/` directory they reference.
 - T9. Remove or repair `openstreetmap_demos/car/objects/foliage/scene.tscn`,
   which references the absent, gitignored `scene.dae`.
-- T10. Remove the unreferenced scenes and assets (`objects/zombie`,
-  `objects/street_lamp`, `objects/traffic_light`, `objects/door`, the duplicate
-  `materials/ground.shader`).
-- T11. Add `.godot/` and `*.tmp` to `.gitignore` so editor cache and temporary
-  files stay out of the repository.
 - T12. Align the version string in `project.godot` (`config/name` reads
   "v4.1.2") with the declared Godot 4.2 feature set.
 - T17. Restore or delete `openstreetmap_demos/simple/objects/tri6.mtl`, which

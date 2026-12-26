@@ -27,8 +27,8 @@
   - root scenes/scripts (`.gd` + `.tscn`): `buildings`, `ground`, `objects`,
     `roads_poly`, `zones_poly`, `collider`, `details`, `multi_mesh`,
     `draw_ground`, `map`, `tile3d`.
-  - `materials/`, `textures/`, `objects/` (trees, zombie, street lamps…) and
-    `tools/` (geometry debug scenes `polygon_clamp_test`, `skeleton_test`,
+  - `materials/`, `textures/`, `objects/` (scatter textures and materials),
+    and `tools/` (geometry debug scenes `polygon_clamp_test`, `skeleton_test`,
     `map2polygons`).
 - `openstreetmap_demos/` — `menu.tscn` (main scene), `locations`/`cities.json`
   (location picker), `demo_interface` (FPS / back-to-menu overlay), and the
