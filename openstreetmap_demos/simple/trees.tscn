@@ -6,5 +6,6 @@
 [node name="MultiMesh" index="0" instance=ExtResource( 1 )]
 
 mesh = ExtResource( 2 )
+size = 2.0
 
 

@@ -80,7 +80,12 @@ positions from the data:
 - instances are reused across tiles per `objects`/`multi_mesh` pools.
 
 `multi_mesh.gd` (MultiMeshInstance3D) renders the same object positions as a
-MultiMesh — used by `trees.tscn` in several demos.
+MultiMesh — used by `trees.tscn` in several demos:
+
+- `size` export (0.1–10, default 1.0) scales every instance uniformly around
+  the exported value, with a deterministic per-instance variance of ±20%
+  derived from the position, so the same trees keep their size on reload.
+  Set it on the wrapper scene, e.g. `size = 2.0` doubles the trees.
 
 ## Detail particles
 

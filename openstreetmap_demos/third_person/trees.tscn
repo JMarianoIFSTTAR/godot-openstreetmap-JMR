@@ -7,5 +7,6 @@
 
 _sections_unfolded = [ "Geometry" ]
 mesh = ExtResource( 2 )
+size = 2.0
 
 
