@@ -39,6 +39,8 @@ number.
   files stay out of the repository.
 - T12. Align the version string in `project.godot` (`config/name` reads
   "v4.1.2") with the declared Godot 4.2 feature set.
+- T16. Install a Godot 4.2.x binary and run `testing/run_tests.sh` until the
+  `testing` suite reports all tests passing (green run).
 
 ## P3 — Optional
 

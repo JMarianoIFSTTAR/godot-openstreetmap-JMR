@@ -4,3 +4,6 @@
 *.scn
 *~
 *.kra
+.godot/
+*.tmp
+testing/results/

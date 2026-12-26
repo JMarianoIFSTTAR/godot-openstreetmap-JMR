@@ -39,11 +39,11 @@ Evolution outlook for the JMR fork of godot-openstreetmap (Godot 4.2).
 
 ## 4. Testing and quality infrastructure
 
-- R7 — Introduce a headless-runnable test suite (`testing/`) covering the
-  geometry and tile pipeline: OSM parse → `.twm`, `fix_polygon`, straight
-  skeleton, triangulation, roof meshing, HTTP queue. Justification: the only
-  checks today are two visual tool scenes (`tools/`) without assertions; none
-  of the recovery fixes are guarded by tests.
+- R7 — Keep the `testing/` gdUnit4 suite (geometry and OSM helper tests) green
+  under the pinned Godot 4.2.x and extend its coverage to the full pipeline:
+  OSM parse → `.twm`, straight skeleton and roof meshing, HTTP queue.
+  Justification: the headless test scaffold is in place but coverage stops at
+  pure helpers and a first green run still depends on a Godot 4.2 binary.
 - R8 — Wire a CI pipeline (Godot 4.2 headless: import, test suite, simple-demo
   boot) to run on every push and PR. Justification: regressions (such as the
   broken vehicle demo state) are currently only caught by manual runs.

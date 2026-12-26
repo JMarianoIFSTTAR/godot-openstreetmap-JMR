@@ -44,3 +44,7 @@ ssl/certificates="res://ca-certificates.crt"
 
 quality/filters/msaa=1
 environment/default_environment="res://default_env.tres"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
