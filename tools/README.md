@@ -1,0 +1,57 @@
+# tools/
+
+Diagnostics and validation scripts for the **openstreetmap addon** demo
+(`openstreetmap_demos/simple`): OSM tile cache, TWM conversion, and checks of
+relations (multipolygon buildings), stadiums, tramways and sports surfaces.
+
+They were extracted from ad-hoc `/tmp` scratch scripts used while building
+TWM v13 (building relations) and are kept here because they are reusable.
+
+## Data locations
+
+The OSM/TWM tile cache lives in the project's user data directory:
+
+```
+user://tiles3d/osm      # raw OSM downloads (per tile)
+user://tiles3d/twm      # converted TWM binaries (one per tile)
+```
+
+On Linux with the default project name this is
+`~/.local/share/godot/app_userdata/godot-openstreetmap v4.1.2/tiles3d`.
+Every Python tool accepts the tiles directory as `--tiles <dir>` (or the
+`OSM_TILES3D` environment variable) and otherwise falls back to that default.
+
+## Godot headless invocations
+
+The GDScript tools must run from the project root so that the `osm` and
+`geometry` autoloads are available. They look the `osm` autoload up from the
+tree (`root.get_node`) instead of the global identifier, which is not injected
+for the main script in `-s` mode. Example command line:
+
+```sh
+M=/nix/store/<...>-mesa-26.3.2/lib
+godot --headless --path . -s res://tools/convert_twm.gd -- 33410 22127
+```
+
+(the `-M/LD_LIBRARY_PATH` bits are only needed on the host Nix setup that
+lacks system-wide GL/EGL; on a normal desktop install plain `godot` works).
+
+## Tools
+
+| Tool | Kind | Purpose |
+|------|------|---------|
+| `convert_twm.gd` | GDScript | Regenerate TWM tiles from the cached OSM files with the current `osm.TWM_VERSION`. No args = every cached tile; `-- x y` = a single tile. |
+| `capture_city.gd` | GDScript | Headless-ish offscreen screenshot of the demo: instances `simple/test.tscn`, waits for tiles, snaps a bird's-eye view, saves the PNG (arg or default path). |
+| `twm_inspect.py` | Python | Binary TWM reader: prints layout/section counts and, in table mode, per-tile statistics (version, buildings, roads, sports, max polygon size). |
+| `osm_relations.py` | Python | Scans the OSM cache for `building=*` multipolygon relations: count, outer/inner ring distribution, `building:levels`/`height` presence, examples. |
+| `check_stadium.py` | Python | Locates where a building ring (way id, e.g. the Stade du Hainaut `138266077`) ends up in the TWM cache and lists the matching extruded building(s). |
+| `check_tram.py` | Python | Reports where `railway=tram` ways are stored (stats over the cache + per-tile OSM↔TWM geometry match). Ways crossing a tile boundary are clipped in the TWM, so an exact match is only expected for ways fully inside the tile. |
+
+Fast facts used by the validators (keep in sync with the addon):
+
+- Tile size at z16: `TILE_LOCAL = 256 * 156412 / 2**16 ≈ 610.98` (metres).
+- TWM header: `u16 id=7938, u8 version`; sections: buildings
+  (`u8 height, u16 n, n×(f32,f32)`), grasslands, water, parkings, then sports
+  (`u8 surface, ...`), roads (`u8 lanes, u8 parking_aisle, ...`), then 7
+  point-cloud lists (trees, rocks, post boxes, fountains, bus stops, street
+  lamps, benches).
