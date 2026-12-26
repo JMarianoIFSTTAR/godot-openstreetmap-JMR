@@ -15,7 +15,7 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	assert_int(osm.TWM_VERSION).is_equal(5)
+	assert_int(osm.TWM_VERSION).is_equal(6)
 
 
 func test_tile_size_is_about_611_meters() -> void:
@@ -64,3 +64,22 @@ func test_add_item_keeps_far_points() -> void:
 	osm.add_item(list, Vector2(0, 0), 0.5)
 	osm.add_item(list, Vector2(5, 5), 0.5)
 	assert_int(list.size()).is_equal(2)
+
+
+func test_building_levels_height_tag_takes_priority() -> void:
+	# height=12 m -> 4 storeys, even when building:levels says 2
+	assert_int(osm.building_levels(2, 12.0, 96.0)).is_equal(4)
+
+
+func test_building_levels_falls_back_to_levels_tag() -> void:
+	assert_int(osm.building_levels(3, 0.0, 96.0)).is_equal(3)
+
+
+func test_building_levels_area_fallback() -> void:
+	# 96 m² footprint -> floor(0.75*sqrt(sqrt(96))) = 2 levels
+	assert_int(osm.building_levels(0, 0.0, 96.0)).is_equal(2)
+
+
+func test_building_levels_zero_without_height() -> void:
+	# no tags -> area fallback, which may be 0 for tiny footprints
+	assert_int(osm.building_levels(0, 0.0, 1.0)).is_equal(0)

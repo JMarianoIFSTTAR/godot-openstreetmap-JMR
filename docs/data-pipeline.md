@@ -119,6 +119,8 @@ Supporting attributes:
 
 - `lanes` on a highway sets the road width (`SPLAT_SIZE·lanes/128`, default
   1 lane);
+- `height` (metres) sets the building height, converted to levels
+  (`round(height / 3)`); it takes priority over `building:levels`;
 - `building:levels` sets the building height in levels; when absent or `< 1`,
   the height is derived from the footprint area
   (`floor(0.75·sqrt(sqrt(area)))`, minimum 1 level).

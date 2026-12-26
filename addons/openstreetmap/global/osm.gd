@@ -4,7 +4,10 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 5
+const TWM_VERSION = 6
+
+# Storey height used to convert the OSM `height` tag (in metres) to levels.
+const STOREY_HEIGHT_M = 3.0
 
 func pos2tile(lon, lat):
 	var n = 1 << ZOOM
@@ -127,6 +130,8 @@ func gen_twm(in_file, out_file, x, y):
 					stack[stack.size()-2].lanes = int(v)
 				elif k == "building:levels":
 					stack[stack.size()-2].height = int(v)
+				elif k == "height" && v.is_valid_float():
+					stack[stack.size()-2].height_m = float(v)
 		elif type == XMLParser.NODE_ELEMENT_END:
 			pop_item = true
 		if pop_item:
@@ -141,11 +146,10 @@ func gen_twm(in_file, out_file, x, y):
 							area = -area
 						else:
 							geometry.reverse_polygon(way_nodes)
-						var height = 0
-						if stack.back().has("height"):
-							height = stack.back().height
-						if int(height) < 1:
-							height = floor(0.75*sqrt(sqrt(area)))
+						var height = building_levels(
+							stack.back().get("height", 0),
+							stack.back().get("height_m", 0.0),
+							area)
 						if height > 0 && geometry.polygon_has_problems(building_nodes) == 0:
 							var fixed_nodes
 							for i in range(10):
@@ -223,6 +227,17 @@ func gen_twm(in_file, out_file, x, y):
 	store_list(out, street_lamps)
 	store_list(out, benches)
 	out.close()
+
+## Resolve a building height in levels: prefer the OSM `height` tag (metres,
+## converted with STOREY_HEIGHT_M), then `building:levels`, then a fallback
+## derived from the footprint area. The fallback may return 0 for tiny
+## footprints; callers skip those buildings (unchanged behaviour).
+func building_levels(levels: int, height_m: float, area: float) -> int:
+	if height_m > 0.0:
+		return int(round(height_m / STOREY_HEIGHT_M))
+	if levels >= 1:
+		return levels
+	return int(floor(0.75 * sqrt(sqrt(area))))
 
 func way_center(points):
 	var c = Vector2(0, 0)
