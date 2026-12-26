@@ -10,9 +10,6 @@ number.
   `addons/openstreetmap/global/http.gd` (it dereferences `queue.front()`
   unconditionally; `map.set_center`'s `http.cancel()` already reaches this
   path when a download is in flight).
-- T3. Point `openstreetmap_demos/car/materials/mat_building_wall.tres` at the
-  existing `mat_building_wall.gdshader` (the `.shader` path it references no
-  longer exists).
 - T4. Port `addons/openstreetmap/scripts/render_ground.gd` to Godot 4
   (`Geometry.triangulate_polygon` → `Geometry2D.triangulate_polygon`,
   `PoolVector2Array` → `PackedVector2Array`).
@@ -53,8 +50,6 @@ number.
 
 ## P3 — Broken assets and cleanup
 
-- T9. Remove or repair `openstreetmap_demos/car/objects/foliage/scene.tscn`,
-  which references the absent, gitignored `scene.dae`.
 - T12. Align the version string in `project.godot` (`config/name` reads
   "v4.1.2") with the declared Godot 4.2 feature set.
 - T17. Restore or delete `openstreetmap_demos/simple/objects/tri6.mtl`, which
