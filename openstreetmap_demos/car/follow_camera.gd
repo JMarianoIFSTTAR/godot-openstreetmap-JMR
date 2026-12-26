@@ -42,9 +42,11 @@ func _physics_process(dt):
 	set_transform(t)
 
 func _ready():
+	# Godot 4 class names: the vehicle is a VehicleBody3D, which inherits
+	# RigidBody3D; there is no "RigidBody" class anymore.
 	var node = self
 	while node != null:
-		if node.is_class("RigidBody"):
+		if node.is_class("RigidBody3D"):
 			collision_exception.append(node.get_rid())
 			break
 		else:
