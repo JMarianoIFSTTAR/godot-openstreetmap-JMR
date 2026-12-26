@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=8 format=2]
 
-[ext_resource path="res://openstreetmap_demos/car/materials/mat_building_wall.shader" type="Shader" id=1]
+[ext_resource path="res://openstreetmap_demos/car/materials/mat_building_wall.gdshader" type="Shader" id=1]
 [ext_resource path="res://openstreetmap_demos/car/materials/interior.png" type="Texture" id=2]
 [ext_resource path="res://openstreetmap_demos/car/materials/MarekCompositeWall00003.png" type="Texture" id=3]
 [ext_resource path="res://openstreetmap_demos/car/materials/244.jpg" type="Texture" id=4]
