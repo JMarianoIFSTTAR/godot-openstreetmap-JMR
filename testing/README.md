@@ -43,6 +43,25 @@ opening the project this way (Godot 4.7.x) makes the editor rewrite
 `config/features` to `"4.7"` in `project.godot`; the project target stays
 4.2.x, so revert that one-line change before committing.
 
+Once the editor is open and the gdUnit4 plugin is loaded (`Loading GdUnit4 Plugin
+success`), open **Project → Test Runner** (Ctrl+Shift+F5) and press the run-all
+button: the suites execute live in the running editor and results stream into
+the panel. The same session can be triggered from the shell against the open
+editor (the editor runs a GdUnit TCP server, port 31002): write
+`addons/gdUnit4/GdUnitRunner.cfg` with the test cases and server port — exactly
+what the run-all button does — then spawn the client runner headless (plain
+`godot --no-window` crashes on hosts with mismatched host GL, so use headless,
+which still talks to the editor over TCP):
+
+```bash
+godot --headless --path . res://addons/gdUnit4/src/core/runners/GdUnitTestRunner.tscn
+```
+
+Independently of the panel, every session writes a machine-readable verdict to
+`<project>/reports/report_1/results.xml` (JUnit XML: `tests`, `failures`,
+`errors`, `skipped` counts). Both `reports/` and `GdUnitRunner.cfg` are
+gitignored runtime artifacts.
+
 The runner:
 
 1. runs a Godot `--import` pass so the `.godot` cache and the global script

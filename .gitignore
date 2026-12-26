@@ -8,3 +8,7 @@
 *.tmp
 *.uid
 testing/results/
+
+# gdUnit4 runtime artifacts (rewritten on every editor test session)
+addons/gdUnit4/GdUnitRunner.cfg
+reports/
