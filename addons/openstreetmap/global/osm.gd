@@ -4,7 +4,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 13
+const TWM_VERSION = 14
 
 # Storey height used to convert the OSM `height` tag (in metres) to levels.
 const STOREY_HEIGHT_M = 3.0
@@ -146,20 +146,26 @@ func gen_twm(in_file, out_file, x, y):
 				if k == "building":
 					stack[stack.size()-2].type = "building"
 				elif k == "landuse" && v == "grass" || k == "natural" && v == "grassland":
-					stack[stack.size()-2].type = "grassland"
+					if stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "grassland"
 				elif k == "natural" && v == "water" || k == "waterway" || k == "water":
-					stack[stack.size()-2].type = "water"
+					if stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "water"
 				elif k == "amenity" && v == "parking":
-					stack[stack.size()-2].type = "parking"
+					if stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "parking"
 				elif k == "leisure" && (v == "stadium" || v == "pitch" || v == "sports_centre" || v == "sports_hall"):
-					stack[stack.size()-2].type = "sport"
+					if stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "sport"
 				elif k == "highway":
-					if v != "footway" && v != "path":
-						stack[stack.size()-2].type = "road"
+					if v != "footway" && v != "path" && stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "road"
 				elif k == "railway" && v == "tram":
 					# Tramway alignments are rendered as thin roads (simplification:
-					# same pipeline, no dedicated section yet).
-					stack[stack.size()-2].type = "road"
+					# same pipeline, no dedicated section yet). Keep building wins:
+					# a building way must never be downgraded to a road.
+					if stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "road"
 				elif k == "service":
 					stack[stack.size()-2].service = v
 				elif k == "surface":

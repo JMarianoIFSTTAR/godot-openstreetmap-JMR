@@ -5,12 +5,16 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 12          (TWM_VERSION)
+version u8  = 14          (TWM_VERSION)
 ```
 
-The byte layout has not changed since v11: v12 only revalidates caches after
-`railway=tram` ways were folded into the `roads` section (see
-[`data-pipeline.md`](data-pipeline.md)).
+Cache revalidation history: v11 and v12 shared the same byte layout (v12
+revalidated caches after `railway=tram` ways were folded into the `roads`
+section); v13 added multipolygon buildings, parkings, sports surfaces and
+road ribbons while keeping the layout; v14 does not change the layout either
+but revalidates caches after `building` was made to win over
+`leisure`/`parking`/`highway` in the tag chain (a `building=*` way keeps its
+`type = "building"` no matter the tag order).
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,

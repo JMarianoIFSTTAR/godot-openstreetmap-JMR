@@ -70,7 +70,11 @@ vertex_color_is_srgb = false
 params_diffuse_mode = 0
 params_specular_mode = 0
 params_blend_mode = 0
-params_cull_mode = 2
+# Roof faces must render from above. In Godot 3 this value meant "double
+# sided"; Godot 4.7 passes the number through, where it means CULL_BACK and
+# culls every roof (rings are stored clockwise) -> walls-only "torus". Use
+# the Godot 4 value for CULL_DISABLED (0).
+params_cull_mode = 0
 params_depth_draw_mode = 0
 params_line_width = 1.0
 params_point_size = 1.0
