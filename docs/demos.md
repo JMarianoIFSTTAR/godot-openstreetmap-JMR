@@ -10,7 +10,9 @@ three buttons (`simple`, `car`, `third_person`) that call
 
 A `CanvasLayer` overlay shown in every demo:
 
-- an **FPS** label (`Performance.TIME_FPS`, updated every physics frame);
+- a **profiler label** updated every physics frame: `FPS | ms/frame | draw
+  calls | nodes | static MB` (`Performance.TIME_FPS`, `TIME_PROCESS`,
+  `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, `OBJECT_NODE_COUNT`, `MEMORY_STATIC`);
 - a **back-to-menu** button (`_on_BackToMenu_pressed` → `menu.tscn`).
 
 ### `locations.tscn` (location picker)
