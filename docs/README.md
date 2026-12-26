@@ -18,7 +18,7 @@ derived from the actual source code of this repository.
 | Document | Contents |
 |---|---|
 | [`tiles-and-coordinates.md`](tiles-and-coordinates.md) | Zoom, `TILE_SIZE`, lat/lon ↔ tile ↔ local conversions. |
-| [`data-pipeline.md`](data-pipeline.md) | Per-tile lifecycle: HTTP download → OSM XML → `.twm` → 3D tile, cache layout, tile states. |
+| [`data-pipeline.md`](data-pipeline.md) | Per-tile lifecycle: HTTP download → OSM XML → `.twm` → 3D tile, cache layout, tile states, and the **OSM element coverage** (which OSM tags become Godot objects). |
 | [`twm-format.md`](twm-format.md) | Binary layout of the custom `.twm` tile format. |
 | [`rendering.md`](rendering.md) | How each tile is drawn: splatmap ground, roads, buildings, water/grass, street objects, colliders. |
 

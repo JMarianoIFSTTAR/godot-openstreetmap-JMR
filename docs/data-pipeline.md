@@ -73,22 +73,80 @@ Before converting, the OSM file is scanned with `XMLParser`:
   [`tiles-and-coordinates.md`](tiles-and-coordinates.md));
 - **ways**: node chains are de-duplicated and collinear intermediate points
   (> 2 px, angle < 0.1 rad) are dropped;
-- **classification** by tags:
-  - `building` → building, height from `building:levels` else
-    `floor(0.75·sqrt(sqrt(area)))`, minimum 1 level, roofs via straight
-    skeleton (up to 10 jitter retries when triangulation fails);
-  - `landuse=grass` / `natural=grassland` → grass polygon;
-  - `natural=water` / `waterway` / `water` → water polygon (clamped to the
-    tile rect);
-  - `highway` → road polyline with `lanes` (default 1);
-  - point features inside the tile: `natural=tree`, `crossing=traffic_signals`
-    (stored as "rocks"), `amenity=post_box`, `amenity=fountain|drinking_water`;
-    points closer than a minimum distance are dropped.
+- **classification** by tags — the full mapping, spatial rules and the
+  elements that are *not* represented live in
+  [OSM element coverage](#osm-element-coverage) below.
 - buildings get a jittered copy of the footprint (deterministic pseudo-random
   seed offset) before skeleton generation.
 
 The result is written as a `.twm` file — binary layout in
 [`twm-format.md`](twm-format.md).
+
+### OSM element coverage
+
+Only `node` and `way` elements are read; OSM **relations** (e.g.
+`multipolygon`) are ignored. Everything is laid out on a **flat ground
+plane**: there is no terrain elevation / DEM input. Elements are kept only
+when they intersect the tile (per-feature rules below).
+
+#### Point features (node tags)
+
+| OSM tag | `.twm` section (`data.*`) | Godot output |
+|---|---|---|
+| `natural=tree` | `trees` | trees |
+| `crossing=traffic_signals` | `traffic_lights` (stored as "rocks" internally) | traffic lights |
+| `amenity=post_box` | `postboxes` | postboxes |
+| `amenity=fountain` **or** `amenity=drinking_water` | `fountains` | fountains |
+
+A point is kept only if it lies inside the tile rect, and `add_item` drops
+points closer than a minimum distance: `0.05` tile units for trees and
+traffic lights, `0.5` for postboxes and fountains.
+
+#### Way features (way tags)
+
+| OSM tags | `.twm` section (`data.*`) | Godot output |
+|---|---|---|
+| `building` (any value) | `buildings` | extruded volume + roof |
+| `landuse=grass` **or** `natural=grassland` | `grass` | flat grass zone |
+| `natural=water`, `waterway=*` **or** `water=*` | `water` | flat water plane |
+| `highway=*` (any value) | `roads` | road ribbon along the polyline |
+
+Supporting attributes:
+
+- `lanes` on a highway sets the road width (`SPLAT_SIZE·lanes/128`, default
+  1 lane);
+- `building:levels` sets the building height in levels; when absent or `< 1`,
+  the height is derived from the footprint area
+  (`floor(0.75·sqrt(sqrt(area)))`, minimum 1 level).
+
+Spatial rules:
+
+- building: kept when its centroid is inside the tile;
+- road: kept when at least one of its nodes is inside the tile;
+- water: the polygon is clamped to the tile rect;
+- grassland: kept unconditionally.
+
+#### Rendering choices (see [`rendering.md`](rendering.md))
+
+- building height `< 4` levels → treated as a small house with a **sloped**
+  gable/hip roof; otherwise a **flat roof** with
+  `building_level_height = 6` per level;
+- the roof silhouette comes from the straight skeleton computed at conversion
+  time (up to 10 jitter retries when the triangulation fails);
+- deterministic colors: the building hue derives from its first footprint
+  vertex.
+
+#### Not represented
+
+- relations / multipolygons (holes, multi-part areas);
+- terrain elevation — everything sits on the flat ground plane;
+- labels and names (streets, places) — no text rendering;
+- POIs other than the four point feature types above;
+- the `details` particles (grass blades, stones) are procedural decorations
+  seeded by the ground splatmap, not OSM data;
+- the `WATER_HEIGHT` / `ROAD_HEIGHT` / `GRASS_HEIGHT` constants declared in
+  `tile3d.gd` are currently **unused** — the flat layers use per-renderer
+  heights.
 
 ## Step 4 — loading (`load_twm`)
 
