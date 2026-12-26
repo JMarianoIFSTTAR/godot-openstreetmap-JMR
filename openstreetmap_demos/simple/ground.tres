@@ -5,7 +5,7 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_0utmu")
-shader_parameter/albedo = Color(0.439216, 1, 0.345098, 1)
+shader_parameter/albedo = Color(0.62, 0.6, 0.58, 1)
 shader_parameter/specular = 0.5
 shader_parameter/metallic = null
 shader_parameter/roughness = 0.808

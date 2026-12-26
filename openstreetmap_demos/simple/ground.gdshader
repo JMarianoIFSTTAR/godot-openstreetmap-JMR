@@ -47,7 +47,12 @@ void vertex() {
 void fragment() {
 	vec2 base_uv = UV;
 	float p = clamp(perlin(base_uv, vec2(4.0), 10, 0.8), 0.0, 1.0);
-	ALBEDO = 0.5*vec3(0.3-p, 1.0, p);
+	// Urban surface tone (openstreetmap-carto built-up area, ~#D9D0C9),
+	// slightly darkened so the light road fill (#F7FABF) stays readable.
+	// The perlin term keeps a soft mottled concrete look; real parks are
+	// drawn on top by grass.tscn.
+	float m = 0.1*(p-0.5);
+	ALBEDO = vec3(0.62, 0.60, 0.58)*(1.0+m);
 	float metallic_tex = dot(texture(texture_metallic,base_uv),metallic_texture_channel);
 	METALLIC = metallic_tex * metallic;
 	float roughness_tex = dot(texture(texture_roughness,base_uv),roughness_texture_channel);
