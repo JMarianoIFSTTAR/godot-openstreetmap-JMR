@@ -1,14 +1,69 @@
-![Logo](https://github.com/RodZill4/godot-openstreetmap/raw/master/screenshot.png)
+![Logo](screenshot.png)
 
 # godot-openstreetmap
-Rendering 3d scenes from openstreetmap data...
 
-## Restoration steps
-- renewing the ca-certificates.crt file
-- Updating all gdscripts, using new classname/method conventions
-- Updating all shaders, renaming them to .gdshader
+3D rendering of OpenStreetMap data in Godot 4. Fork of
+`github.com/RodZill4/godot-openstreetmap`, restored to run under Godot 4.2.x.
 
-## As of now
-- **simple demo** is working although unstable
-- **vehicle demo** has lots of outdated shader problems, irrelevant to fix
-- **third person demo** has character animation problems, irrelevant to fix
+## Object / Objectives
+
+- Fetch OSM extracts tile by tile over the network and convert them to a custom
+  binary format (`.twm`).
+- Build 3D tiles procedurally: ground texture, roads, water, grass, buildings
+  (with roofs generated from a straight skeleton), street objects and detail
+  particles.
+- Provide three demo scenes reachable from a main menu, plus a location picker.
+
+## Structure
+
+- `project.godot` — Godot 4.2 project (main scene `openstreetmap_demos/menu.tscn`;
+  5 autoloads: `osm`, `geometry`, `meshes`, `game_state`, `http`).
+- `addons/openstreetmap/` — the rendering engine / addon:
+  - `global/` — autoload scripts: `osm.gd` (OSM XML → `.twm`), `geometry.gd`
+    (polygon fixing, straight skeleton, triangulation), `meshes.gd` (ArrayMesh
+    builders), `http.gd` (HTTP download queue), `game_state.gd` (save/state).
+  - `scripts/` — `tile3d.gd` (per-tile fetch/load), `map.gd` (tile grid,
+    ground-texture generation), `render_ground.gd`.
+  - root scenes/scripts (`.gd` + `.tscn`): `buildings`, `ground`, `objects`,
+    `roads_poly`, `zones_poly`, `collider`, `details`, `multi_mesh`,
+    `draw_ground`, `map`, `tile3d`.
+  - `materials/`, `textures/`, `objects/` (trees, zombie, street lamps…) and
+    `tools/` (geometry debug scenes `polygon_clamp_test`, `skeleton_test`,
+    `map2polygons`).
+- `openstreetmap_demos/` — `menu.tscn` (main scene), `locations`/`cities.json`
+  (location picker), `demo_interface` (FPS / back-to-menu overlay), and the
+  three demos: `simple/` (working), `car/` (vehicle, broken), `third_person/`
+  (character, broken).
+- `ca-certificates.crt` — TLS bundle used for network requests; `default_env.tres`
+  (sky/environment); `LICENSE` (MIT, © 2017 Rodolphe Suescun).
+
+## State
+
+- **Godot 4.2** (`config/features=PackedStringArray("4.2")`); the version string
+  in `config/name` still reads `v4.1.2`.
+- **Simple demo** runs, although documented by the author as "working although
+  unstable" (default teleport to lat/lon (48.7419, 9.1008), zoom 16).
+- **Vehicle (car/) and third-person demos are known-broken** (outdated shader
+  problems / character animation problems) but are still listed in the main
+  menu.
+- Git: branch `master`, up to date with `origin`, clean working tree, 30
+  commits, last change 2024-06-23.
+- Notable leftovers: Godot 3-era APIs in places (`object.instance()`,
+  `PoolVector2Array`, `Geometry.triangulate_polygon`), plain-HTTP OSM download,
+  a disabled save system (`game_state.set_var` is a no-op), broken resource
+  references (e.g. `mat_building_wall.shader`, addon foliage textures), a
+  tracked temporary file, and large binary assets in Git history (~66 MB
+  worktree, ~50 MB `.git`).
+
+## Usage
+
+1. Open the project with **Godot 4.2.x** and run the main scene (F5).
+2. Pick a demo. The simple demo downloads OSM data on demand: an internet
+   connection is required on first view of an area.
+3. Tile data is cached under `user://` (`tiles3d/osm/…`, `tiles3d/twm/…`); the
+   TLS bundle is shipped in `ca-certificates.crt` and must be renewed when it
+   expires or if certificates change.
+
+## License
+
+MIT License — see `LICENSE` (upstream © 2017 Rodolphe Suescun).
