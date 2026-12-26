@@ -10,7 +10,8 @@ number.
   `addons/openstreetmap/global/factory.gd` and `addons/openstreetmap/buildings.gd`.
 - T2. Guard `_on_HTTPRequest_completed` against an empty queue in
   `addons/openstreetmap/global/http.gd` (it dereferences `queue.front()`
-  unconditionally).
+  unconditionally; `map.set_center`'s `http.cancel()` already reaches this
+  path when a download is in flight).
 - T3. Point `openstreetmap_demos/car/materials/mat_building_wall.tres` at the
   existing `mat_building_wall.gdshader` (the `.shader` path it references no
   longer exists).
@@ -23,8 +24,39 @@ number.
   `addons/openstreetmap/global/game_state.gd` (the setter is a no-op flagged
   "THIS BREAKS THE GAME", while `openstreetmap_demos/simple/camera.gd` still
   writes through it).
+- T18. Fix the tile-sort distance in `addons/openstreetmap/scripts/map.gd`
+  (`tile_distance` computes `sqrt(dx)*dx+dy*dy`, NaN for negative offsets).
+- T19. Reset the transform of pooled instances in
+  `addons/openstreetmap/objects.gd` before re-adding them (translate/rotate
+  accumulate across data updates) and bound the pool size.
+- T20. Build the wall triangle strip in `Walls.add()`
+  (`addons/openstreetmap/global/meshes.gd`) from a local copy instead of
+  appending the closing vertex to the caller's polygon.
+- T21. Extrude the collision walls in `addons/openstreetmap/collider.gd` at
+  the building's actual height instead of a fixed 10 m.
 
-## P2 — Broken assets and cleanup
+## P2 — Robustness and performance
+
+- T22. Restrict the worker thread in `addons/openstreetmap/global/background.gd`
+  to CPU-only work and marshal tree-touching calls (`load_twm`) back to the
+  scene thread before re-enabling `background.run` in `scripts/map.gd`.
+- T23. Skip `nd` references to nodes missing from the extract in `gen_twm`
+  (`addons/openstreetmap/global/osm.gd`) instead of indexing `nodes[ref]`
+  directly.
+- T24. Parenthesize the combined `&&`/`||` tag conditions and drop the dead
+  `if true || …` guards in `gen_twm` (`addons/openstreetmap/global/osm.gd`).
+- T25. Make `add_item()` (`addons/openstreetmap/global/osm.gd`) and
+  `polygon_has_problems()` (`addons/openstreetmap/global/geometry.gd`)
+  sub-quadratic (grid bucketing / AABB early exit).
+- T26. Harden the download-buffer rename in
+  `addons/openstreetmap/global/http.gd`
+  (`DirAccess.rename_absolute("user://http_download", …)`) against partial or
+  failed downloads.
+- T27. Fix the camera collision-exception lookup in
+  `openstreetmap_demos/car/follow_camera.gd` (`is_class("RigidBody")` never
+  matches under Godot 4; use `is_class("RigidBody3D")` or a group).
+
+## P3 — Broken assets and cleanup
 
 - T7. Delete the tracked temporary file `addons/openstreetmap/materials/groD8F4.tmp`.
 - T8. Remove the orphan foliage scenes (`tree1.tscn`, `tree2.tscn`, `fern.tscn`,
@@ -44,7 +76,7 @@ number.
 - T16. Pin a Godot 4.2.x binary and confirm the `testing` gdUnit4 suite passes
   on the target version (the nixpkgs package tracks Godot 4.7.x).
 
-## P3 — Optional
+## P4 — Optional
 
 - T13. Extract the shader code embedded in
   `addons/openstreetmap/materials/shader_ground_splat_nm.tres` into an external
