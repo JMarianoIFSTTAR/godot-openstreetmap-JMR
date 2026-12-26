@@ -38,7 +38,7 @@ func update_data(data):
 			if false:
 				for j in range(point_count):
 					polygon[j] -= c
-				var house = house_model.instance()
+				var house = house_model.instantiate()
 				house.polygon = polygon
 				house.height = height
 				house.roof_angle = house_roof_angle
