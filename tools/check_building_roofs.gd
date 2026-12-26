@@ -1,9 +1,21 @@
 extends SceneTree
-# Verify that the buildings stored in a TWM tile triangulate correctly the same
-# way the demo's buildings.gd renders roofs (Geometry2D.triangulate_polygon).
-# A failed/partial triangulation = no roof = walls-only "torus" look.
+# Verify that the building roofs stored in a TWM tile triangulate correctly the
+# same way the demo's buildings.gd renders them: every roof piece emitted by
+# the renderer (full ring, or ring minus contained grass/artificial-turf
+# pitches for open-air stadiums) must triangulate. An untriangulated piece =
+# no roof = walls-only "torus" look.
 #
 # Usage: godot --headless --path . -s res://tools/check_building_roofs.gd -- <x> <y> [<x> <y> ...]
+
+const SURFACE_ARTIFICIAL_TURF = 4
+const SURFACE_GRASS = 5
+const CONTAINMENT = 0.95
+const MIN_BUILDING_SHARE = 0.10
+
+var sport = []
+var sport_surface = []
+var failures = 0
+var partial = 0
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -29,28 +41,138 @@ func _check(x: int, y: int) -> void:
 	var id = f.get_16()
 	var ver = f.get_8()
 	var n_buildings = f.get_16()
-	var failures = 0
-	var partial = 0
+	var buildings = []
 	for i in range(n_buildings):
 		var height = f.get_8()
 		var n = f.get_16()
 		var ring = PackedVector2Array()
 		for j in range(n):
 			ring.append(Vector2(f.get_float(), f.get_float()))
-		var idx = Geometry2D.triangulate_polygon(ring)
-		var expected = max(0, (ring.size() - 2)) * 3
+		buildings.append({ "height": height, "ring": ring })
+	for area in ["grass", "water", "parking"]:
+		for i in range(f.get_16()):
+			var n = f.get_16()
+			for j in range(n):
+				f.get_float()
+				f.get_float()
+	sport = []
+	sport_surface = []
+	for i in range(f.get_16()):
+		var surf = f.get_8()
+		var n = f.get_16()
+		var ring = PackedVector2Array()
+		for j in range(n):
+			ring.append(Vector2(f.get_float(), f.get_float()))
+		if ring.size() > 2:
+			sport.append(ring)
+			sport_surface.append(surf)
+	f.close()
+	failures = 0
+	partial = 0
+	var opened = 0
+	for b in buildings:
+		if _check_roof_parts(b["ring"], b["height"]):
+			opened += 1
+	print("tile %d_%d (v%d): %d buildings, %d roof failures, %d partial, %d opened roofs" % [x, y, ver, n_buildings, failures, partial, opened])
+
+func _check_roof_parts(ring: PackedVector2Array, height: int) -> bool:
+	var parts = _roof_parts(ring)
+	for part in parts:
+		var idx = Geometry2D.triangulate_polygon(part)
+		var expected = max(0, (part.size() - 2)) * 3
 		if idx.size() < expected:
-			var tri_area = _triangles_area(ring, idx)
-			var poly_area = abs(_polygon_area(ring))
+			var tri_area = _triangles_area(part, idx)
+			var poly_area = abs(_polygon_area(part))
 			var coverage = tri_area / poly_area if poly_area > 0 else 0.0
 			if idx.size() == 0:
 				failures += 1
-				print("  FAIL bld h=%d n=%d: triangulate=0 (expected %d)  area=%.0f" % [height, n, expected, poly_area])
+				print("  FAIL bld h=%d n=%d (piece %d pts): triangulate=0 (expected %d)  area=%.0f" % [height, ring.size(), part.size(), expected, poly_area])
 			else:
 				partial += 1
-				print("  PARTIAL bld h=%d n=%d: tris=%d/%d  coverage=%.1f%%  area=%.0f" % [height, n, idx.size(), expected, 100 * coverage, poly_area])
-	print("tile %d_%d (v%d): %d buildings, %d roof failures, %d partial" % [x, y, ver, n_buildings, failures, partial])
-	f.close()
+				print("  PARTIAL bld h=%d n=%d (piece %d pts): tris=%d/%d  coverage=%.1f%%  area=%.0f" % [height, ring.size(), part.size(), idx.size(), expected, 100 * coverage, poly_area])
+	# An "opened" roof is a real hole: the emitted roof area is smaller than the
+	# footprint (the stitched-in pitch is not covered).
+	var roof_area = _polygons_area(parts)
+	return roof_area < abs(_polygon_area(ring)) - 1.0
+
+func _roof_parts(ring: PackedVector2Array) -> Array:
+	# Mirror of the demo's buildings.gd._roof_parts() with the sport section
+	# read from the file directly (no autoloads in -s mode).
+	var parts = [ring]
+	if sport.size() == 0:
+		return parts
+	var ba = abs(_polygon_area(ring))
+	if ba < 400.0:
+		return parts
+	for i in range(sport.size()):
+		if sport_surface[i] != SURFACE_GRASS && sport_surface[i] != SURFACE_ARTIFICIAL_TURF:
+			continue
+		var pitch: PackedVector2Array = sport[i]
+		if !_polygon_aabb(pitch).intersects(_polygon_aabb(ring)):
+			continue
+		var inter_area = _polygons_area(Geometry2D.intersect_polygons(ring, pitch))
+		var pa = abs(_polygon_area(pitch))
+		if pa > 0.0 && inter_area >= CONTAINMENT * pa && inter_area >= MIN_BUILDING_SHARE * ba:
+			var next_parts = []
+			for part in parts:
+				next_parts.append_array(Geometry2D.clip_polygons(part, pitch))
+			parts = next_parts
+	return _solid_roofs(parts, ring)
+
+func _solid_roofs(solids: Array, fallback: PackedVector2Array) -> Array:
+	var positive = []
+	var negative = []
+	for s in solids:
+		if _polygon_area(s) >= 0.0:
+			positive.append(s)
+		else:
+			negative.append(s)
+	if positive.is_empty():
+		return [fallback]
+	if negative.is_empty():
+		return positive
+	var outer = positive[0]
+	for px in positive:
+		if abs(_polygon_area(px)) > abs(_polygon_area(outer)):
+			outer = px
+	var roofs = []
+	for px in positive:
+		if px != outer:
+			roofs.append(px)
+	roofs.append(_stitch_holes(outer, negative))
+	return roofs
+
+func _stitch_holes(outer: PackedVector2Array, holes: Array) -> PackedVector2Array:
+	var poly = outer
+	for hole in holes:
+		poly = _stitch_hole(poly, hole)
+	return poly
+
+func _stitch_hole(outer: PackedVector2Array, hole: PackedVector2Array) -> PackedVector2Array:
+	var best = INF
+	var oi = 0
+	var hi = 0
+	for i in range(outer.size()):
+		for j in range(hole.size()):
+			var d = outer[i].distance_squared_to(hole[j])
+			if d < best:
+				best = d
+				oi = i
+				hi = j
+	var n = outer.size()
+	var m = hole.size()
+	var stitched = PackedVector2Array()
+	for k in range(n + 1):
+		stitched.append(outer[(oi + k) % n])
+	for k in range(m + 1):
+		stitched.append(hole[(hi + k) % m])
+	return stitched
+
+func _polygon_aabb(polygon: PackedVector2Array) -> Rect2:
+	var aabb = Rect2(polygon[0], Vector2.ZERO)
+	for p in polygon:
+		aabb = aabb.expand(p)
+	return aabb
 
 func _polygon_area(ring: PackedVector2Array) -> float:
 	var a = 0.0
@@ -59,6 +181,12 @@ func _polygon_area(ring: PackedVector2Array) -> float:
 		var p2 = ring[i]
 		a += p1.x * p2.y - p1.y * p2.x
 	return 0.5 * a
+
+func _polygons_area(polys) -> float:
+	var a = 0.0
+	for p in polys:
+		a += abs(_polygon_area(p))
+	return a
 
 func _triangles_area(ring: PackedVector2Array, idx: PackedInt32Array) -> float:
 	var a = 0.0
