@@ -44,14 +44,21 @@ opening the project this way (Godot 4.7.x) makes the editor rewrite
 4.2.x, so revert that one-line change before committing.
 
 Once the editor is open and the gdUnit4 plugin is loaded (`Loading GdUnit4 Plugin
-success`), open **Project → Test Runner** (Ctrl+Shift+F5) and press the run-all
-button: the suites execute live in the running editor and results stream into
-the panel. The same session can be triggered from the shell against the open
-editor (the editor runs a GdUnit TCP server, port 31002): write
-`addons/gdUnit4/GdUnitRunner.cfg` with the test cases and server port — exactly
-what the run-all button does — then spawn the client runner headless (plain
-`godot --no-window` crashes on hosts with mismatched host GL, so use headless,
-which still talks to the editor over TCP):
+success`):
+
+- the **run controls** live in the **GdUnit** dock (left side, editor
+  inspector area): the ▶ run-all button, or press **Alt+F7** (run all tests;
+  **Alt+F8** stops the run, **Ctrl+Alt+F5** runs the test under the cursor);
+- results stream into the **gdUnitConsole** bottom panel tab, which appears
+  automatically when a run starts.
+
+The suites execute live in the running editor with that workflow. The same
+session can be triggered from the shell against the open editor (the editor
+runs a GdUnit TCP server, port 31002): write `addons/gdUnit4/GdUnitRunner.cfg`
+with the test cases and server port — exactly what the run-all button does —
+then spawn the client runner headless (plain `godot --no-window` crashes on
+hosts with mismatched host GL, so use headless, which still talks to the editor
+over TCP):
 
 ```bash
 godot --headless --path . res://addons/gdUnit4/src/core/runners/GdUnitTestRunner.tscn
