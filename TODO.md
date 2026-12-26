@@ -52,9 +52,6 @@ number.
   `addons/openstreetmap/global/http.gd`
   (`DirAccess.rename_absolute("user://http_download", …)`) against partial or
   failed downloads.
-- T27. Fix the camera collision-exception lookup in
-  `openstreetmap_demos/car/follow_camera.gd` (`is_class("RigidBody")` never
-  matches under Godot 4; use `is_class("RigidBody3D")` or a group).
 
 ## P3 — Broken assets and cleanup
 
