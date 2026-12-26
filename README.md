@@ -34,6 +34,7 @@
   (location picker), `demo_interface` (FPS / back-to-menu overlay), and the
   three demos: `simple/` (working), `car/` (vehicle, broken), `third_person/`
   (character, broken).
+- `docs/` — the technical documentation (see below).
 - `ca-certificates.crt` — TLS bundle used for network requests; `default_env.tres`
   (sky/environment); `LICENSE` (MIT, © 2017 Rodolphe Suescun).
 
@@ -42,7 +43,8 @@
 - **Godot 4.2** (`config/features=PackedStringArray("4.2")`); the version string
   in `config/name` still reads `v4.1.2`.
 - **Simple demo** runs, although documented by the author as "working although
-  unstable" (default teleport to lat/lon (48.7419, 9.1008), zoom 16).
+  unstable" (default teleport to Valenciennes, lat/lon (50.3579317, 3.5234846),
+  zoom 16).
 - **Vehicle (car/) and third-person demos are known-broken** (outdated shader
   problems / character animation problems) but are still listed in the main
   menu.
@@ -54,6 +56,13 @@
   references (e.g. `mat_building_wall.shader`, addon foliage textures), a
   tracked temporary file, and large binary assets in Git history (~66 MB
   worktree, ~50 MB `.git`).
+
+## Documentation
+
+The `docs/` folder holds the technical documentation:
+[`docs/README.md`](docs/README.md) is the index — architecture, tile and
+coordinate math, the OSM → `.twm` → 3D pipeline, the binary `.twm` format,
+per-tile rendering, the demos, and customization recipes.
 
 ## Usage
 

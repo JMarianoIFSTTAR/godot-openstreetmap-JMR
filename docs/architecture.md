@@ -1,0 +1,87 @@
+# Architecture
+
+## Project layout
+
+```
+project.godot                Godot 4 project; main scene = menu.tscn;
+                             5 autoloads (osm, geometry, meshes, http, game_state)
+addons/openstreetmap/        The rendering addon
+  global/                    Autoload scripts (singletons, see below)
+  scripts/                   map.gd (tile grid), tile3d.gd (per-tile lifecycle),
+                             render_ground.gd (ground texture painting)
+  map.tscn / tile3d.tscn     The two reusable scene templates
+  buildings / roads_poly / zones_poly / ground / objects / multi_mesh /
+  details / collider / draw_ground        Per-tile renderer nodes (.gd + .tscn)
+  materials/ textures/ objects/           Shared assets (materials, textures,
+                             tree/street-lamp/fountain scenes, download sprites)
+  tools/                     Debug scenes: polygon_clamp_test, skeleton_test,
+                             map2polygons
+openstreetmap_demos/         Demos: menu.tscn, locations.tscn, cities.json,
+                             demo_interface.tscn, and simple/ car/ third_person/
+ca-certificates.crt          Shipped TLS bundle (legacy; downloads use plain http)
+LICENSE                      MIT, © 2017 Rodolphe Suescun
+```
+
+## Autoloads (`project.godot`)
+
+| Autoload | Script | Role |
+|---|---|---|
+| `osm` | `global/osm.gd` | OSM XML → `.twm` conversion (`gen_twm`), tile math (`pos2tile`, `tile2pos`), format constants (`ZOOM`, `TILE_SIZE`, `TWM_ID`, `TWM_VERSION`). |
+| `geometry` | `global/geometry.gd` | Polygon utilities: `fix_polygon`, `polygon_is_convex`, `polygon_has_problems`, `polygon_area`, `reverse_polygon`, `clamp_polygon`, `create_straight_skeleton` (roofs). |
+| `meshes` | `global/meshes.gd` | ArrayMesh builders used by the renderers: `BaseMesh`, `Polygons`, `Walls`, `Roofs`, `ConvexRoofs`… |
+| `http` | `global/http.gd` | Serial HTTP download queue (`download`, `cancel`, `process_queue`). |
+| `game_state` | `global/game_state.gd` | Save/load of `user://savedata.bin`. Mostly disabled (`set_var` is a no-op). |
+
+Two more scripts in `global/` are **not registered** and not referenced at
+runtime: `background.gd` (a threaded task queue; its only call site in
+`tile3d.gd` is commented out) and `factory.gd` (an object pool).
+
+## Anatomy of a demo scene
+
+Every demo scene follows the same skeleton:
+
+```
+Node3D                     scene script (simple/test.gd or equivalent)
+├── Camera                 camera rig
+├── WorldEnvironment
+├── Map                    instance of addons/openstreetmap/map.tscn
+│   ├── GroundTextureGenerator   SubViewport 1024×1024 (offscreen)
+│   │   └── DrawGround           Node2D painter (draw_ground.gd)
+│   └── tile_3d_<x>_<y>          instances of tile3d.tscn, one per visible tile
+│       ├── State                billboards: Downloading/Converting/Loading/Waiting
+│       └── <renderers>          instances of the map_objects list (buildings,
+│                                ground, roads, water, grass, objects, collider…)
+├── DirectionalLight
+├── UserInterface           demo_interface.tscn: FPS + back-to-menu button
+└── Locations               locations.tscn: country/city picker + lat/lon display
+```
+
+The addon's own `map.tscn` only contains the `Map` node (script `map.gd`) and
+the `GroundTextureGenerator` sub-viewport. Everything that renders a tile is
+provided **by the demo** through the `map_objects` export.
+
+## Data flow (one tile)
+
+```
+tile needed (map.gd: set_center)
+  │
+  ▼
+tile3d.gd: set_tile(x, y)
+  │  local position := (x,y) − reference_position × TILE_SIZE
+  ▼
+twm cache hit ?  ──yes──▶  load_twm() → render
+  │ no
+osm cache hit ?  ──yes──▶  osm.gen_twm(osm → twm) → load_twm()
+  │ no
+http.download(url)  ──▶  api.openstreetmap.org/api/0.6/map?bbox=…
+  ▼
+OSM XML saved → validate (osm.is_valid) → gen_twm → load_twm
+```
+
+The `.twm` binary holds all geometry for one tile; the renderer children
+(`map_objects`) consume it through `update_data(data)` and build their meshes.
+Procedural ground texture is generated afterwards by the sub-viewport and
+broadcast via `set_ground_texture(texture)`.
+
+Details: [`data-pipeline.md`](data-pipeline.md), [`twm-format.md`](twm-format.md),
+[`rendering.md`](rendering.md).

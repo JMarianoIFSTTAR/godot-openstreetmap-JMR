@@ -1,0 +1,104 @@
+# Rendering
+
+Every tile node (`tile3d.tscn`) receives the parsed `data` dictionary
+(`update_data(data)`) from `load_twm()` and passes it to the renderer children
+listed in the `Map >> map_objects` export of the demo scene. Renderers must
+implement `update_data(data)`; ground-aware renderers add
+`set_ground_texture(texture)` and view-dependent ones `set_center(p)`.
+
+The demos mount (approximately, they differ slightly):
+
+| Demo | map_objects |
+|---|---|
+| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, stones (details) |
+| car | buildings, ground, trees, fountain, post_boxes, grass (details), collider |
+| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, collider |
+
+## Ground (splatmap texture)
+
+`GroundTextureGenerator` is a 1024×1024 `SubViewport` in `map.tscn` whose
+`DrawGround` node (`draw_ground.gd`) is a `Node2D` painter:
+
+- `scale ≈ 1.676 px/unit` so the 1024 px texture covers exactly `TILE_SIZE`;
+- it stamps the tile data as flat colours: **water** blue, **grass** green,
+  **buildings** black, **roads** grey (`width = max(1, road.width)*0.5+1`);
+- `map.gd:generate_ground_texture(tile)` serializes one tile at a time
+  (`await` two frames), renders the viewport and converts it to an
+  `ImageTexture`, then calls `tile.set_ground_texture(texture)`, which
+  forwards it to every child implementing the method.
+
+Use: `ground.gd` applies it either as `albedo_texture` (`StandardMaterial3D`)
+or as the `splatmap` shader parameter (`ShaderMaterial`); `details.gd` uses it
+as the particle-placement splatmap. Demo `ground.tscn`/`ground.gdshader`
+customize this (e.g. `use_splatmap = false` in the simple demo).
+
+`render_ground.gd` (an older 256×256, 2-bit-per-pixel terrain painter) is not
+referenced anywhere and is dead code.
+
+## Roads
+
+`roads_poly.gd` (MeshInstance3D) extrudes each polyline into a ribbon:
+
+- `lane_width` (default 1.5) per lane + `border_width` (default 0);
+- `road_height` 0.001 above ground;
+- normals are averaged from adjacent segments for clean miter joins.
+
+The road width coming from the data is `SPLAT_SIZE · lanes / 128`
+(512 → `4 · lanes` units) and is scaled down again for the flat colour stamp:
+`max(1, r.width) * 0.5 + 1` px. `road_sides` scenes reuse `roads_poly` with a
+different material (sidewalk look).
+
+## Buildings and roofs
+
+`buildings.gd` (MeshInstance3D) builds one mesh per tile:
+
+- **walls** from the footprint (via `meshes.Walls`), per-level height
+  `building_level_height = 6`;
+- **flat roofs** via `meshes.Polygons` for tall buildings; **sloped roofs**
+  (gable/hip) via `meshes.Roofs` / `meshes.ConvexRoofs` for houses
+  (`house_level_height = 2.5`, `house_roof_angle = 20°`);
+- the sloped-roof outline comes from the straight skeleton computed during
+  conversion (`osm.gen_twm`, see `geometry.create_straight_skeleton`);
+- deterministic colour variation from the footprint position is applied
+  (`hue` from `polygon[0].x + polygon[0].y`);
+- wall/roof materials are exported per scene.
+
+## Water and grass
+
+`zones_poly.gd` (MeshInstance3D) triangulates the water/grass polygons
+(`zone` export: `Grass`/`Water`) into a flat mesh at `height = 0.001`.
+
+## Street objects
+
+`objects.gd` (Node3D) instantiates a fixed set of item scenes at the point
+positions from the data:
+
+- `object_type` export enum: `Trees`, `Traffic lights`, `Postboxes`,
+  `Fountains`;
+- scenes are selected deterministically: `(p.x + p.y) % scenes.size()`, with a
+  random `rotate_y((p.x + p.y) * 6.28)`;
+- instances are reused across tiles per `objects`/`multi_mesh` pools.
+
+`multi_mesh.gd` (MultiMeshInstance3D) renders the same object positions as a
+MultiMesh — used by `trees.tscn` in several demos.
+
+## Detail particles
+
+`details.gd` (GPUParticles3D) scatters small meshes (grass blades, stones…)
+on the ground:
+
+- `spacing` (default 1.0), `random` (0–1, default 1.0), `distance` (default
+  50.0, visibility radius around the tile center);
+- the splatmap texture gates placement through the `condition` /
+  `condition_mask` shader parameters (`set_center` culls the emitter to
+  `amount = 1` when the tile is out of range).
+
+## Collision
+
+`collider.gd` (StaticBody3D), used by the car/third-person demos:
+
+- **ground**: a box (`BoxShape3D`) covering the tile, top at y = 0
+  (extents `0.5·TILE_SIZE` × 1 × `0.5·TILE_SIZE`, positioned at y = −1);
+- **walls**: a `ConcavePolygonShape3D` built from every building footprint,
+  extruded to height 10 — lets vehicles/chars collide with buildings;
+- exports `ground` / `walls` to enable either part.

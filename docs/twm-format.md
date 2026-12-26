@@ -1,0 +1,58 @@
+# `.twm` binary format
+
+Custom binary tile format produced by `osm.gen_twm()` and consumed by
+`tile3d.gd:load_twm()`.
+
+```
+magic   u16 = 7938        (TWM_ID)
+version u8  = 4           (TWM_VERSION)
+```
+
+All integers are little-endian, written with `FileAccess.store_*`; all
+coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
+y south).
+
+## Sections (in order)
+
+```
+u16  building_count
+  per building:
+    u8   height                  (store_8: 0–255)
+    u16  point_count             polygon vertices
+    f32  point_count × (x, y)
+u16  grassland_count
+  per polygon: u16 point_count, then point_count × (x, y)
+u16  water_count
+  per polygon: u16 point_count, then point_count × (x, y)
+u16  road_count
+  per road:
+    u8   lanes
+    u16  node_count
+    f32  node_count × (x, y)
+u16  trees_count
+  then count × (x, y)
+u16  traffic_lights_count          (listed "rocks" in osm.gd)
+  then count × (x, y)
+u16  postboxes_count
+  then count × (x, y)
+u16  fountains_count
+  then count × (x, y)
+```
+
+## Reading side
+
+`load_twm()` reads sections in exactly this order and exposes the data as:
+
+```gdscript
+data.buildings       # [ { height: int, points: PackedVector2Array } ]
+data.grass           # [ PackedVector2Array ]
+data.water           # [ PackedVector2Array ]
+data.roads           # [ { width: float, points: PackedVector2Array } ]
+                     #   width = SPLAT_SIZE * lanes / 128  (SPLAT_SIZE = 512)
+data.trees / data.traffic_lights / data.postboxes / data.fountains
+                     # PackedVector2Array of positions
+```
+
+If `TWM_ID` or `TWM_VERSION` does not match, the file is treated as stale:
+it is deleted and the tile goes back through download/convert (the OSM cache
+is reused if valid).

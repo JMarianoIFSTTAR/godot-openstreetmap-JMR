@@ -1,0 +1,43 @@
+# godot-openstreetmap — documentation
+
+Technical documentation for the OpenStreetMap rendering addon and the bundled
+demos (Godot 4, fork of `RodZill4/godot-openstreetmap`). Everything here is
+derived from the actual source code of this repository.
+
+## Where to start
+
+- [`demos.md`](demos.md) — the three demo scenes, the main menu, the location
+  picker and the on-screen interface.
+- [`architecture.md`](architecture.md) — project layout, autoloads and the
+  data flow between OSM data and the rendered tiles.
+- [`customization.md`](customization.md) — how to change the start location,
+  add cities, adjust the map size or swap rendering scenes.
+
+## Reference
+
+| Document | Contents |
+|---|---|
+| [`tiles-and-coordinates.md`](tiles-and-coordinates.md) | Zoom, `TILE_SIZE`, lat/lon ↔ tile ↔ local conversions. |
+| [`data-pipeline.md`](data-pipeline.md) | Per-tile lifecycle: HTTP download → OSM XML → `.twm` → 3D tile, cache layout, tile states. |
+| [`twm-format.md`](twm-format.md) | Binary layout of the custom `.twm` tile format. |
+| [`rendering.md`](rendering.md) | How each tile is drawn: splatmap ground, roads, buildings, water/grass, street objects, colliders. |
+
+## Quick start
+
+1. Open the project with **Godot 4** and run the main scene (F5, main scene
+   `res://openstreetmap_demos/menu.tscn`).
+2. Pick a demo. The first view of any area triggers an OSM download over the
+   network — an internet connection is required.
+3. Downloaded data is cached under `user://tiles3d/` (`osm/…`, `twm/…`) so
+   later visits are offline and instant.
+4. Use the **Locations** panel (bottom left) to jump to any city from
+   `openstreetmap_demos/cities.json`.
+
+## Known limitations (as of this fork)
+
+- The OSM download uses plain `http://` against
+  `api.openstreetmap.org/api/0.6/map` with no custom `User-Agent`.
+- Vehicle (`car/`) and third-person (`third_person/`) demos have known
+  rendering/animation issues inherited from upstream.
+- The `game_state` autoload (save/load to `user://savedata.bin`) is largely
+  disabled: `set_var()` is a no-op.
