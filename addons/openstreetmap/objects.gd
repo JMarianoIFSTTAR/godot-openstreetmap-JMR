@@ -1,11 +1,11 @@
 extends Node3D
 
-@export_enum("Trees", "Traffic lights", "Postboxes", "Fountains") var object_type: int = 0
+@export_enum("Trees", "Traffic lights", "Postboxes", "Fountains", "Bus stops", "Street lamps", "Benches") var object_type: int = 0
 @export var scenes : Array = []
 
 var objects = []
 
-const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains" ]
+const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches" ]
 
 func _ready():
 	for i in range(scenes.size()):

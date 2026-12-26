@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 4           (TWM_VERSION)
+version u8  = 5           (TWM_VERSION)
 ```
 
 All integers are little-endian, written with `FileAccess.store_*`; all
@@ -37,6 +37,12 @@ u16  postboxes_count
   then count × (x, y)
 u16  fountains_count
   then count × (x, y)
+u16  bus_stops_count
+  then count × (x, y)
+u16  street_lamps_count
+  then count × (x, y)
+u16  benches_count
+  then count × (x, y)
 ```
 
 ## Reading side
@@ -49,7 +55,8 @@ data.grass           # [ PackedVector2Array ]
 data.water           # [ PackedVector2Array ]
 data.roads           # [ { width: float, points: PackedVector2Array } ]
                      #   width = SPLAT_SIZE * lanes / 128  (SPLAT_SIZE = 512)
-data.trees / data.traffic_lights / data.postboxes / data.fountains
+data.trees / data.traffic_lights / data.postboxes / data.fountains /
+data.bus_stops / data.street_lamps / data.benches
                      # PackedVector2Array of positions
 ```
 

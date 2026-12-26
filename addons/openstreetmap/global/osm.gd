@@ -4,7 +4,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 4
+const TWM_VERSION = 5
 
 func pos2tile(lon, lat):
 	var n = 1 << ZOOM
@@ -51,6 +51,9 @@ func gen_twm(in_file, out_file, x, y):
 	var rocks = [ ]
 	var post_boxes = [ ]
 	var fountains = [ ]
+	var bus_stops = [ ]
+	var street_lamps = [ ]
+	var benches = [ ]
 	var stack = [ ]
 	var count = 0
 	var last_node
@@ -98,13 +101,20 @@ func gen_twm(in_file, out_file, x, y):
 					if rect.has_point(pos):
 						if k == "natural" && v == "tree":
 							add_item(trees, pos, 0.05)
-						elif k == "crossing" && v == "traffic_signals":
+						elif k == "crossing" && v == "traffic_signals" || k == "highway" && v == "traffic_signals":
 							add_item(rocks, pos, 0.05)
 						elif k == "amenity":
 							if v == "post_box":
 								add_item(post_boxes, pos, 0.5)
 							elif v == "fountain" || v == "drinking_water":
 								add_item(fountains, pos, 0.5)
+							elif v == "bench":
+								add_item(benches, pos, 0.5)
+						elif k == "highway":
+							if v == "bus_stop":
+								add_item(bus_stops, pos, 0.5)
+							elif v == "street_lamp":
+								add_item(street_lamps, pos, 0.5)
 				if k == "building":
 					stack[stack.size()-2].type = "building"
 				elif k == "landuse" && v == "grass" || k == "natural" && v == "grassland":
@@ -209,6 +219,9 @@ func gen_twm(in_file, out_file, x, y):
 	store_list(out, rocks)
 	store_list(out, post_boxes)
 	store_list(out, fountains)
+	store_list(out, bus_stops)
+	store_list(out, street_lamps)
+	store_list(out, benches)
 	out.close()
 
 func way_center(points):

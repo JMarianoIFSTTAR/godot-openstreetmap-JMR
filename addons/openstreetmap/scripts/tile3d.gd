@@ -132,7 +132,7 @@ func load_twm(twm_file_name, osm_file_name):
 	#
 	# Read and create trees, traffic_lights, postboxes and fountains
 	#
-	for object_type in [ "trees", "traffic_lights", "postboxes", "fountains" ]:
+	for object_type in [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches" ]:
 		var object_count = file.get_16()
 		var positions_list = PackedVector2Array()
 		for i in range(object_count):

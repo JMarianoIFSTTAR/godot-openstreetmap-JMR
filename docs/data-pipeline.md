@@ -94,13 +94,17 @@ when they intersect the tile (per-feature rules below).
 | OSM tag | `.twm` section (`data.*`) | Godot output |
 |---|---|---|
 | `natural=tree` | `trees` | trees |
-| `crossing=traffic_signals` | `traffic_lights` (stored as "rocks" internally) | traffic lights |
+| `crossing=traffic_signals` **or** `highway=traffic_signals` | `traffic_lights` (stored as "rocks" internally) | traffic lights |
 | `amenity=post_box` | `postboxes` | postboxes |
 | `amenity=fountain` **or** `amenity=drinking_water` | `fountains` | fountains |
+| `highway=bus_stop` | `bus_stops` | bus stops |
+| `highway=street_lamp` | `street_lamps` | street lamps |
+| `amenity=bench` | `benches` | benches |
 
 A point is kept only if it lies inside the tile rect, and `add_item` drops
 points closer than a minimum distance: `0.05` tile units for trees and
-traffic lights, `0.5` for postboxes and fountains.
+traffic lights, `0.5` for all the other point features (postboxes,
+fountains, bus stops, street lamps, benches).
 
 #### Way features (way tags)
 
@@ -141,7 +145,7 @@ Spatial rules:
 - relations / multipolygons (holes, multi-part areas);
 - terrain elevation — everything sits on the flat ground plane;
 - labels and names (streets, places) — no text rendering;
-- POIs other than the four point feature types above;
+- POIs other than the seven point feature types above;
 - the `details` particles (grass blades, stones) are procedural decorations
   seeded by the ground splatmap, not OSM data;
 - the `WATER_HEIGHT` / `ROAD_HEIGHT` / `GRASS_HEIGHT` constants declared in
@@ -155,7 +159,8 @@ mismatch the file is deleted and the download re-run), exposes it as the
 `data` dictionary and:
 
 1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`,
-   `data.trees`, `data.traffic_lights`, `data.postboxes`, `data.fountains`;
+   `data.trees`, `data.traffic_lights`, `data.postboxes`, `data.fountains`,
+   `data.bus_stops`, `data.street_lamps`, `data.benches`;
 2. calls `update_data(data)` on every child that has the method (the
    `map_objects`);
 3. kicks off ground-texture generation through `map.generate_ground_texture(self)`;

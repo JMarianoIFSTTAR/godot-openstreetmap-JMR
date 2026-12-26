@@ -1,9 +1,9 @@
 extends MultiMeshInstance3D
 
-@export_enum("Trees", "Traffic lights", "Postboxes", "Fountains") var object_type: int = 0
+@export_enum("Trees", "Traffic lights", "Postboxes", "Fountains", "Bus stops", "Street lamps", "Benches") var object_type: int = 0
 @export var mesh : Mesh
 
-const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains" ]
+const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches" ]
 
 func _ready():
 	multimesh = MultiMesh.new()

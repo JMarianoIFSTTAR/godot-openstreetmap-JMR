@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=2]
+[gd_scene load_steps=20 format=2]
 
 [ext_resource path="res://openstreetmap_demos/simple/test.gd" type="Script" id=1]
 [ext_resource path="res://addons/openstreetmap/map.tscn" type="PackedScene" id=2]
@@ -12,6 +12,10 @@
 [ext_resource path="res://openstreetmap_demos/car/car_base.tscn" type="PackedScene" id=10]
 [ext_resource path="res://openstreetmap_demos/demo_interface.tscn" type="PackedScene" id=11]
 [ext_resource path="res://openstreetmap_demos/locations.tscn" type="PackedScene" id=12]
+[ext_resource path="res://openstreetmap_demos/simple/traffic_lights.tscn" type="PackedScene" id=13]
+[ext_resource path="res://openstreetmap_demos/simple/bus_stops.tscn" type="PackedScene" id=14]
+[ext_resource path="res://openstreetmap_demos/simple/street_lamps.tscn" type="PackedScene" id=15]
+[ext_resource path="res://openstreetmap_demos/simple/benches.tscn" type="PackedScene" id=16]
 
 [sub_resource type="ProceduralSky" id=1]
 sky_top_color = Color( 0.0470588, 0.454902, 0.976471, 1 )
@@ -41,7 +45,7 @@ script = ExtResource( 1 )
 environment = SubResource( 2 )
 
 [node name="Map" parent="." instance=ExtResource( 2 )]
-map_objects = [ ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ), ExtResource( 7 ), ExtResource( 8 ), ExtResource( 9 ) ]
+map_objects = [ ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ), ExtResource( 7 ), ExtResource( 8 ), ExtResource( 9 ), ExtResource( 13 ), ExtResource( 14 ), ExtResource( 15 ), ExtResource( 16 ) ]
 
 [node name="DirectionalLight" type="DirectionalLight" parent="."]
 transform = Transform( 1, 0, 0, 0, 0.325859, 0.945418, 0, -0.945418, 0.325859, 0, 39.6899, 0.910561 )

@@ -1,0 +1,68 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="CylinderMesh" id="1"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 2.2
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="2"]
+albedo_color = Color(0.15, 0.17, 0.2, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="3"]
+size = Vector3(0.28, 0.8, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="4"]
+albedo_color = Color(0.08, 0.09, 0.11, 1)
+metallic = 0.2
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="5"]
+radius = 0.05
+height = 0.1
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="6"]
+albedo_color = Color(0.85, 0.13, 0.1, 1)
+emission_enabled = true
+emission = Color(0.85, 0.13, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="7"]
+albedo_color = Color(0.95, 0.72, 0.15, 1)
+emission_enabled = true
+emission = Color(0.95, 0.72, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="8"]
+albedo_color = Color(0.13, 0.72, 0.22, 1)
+emission_enabled = true
+emission = Color(0.13, 0.72, 0.22, 1)
+
+[node name="TrafficLight" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("1")
+surface_material_override/0 = SubResource("2")
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.08)
+mesh = SubResource("3")
+surface_material_override/0 = SubResource("4")
+
+[node name="Red" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, 0.32)
+mesh = SubResource("5")
+surface_material_override/0 = SubResource("6")
+
+[node name="Yellow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.32)
+mesh = SubResource("5")
+surface_material_override/0 = SubResource("7")
+
+[node name="Green" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, 0.32)
+mesh = SubResource("5")
+surface_material_override/0 = SubResource("8")

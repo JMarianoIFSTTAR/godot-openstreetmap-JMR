@@ -15,7 +15,7 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	assert_int(osm.TWM_VERSION).is_equal(4)
+	assert_int(osm.TWM_VERSION).is_equal(5)
 
 
 func test_tile_size_is_about_611_meters() -> void:

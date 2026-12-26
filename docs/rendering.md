@@ -10,9 +10,9 @@ The demos mount (approximately, they differ slightly):
 
 | Demo | map_objects |
 |---|---|
-| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, stones (details) |
-| car | buildings, ground, trees, fountain, post_boxes, grass (details), collider |
-| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, collider |
+| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, stones (details), traffic lights, bus stops, street lamps, benches (objects) |
+| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider |
+| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider |
 
 ## Ground (splatmap texture)
 
@@ -74,7 +74,7 @@ different material (sidewalk look).
 positions from the data:
 
 - `object_type` export enum: `Trees`, `Traffic lights`, `Postboxes`,
-  `Fountains`;
+  `Fountains`, `Bus stops`, `Street lamps`, `Benches`;
 - scenes are selected deterministically: `(p.x + p.y) % scenes.size()`, with a
   random `rotate_y((p.x + p.y) * 6.28)`;
 - instances are reused across tiles per `objects`/`multi_mesh` pools.
