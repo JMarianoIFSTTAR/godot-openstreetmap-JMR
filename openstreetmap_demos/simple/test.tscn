@@ -26,7 +26,7 @@ background_color = Color(0.491119, 0.717295, 0.816406, 1)
 sky = SubResource("1")
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.2
+ambient_light_energy = 0.5
 
 [sub_resource type="WorldBoundaryShape3D" id="3"]
 

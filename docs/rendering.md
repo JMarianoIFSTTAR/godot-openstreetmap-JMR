@@ -48,6 +48,16 @@ The road width coming from the data is `SPLAT_SIZE · lanes / 128`
 `max(1, r.width) * 0.5 + 1` px. `road_sides` scenes reuse `roads_poly` with a
 different material (sidewalk look).
 
+The road surface material is exported by the scene (`roads.tscn`): the
+`simple` demo uses the standard openstreetmap-carto `secondary` fill
+`#F7FABF` (`Color(0.969, 0.98, 0.749, 1)`, `metallic = 0`, `roughness = 0.9`),
+matching the dominant motorized highway classes around Valenciennes
+(`secondary`, `residential`, from an Overpass query in a 900 m radius around
+the demo center). The `simple` environment (`test.tscn`) uses
+`ambient_light_energy = 0.5` with `ambient_light_sky_contribution = 0`; at the
+previous 0.2 the ambient light crushed shadowed geometry, so the road fill
+read as near-black whatever its albedo.
+
 ## Buildings and roofs
 
 `buildings.gd` (MeshInstance3D) builds one mesh per tile:
