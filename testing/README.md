@@ -25,6 +25,24 @@ If Godot is not on `PATH`, point the runner to a binary:
 GODOT_BIN=/opt/godot4/godot4.2 ./testing/run_tests.sh
 ```
 
+## Interactive editor (nixGL)
+
+On machines where the nixpkgs `godot` build cannot open a window because its
+bundled Mesa/GL stack does not match the host GPU drivers (the editor crashes
+with `fbc is null` / `EGL_EXT_platform_base not found`), run the editor through
+**nixGL**, the standard bridge between nixpkgs GUI apps and the host graphics
+stack (tested with `nixGLIntel` on an Intel UHD 630):
+
+```bash
+GODOT_BIN=$(nix shell nixpkgs#godot --command which godot)
+nix run --impure github:guibou/nixGL#nixGLIntel -- "$GODOT_BIN" -e --path .
+```
+
+Adjust the wrapper to your GPU (`nixGLNvidia`, `nixGLDefault`, …). Note that
+opening the project this way (Godot 4.7.x) makes the editor rewrite
+`config/features` to `"4.7"` in `project.godot`; the project target stays
+4.2.x, so revert that one-line change before committing.
+
 The runner:
 
 1. runs a Godot `--import` pass so the `.godot` cache and the global script

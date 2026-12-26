@@ -39,6 +39,8 @@ number.
   files stay out of the repository.
 - T12. Align the version string in `project.godot` (`config/name` reads
   "v4.1.2") with the declared Godot 4.2 feature set.
+- T17. Restore or delete `openstreetmap_demos/simple/objects/tri6.mtl`, which
+  `tri6.obj` references but is missing (surfaced by the editor import pass).
 - T16. Pin a Godot 4.2.x binary and confirm the `testing` gdUnit4 suite passes
   on the target version (the nixpkgs package tracks Godot 4.7.x).
 
