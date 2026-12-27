@@ -129,7 +129,7 @@ func gen_twm(in_file, out_file, x, y):
 					if rect.has_point(pos):
 						if k == "natural" && v == "tree":
 							add_item(trees, pos, 0.05)
-						elif k == "crossing" && v == "traffic_signals" || k == "highway" && v == "traffic_signals":
+						elif (k == "crossing" && v == "traffic_signals") || (k == "highway" && v == "traffic_signals"):
 							add_item(rocks, pos, 0.05)
 						elif k == "amenity":
 							if v == "post_box":
@@ -145,20 +145,20 @@ func gen_twm(in_file, out_file, x, y):
 								add_item(street_lamps, pos, 0.5)
 				if k == "building":
 					stack[stack.size()-2].type = "building"
-				elif k == "landuse" && v == "grass" || k == "natural" && v == "grassland":
+				elif (k == "landuse" && v == "grass") || (k == "natural" && v == "grassland"):
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "grassland"
-				elif k == "natural" && v == "water" || k == "waterway" || k == "water":
+				elif (k == "natural" && v == "water") || k == "waterway" || k == "water":
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "water"
 				elif k == "amenity" && v == "parking":
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "parking"
-				elif k == "leisure" && (v == "stadium" || v == "pitch" || v == "sports_centre" || v == "sports_hall"):
+				elif (k == "leisure" && (v == "stadium" || v == "pitch" || v == "sports_centre" || v == "sports_hall")):
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "sport"
 				elif k == "highway":
-					if v != "footway" && v != "path" && stack[stack_size-2].get("type", "none") != "building":
+					if (v != "footway" && v != "path") && stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "road"
 				elif k == "railway" && v == "tram":
 					# Tramway alignments are rendered as thin roads (simplification:
@@ -188,11 +188,10 @@ func gen_twm(in_file, out_file, x, y):
 					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 				elif stack.back().type == "grassland":
 					var grassland_nodes = geometry.fix_polygon(way_nodes)
-					if true || rect.has_point(way_center(grassland_nodes)):
-						if geometry.polygon_has_problems(grassland_nodes) == 0:
-							grasslands.append(grassland_nodes)
-						else:
-							push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
+					if geometry.polygon_has_problems(grassland_nodes) == 0:
+						grasslands.append(grassland_nodes)
+					else:
+						push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
 				elif stack.back().type == "water":
 					var water_nodes = stack.back().nodes
 					if water_nodes.front() == water_nodes.back():
@@ -201,21 +200,19 @@ func gen_twm(in_file, out_file, x, y):
 							water.append(water_nodes)
 				elif stack.back().type == "parking":
 					var parking_nodes = geometry.fix_polygon(way_nodes)
-					if true || rect.has_point(way_center(parking_nodes)):
-						if geometry.polygon_has_problems(parking_nodes) == 0:
-							parkings.append(parking_nodes)
-						else:
-							push_warning("tile "+str(x)+"_"+str(y)+": parking polygon has problems")
+					if geometry.polygon_has_problems(parking_nodes) == 0:
+						parkings.append(parking_nodes)
+					else:
+						push_warning("tile "+str(x)+"_"+str(y)+": parking polygon has problems")
 				elif stack.back().type == "sport":
 					var sport_nodes = geometry.fix_polygon(way_nodes)
-					if true || rect.has_point(way_center(sport_nodes)):
-						if geometry.polygon_has_problems(sport_nodes) == 0:
-							sports.append({
-								points = sport_nodes,
-								surface = surface_id(stack.back().get("surface", ""))
-							})
-						else:
-							push_warning("tile "+str(x)+"_"+str(y)+": sport polygon has problems")
+					if geometry.polygon_has_problems(sport_nodes) == 0:
+						sports.append({
+							points = sport_nodes,
+							surface = surface_id(stack.back().get("surface", ""))
+						})
+					else:
+						push_warning("tile "+str(x)+"_"+str(y)+": sport polygon has problems")
 				elif stack.back().type == "road":
 					var road_nodes = way_nodes
 					var visible = false
