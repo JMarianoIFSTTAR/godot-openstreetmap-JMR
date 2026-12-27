@@ -41,6 +41,7 @@ lacks system-wide GL/EGL; on a normal desktop install plain `godot` works).
 | Tool | Kind | Purpose |
 |------|------|---------|
 | `convert_twm.gd` | GDScript | Regenerate TWM tiles from the cached OSM files with the current `osm.TWM_VERSION`. No args = every cached tile; `-- x y` = a single tile. |
+| `lint_gdscript.sh` | Shell | Run GDScript Linter headlessly with `--clickable` by default. Requires `addons/gdscript-linter`; set `GODOT_BIN` if needed. Pass `--json`, `--html -o report.html`, or other CLI options. |
 | `capture_city.gd` | GDScript | Headless-ish offscreen screenshot of the demo: instances `simple/test.tscn`, waits for tiles, snaps a bird's-eye view, saves the PNG (arg or default path). |
 | `twm_inspect.py` | Python | Binary TWM reader: prints layout/section counts and, in table mode, per-tile statistics (version, buildings, roads, sports, max polygon size). |
 | `osm_relations.py` | Python | Scans the OSM cache for `building=*` multipolygon relations: count, outer/inner ring distribution, `building:levels`/`height` presence, examples. |
