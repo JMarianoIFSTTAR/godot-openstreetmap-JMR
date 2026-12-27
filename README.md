@@ -57,7 +57,7 @@
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
   large binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
-- Git: branch `master`, commits ahead of `origin/master`, clean working tree.
+- Git: branch `master`, synchronized with `origin/master`, clean working tree.
 
 ## Documentation
 
