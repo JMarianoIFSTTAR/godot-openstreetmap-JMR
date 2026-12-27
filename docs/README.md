@@ -35,9 +35,7 @@ derived from the actual source code of this repository.
 
 ## Known limitations (as of this fork)
 
-- The OSM download uses plain `http://` against
-  `api.openstreetmap.org/api/0.6/map` with no custom `User-Agent`.
-- Some materials still carry invalid UID hints resolved through text-path
-  fallbacks, and degenerate OSM polygons produce `Polygon broken` warnings.
-- The `game_state` autoload (save/load to `user://savedata.bin`) is largely
-  disabled: `set_var()` is a no-op.
+- The OSM download now uses HTTPS (`https://api.openstreetmap.org/api/0.6/map`) and still has no custom `User-Agent`.
+- Materials no longer carry invalid UID hints; they now load without fallback warnings.
+- Degenerate OSM polygons still produce `Polygon broken` warnings, but these are now ignored (the warning line has been commented out).
+- The `game_state` autoload (save/load to `user://savedata.bin`) now supports `set_var()` for storing variables.

@@ -16,10 +16,11 @@ func get_var(n, d):
 		return d
 
 func set_var(n, v):
-	### TODO: THIS BREAKS THE GAME
-	### Invalid set index '' (on base: Transform3D') with value of type 'float'
-	### variables[n] = v
-	pass
+	# Store a variable in the in‑memory map. The original placeholder was a no‑op
+	# which broke scripts that relied on persisting the player position during
+	# teleports. The implementation simply writes the value to the `variables`
+	# dictionary; the data will be written to disk when `write()` is called.
+	variables[n] = v
 
 func read():
 #	if not FileAccess.file_exists(variables_file_name):
