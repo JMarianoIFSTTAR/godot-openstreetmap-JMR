@@ -1,5 +1,15 @@
+## Third-person follow camera for the player demo.
+## Each physics frame it yaws (rotation.y only; pitch is unchanged) to
+## face the player and applies an XZ-only follow correction toward a
+## point 3 meters from the player, scaled by delta (Y is unchanged).
+## If align > 0, the position is also gradually pulled toward the
+## nearest align-sized grid multiples on XZ — alignment is gradual,
+## not a snap.
 extends Camera3D
 
+## Grid alignment size in meters. If 0, grid alignment is disabled.
+## When > 0, the camera position is gradually pulled (scaled by delta)
+## toward the nearest multiple of this size on the XZ plane; Y is unchanged.
 @export var align : float = 0
 
 func _ready():

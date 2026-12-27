@@ -1,15 +1,28 @@
+## 2D debug/preview renderer for tile ground data.
+##
+## Draws water, grass, parking, sport surfaces, filled black building footprints,
+## and red road ribbons with circular endpoint caps into a SubViewport. The result
+## is captured as a texture and used as the ground splatmap by `ground.gd` and
+## `details.gd`. Runs in the editor (`@tool`). Coordinates are tile-local
+## world units; the node is scaled to fit the parent viewport.
 @tool
 extends Node2D
 
+## Tile data dictionary to draw. Setting triggers a redraw.
 var data = null : set = set_data
 
 func _ready():
 	queue_redraw()
 
+## Sets the tile data dictionary and queues a redraw.
 func set_data(d):
 	data = d
 	queue_redraw()
 
+## Draws all ground layers: water (blue), grass (green), parking (grey),
+## sport (default green; clay brown, acrylic blue, asphalt grey, artificial
+## turf and grass green), buildings (filled black polygons), and roads (red
+## ribbon segments with circular caps at both endpoints).
 func _draw():
 	var empty_vec2_array = PackedVector2Array()
 	var viewport_size = get_parent().size

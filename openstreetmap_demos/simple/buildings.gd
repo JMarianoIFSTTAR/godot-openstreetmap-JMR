@@ -1,10 +1,29 @@
+## Generates 3D building meshes from parsed, tile-local TWM map data.
+## Creates walls and flat roofs from building footprints; each building's
+## "height" is a storey count converted to meters via building_height.
+## Handles open-air stadiums by conditionally subtracting pitch areas
+## from roof polygons (see _roof_parts for the exact thresholds).
 extends MeshInstance3D
 
-# Metres per storey used to convert the TWM levels to a flat-slab height.
+## Metres per storey used to convert the TWM levels to a flat-slab height.
 @export var building_height : float = 3.0
+
+## Material applied to building walls.
 @export var building_wall_material : Material
+
+## Material applied to building roofs.
 @export var building_roof_material : Material
 
+## Generates building meshes from parsed tile-local TWM map data.
+## Called by the map generator when building data is available.
+## @param data Dictionary containing a "buildings" array. Each building has
+##   "points" (PackedVector2Array footprint in tile coordinates) and "height"
+##   (storey count, multiplied by building_height meters per storey).
+##   May also contain "sport" and "sport_surface" arrays for stadium roof
+##   detection. A roof opening is only carved when the building footprint
+##   area is >= 400 (tile units squared), the sport surface is grass (5)
+##   or artificial turf (4), and the pitch intersection covers >= 95% of
+##   the pitch area and >= 10% of the building footprint area.
 func update_data(data):
 	var generated_mesh = ArrayMesh.new()
 	var flat_roofs = meshes.Polygons.new()
@@ -130,6 +149,9 @@ func _polygons_area(polygons) -> float:
 		a += abs(_polygon_area(p))
 	return a
 
+## Assigns the generated mesh to this MeshInstance3D.
+## Called deferred after update_data finishes mesh generation.
+## @param generated_mesh The ArrayMesh to display.
 func on_updated(generated_mesh):
 	mesh = generated_mesh
 

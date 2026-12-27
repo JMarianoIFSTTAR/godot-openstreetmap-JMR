@@ -1,15 +1,40 @@
 extends SceneTree
-# Verify the roof mesh the demo's buildings.gd actually emits for the stadium
-# tile: the roof triangles must cover the roof ring (building minus pitch) and
-# must NOT cover the pitch (open-air stadium). Instantiates buildings.tscn and
-# feeds it the real TWM data, then inspects the generated ArrayMesh.
-# Usage: godot --headless --path . -s res://tools/check_roof_mesh.gd -- 33410 22127
+## Diagnostic: inspect the roof mesh that the demo's `buildings.gd` emits for
+## a stadium tile.
+##
+## Instantiates `res://openstreetmap_demos/simple/buildings.tscn`, feeds it
+## real TWM data for the largest building (selected as the stadium) plus one
+## pitch, then inspects the generated `ArrayMesh` roof surface (surface 1).
+## The pitch is hardcoded as surface 5 (grass) in the isolated data passed to
+## the renderer.
+##
+## Usage (project root, headless):
+##   godot --headless --path . -s res://tools/check_roof_mesh.gd -- [x y]
+##
+## Arguments (after `--`): zoom-16 tile coordinates. Default: `33410 22127`.
+##
+## Prerequisites: the project must be run from its root so autoloads (e.g.
+## `meshes`, `osm`) are available to `buildings.gd`, and the TWM tile cache
+## at `user://tiles3d/twm/tile_16_<x>_<y>.twm` must contain valid data with at
+## least one building and one sport polygon.
+##
+## Output: area/coverage report on stdout. Coverage is estimated by testing
+## triangle centroids against the ring/pitch polygons (point-in-polygon), not
+## by exact polygon intersections — results are approximate. Pitch selection
+## uses a containment heuristic with a fallback to the first sport polygon.
+## Diagnostic only: always exits 0; not a full validator.
 
 var building_i = -1
 
 func _initialize() -> void:
 	call_deferred("_run")
 
+## Loads the tile, isolates the largest building and a selected pitch, feeds
+## them to the real `buildings.tscn` renderer (with `sport_surface` hardcoded
+## to 5), waits two frames for mesh generation, then analyzes the roof
+## surface triangles. Coverage of the ring and pitch is estimated by testing
+## triangle centroids with `Geometry2D.is_point_in_polygon()`, not by exact
+## geometric intersection. Prints a report and quits with code 0.
 func _run() -> void:
 	var args = OS.get_cmdline_user_args()
 	var x = int(args[0]) if args.size() >= 1 else 33410
@@ -60,8 +85,12 @@ func _run() -> void:
 	print("clip pieces: %s | triangles centroid in ring: %d, outside: %d" % [pieces, tri_on_ring, tri_outside])
 	quit(0)
 
+## Selects a pitch polygon for the stadium: the first grass (5) or
+## artificial-turf (4) sport polygon whose intersection with the building
+## ring covers more than half of its area. This is a heuristic — if no
+## polygon matches, falls back to `data.sport[0]` (which may not be a pitch
+## at all if the tile has no sport data).
 func _find_pitch(data, ring: PackedVector2Array) -> PackedVector2Array:
-	# grass (5) / artificial turf (4) sport polygon mostly inside the stadium
 	for i in range(data.sport.size()):
 		if data.sport_surface[i] != 5 && data.sport_surface[i] != 4:
 			continue
@@ -72,6 +101,9 @@ func _find_pitch(data, ring: PackedVector2Array) -> PackedVector2Array:
 			return data.sport[i]
 	return data.sport[0]
 
+## Reads a TWM tile into the `data` dictionary (buildings, grass, water,
+## parking, sport sections) and selects the stadium as the largest building
+## by footprint area, storing its index in `building_i`.
 func _load_twm(x: int, y: int, data) -> void:
 	var f = FileAccess.open("user://tiles3d/twm/tile_16_%d_%d.twm" % [x, y], FileAccess.READ)
 	f.get_16()
@@ -111,6 +143,8 @@ func _load_twm(x: int, y: int, data) -> void:
 			building_i = i
 	f.close()
 
+## Extracts the triangles of one mesh surface as an array of `[Vector2, Vector2,
+## Vector2]` triples in the XZ plane (world metres), dropping the Y component.
 func _surface_triangles(mesh, surface: int) -> Array:
 	var arrays = mesh.surface_get_arrays(surface)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

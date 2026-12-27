@@ -1,21 +1,46 @@
+## RTS-style map camera controller for the simple demo.
+## Supports panning with the ui_* actions, zooming with the mouse wheel,
+## rotating with mouse drag, and click-to-move targeting.
+## Emits moved_to at the end of each physics frame in which the rig
+## moved (during click-to-move animation or keyboard panning).
 extends Node3D
 
 @onready var rotate_y = get_node("RotateY")
 @onready var rotate_x = get_node("RotateY/RotateX")
 @onready var camera = get_node("RotateY/RotateX/Camera")
+
+## Whether the camera is currently animating toward target_pos.
 var moving = false
+
+## Target position in world coordinates when moving to a clicked point.
 var target_pos = Vector3(0, 0, 0)
+
+## Zoom level, clamped to [1, 10]. Scales the camera child's local offset
+## position and its near/far planes; the FOV stays fixed at 60 degrees.
 var zoom = 1 : set = set_zoom, get = get_zoom
 
+## Whether the left mouse button is currently held for dragging.
 var drag = false
+
+## Last mouse position during a drag, in viewport coordinates.
 var touch_pos = Vector2(0, 0)
 
+## Emitted at the end of each physics frame in which the rig root moved:
+## every frame during click-to-move animation, and each frame with
+## arrow-key panning input. Not emitted while idle.
+## @param p The rig root's local XZ position as Vector2(x, z)
+##   (this Node3D's position, not the Camera3D child's global position).
 signal moved_to(p)
 
 func _ready():
 	set_physics_process(true)
 	set_process_input(true)
 
+## Sets the rig to animate toward the given world position and saves the
+## corresponding tile coordinates to game state. Does NOT recenter the
+## map; map recentering on ground clicks is done separately by the scene
+## root (test.gd) via map.set_center().
+## @param pos Target position in world coordinates (Vector3, y is ignored).
 func set_target_pos(pos):
 	var abs_pos = get_node("../Map").reference_position + Vector2(pos.x, pos.z)/osm.TILE_SIZE
 	game_state.set_var("Player/Position/X", abs_pos.x)
@@ -27,6 +52,11 @@ func set_target_pos(pos):
 func get_zoom():
 	return zoom
 
+## Sets the zoom level, clamped to [1, 10]. Repositions the camera child
+## via rotate_camera(0, 0) (offset scaled by zoom) and updates its
+## perspective to set_perspective(60, zoom, zoom*750): FOV stays 60
+## degrees while the near plane = zoom and far plane = zoom * 750.
+## @param z Desired zoom factor (1 = closest, 10 = farthest).
 func set_zoom(z):
 	zoom = z
 	if zoom < 1: zoom = 1
@@ -34,6 +64,11 @@ func set_zoom(z):
 	rotate_camera(0, 0)
 	camera.set_perspective(60, zoom, zoom*750)
 
+## Rotates the camera rig by the given deltas.
+## Clamps the vertical angle to [0, 1.25] radians and adjusts
+## the camera height based on the tilt angle and zoom level.
+## @param rx Vertical rotation delta in pixels (from mouse drag).
+## @param ry Horizontal rotation delta in radians.
 func rotate_camera(rx, ry):
 	var r = rotate_y.get_rotation()
 	rotate_y.set_rotation(Vector3(r.x, r.y+ry, r.z))

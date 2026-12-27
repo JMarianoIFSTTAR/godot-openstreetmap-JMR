@@ -1,3 +1,9 @@
+## Performance overlay for demo scenes.
+## Shows FPS, a per-frame time field, draw calls, node count, and memory
+## usage in the $FPS label. Note: the field labeled "ms/frame" displays
+## Performance.TIME_PROCESS directly, in seconds (process step time), not
+## milliseconds; the memory field is MiB (MEMORY_STATIC bytes / 1048576),
+## despite the "MB" label. Also provides a back-to-menu button.
 extends CanvasLayer
 
 func _physics_process(_delta):
@@ -12,5 +18,6 @@ func _physics_process(_delta):
 		mem_mb,
 	]
 
+## Returns to the main menu scene.
 func _on_BackToMenu_pressed():
 	get_tree().change_scene_to_file("res://openstreetmap_demos/menu.tscn")

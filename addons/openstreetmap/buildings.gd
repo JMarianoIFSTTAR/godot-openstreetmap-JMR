@@ -1,13 +1,37 @@
+## Renders 3D buildings from OpenStreetMap tile data.
+##
+## Receives a `data` dictionary (via `update_data`) containing a `buildings` array
+## of records with `height` (in storeys) and `points` (PackedVector2Array footprint
+## in tile-local world units, X east / Y south). Generates walls, flat roofs and
+## sloped house roofs as an ArrayMesh assigned to this MeshInstance3D.
+##
+## Buildings with `height < 4` storeys are treated as houses and may receive a
+## sloped roof (straight-skeleton or convex fan) depending on footprint convexity;
+## taller buildings get flat roofs. Wall and roof geometry is produced by the
+## builder classes in `global/meshes.gd`.
 extends MeshInstance3D
 
+## Height in world units of one storey for large buildings (flat-roofed).
 @export var building_level_height: float = 6
+## Material for large-building walls.
 @export var building_wall_material : Material
+## Material for large-building flat roofs.
 @export var building_roof_material : Material
+## Height in world units of one storey for houses (sloped-roof buildings).
 @export var house_level_height : float = 2.5
+## Roof pitch in degrees for house roofs (0 = flat).
 @export_range(0, 85) var house_roof_angle : float = 20
+## Material for house walls.
 @export var house_wall_material : Material
+## Material for house sloped roofs.
 @export var house_roof_material : Material
 
+## Builds building meshes from tile data and assigns the result to `mesh`.
+##
+## `data` is the tile data dictionary; only `data.buildings` is read. Each entry
+## is a Dictionary with `height` (int, storeys) and `points` (PackedVector2Array
+## of Vector2 in tile-local world units). The generated ArrayMesh is assigned
+## asynchronously via `on_updated` (deferred).
 func update_data(data):
 	var generated_mesh = ArrayMesh.new()
 	var house_model = null #preload("res://addons/openstreetmap/house.tscn")
@@ -65,9 +89,11 @@ func update_data(data):
 	house_convex_roofs.add_to_mesh(generated_mesh, house_roof_material)
 	call_deferred("on_updated", generated_mesh)
 
+## Assigns the generated ArrayMesh to this node. Called deferred after `update_data`.
 func on_updated(generated_mesh):
 	mesh = generated_mesh
 
+## Converts HSV components to a Color. Helper for deterministic per-building colors.
 func hsv2rgb(h, s, v):
 	var c = Color()
 	c.h = h
@@ -75,6 +101,10 @@ func hsv2rgb(h, s, v):
 	c.v = v
 	return c
 
+## Adds a horizontal (upward-facing) triangle surface to `mesh` from 3D vertices.
+##
+## Normals are set to (0,1,0) and UVs to (x,z) of each vertex. `colors` may be
+## null. No-op when `vertices` is empty.
 func add_horizontal_triangles(mesh, vertices, colors, material):
 	if vertices.size() > 0:
 		var normals = PackedVector3Array()
@@ -87,6 +117,10 @@ func add_horizontal_triangles(mesh, vertices, colors, material):
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		mesh.surface_set_material(mesh.get_surface_count()-1, material)
 
+## Adds a primitive surface to `mesh` from raw geometry arrays.
+##
+## Any of `normals`, `colors`, `uvs`, `uv2s` may be null. No-op when `vertices`
+## is empty. The material is assigned to the newly created surface.
 func add_primitive(mesh, primitive, vertices, normals, colors, uvs, uv2s, material):
 	if vertices.size() > 0:
 		if vertices != null: vertices = PackedVector3Array(vertices)

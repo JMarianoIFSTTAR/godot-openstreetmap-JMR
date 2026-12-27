@@ -1,11 +1,23 @@
+## Editor tool: loads a binary map file and visualizes building polygons.
+##
+## Reads a legacy binary format (16-bit id, 8-bit version, 16-bit building_count,
+## then per-building: 8-bit height, 16-bit point count, then X/Y float pairs).
+## Each building becomes a `skeleton_test.gd` Polygon2D child. Points are scaled
+## by 100 with small random jitter. Used for debugging geometry generation in
+## the editor.
 @tool
 extends Node2D
 
+## Path to the binary map file. Setting reloads and rebuilds all children.
 @export var mapfile : String = "" : set = set_mapfile
 
 func _ready():
 	pass
 
+## Sets the map file path and rebuilds polygon children from its contents.
+##
+## Removes all existing children first. If the path is empty or the file does
+## not exist, does nothing further.
 func set_mapfile(n):
 	for c in get_children():
 		remove_child(c)

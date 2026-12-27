@@ -1,10 +1,24 @@
+## GPU particle-based scatter of small ground details (e.g. grass tufts).
+##
+## The process shader (`details_particles.gdshader`) is intended to position
+## particles on a jittered grid and derive a splatmap-based height mask. In the
+## current shader, the `INDEX` assignment and final `TRANSFORM` assignments are
+## commented out, so the computed grid positions, rotations, and mask heights
+## are not applied to the particles.
 extends GPUParticles3D
 
+## Mesh drawn for each particle.
 @export var mesh : Mesh
+## Grid spacing in world units between candidate particle positions.
 @export var spacing : float = 1.0
+## Randomization amount (0–1) applied to particle placement.
 @export_range(0.0,1.0) var random: float = 1.0
+## Half-width of the square area around the center; this is not a radial radius.
 @export var distance : float = 50.0
+## Color used by the intended shader test against the splatmap.
 @export var condition : Color
+## Mask color for the shader test. Currently unused by this script: `_ready`
+## passes `condition` to both the `condition` and `condition_mask` parameters.
 @export var condition_mask : Color
 
 func _ready():
@@ -18,9 +32,18 @@ func _ready():
 	process_material.set_shader_parameter("condition", condition)
 	process_material.set_shader_parameter("condition_mask", condition)
 
+## Sets the `splatmap` shader parameter used by the intended masking calculation.
 func set_ground_texture(t):
 	process_material.set_shader_parameter("splatmap", t)
 
+## Updates the shader grid parameters and particle count for a square centered
+## on `p`.
+##
+## `p` is a Vector2 in tile-local coordinates, with `x`/`y` corresponding to
+## tile X/Z. `distance` is the square half-width. When the square overlaps the
+## tile, it is clamped before calculating `start`, `rows`, and `amount`. If it lies
+## fully outside the tile, this sets `amount = 1` (one particle), rather than
+## disabling emission.
 func set_center(p):
 	var x1 = p.x-distance
 	var x2 = p.x+distance

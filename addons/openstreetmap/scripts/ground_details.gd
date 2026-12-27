@@ -1,6 +1,13 @@
+## Batches detail mesh instances into a grid of MultiMesh nodes for one tile.
+##
+## On ready, divides the tile into a `subdivide` by `subdivide` grid, with each
+## cell spanning `osm.TILE_SIZE / subdivide` world units. Instance positions use
+## tile-local X/Z coordinates in world units and must lie within the tile bounds.
 extends Node3D
 
+## Mesh rendered for every detail instance.
 @export var mesh : Mesh
+## Number of grid divisions along each tile axis.
 @export_range(1, 8) var subdivide : int  = 4
 
 var count = 0
@@ -25,6 +32,12 @@ func _ready():
 			subdivisions[x+y*subdivide] = multimesh_instance
 			instances[x+y*subdivide] = []
 
+## Queues one instance position in the appropriate subdivision cell.
+##
+## X and Z select the cell; the full position, including Y, is retained. The
+## position must be inside the tile because cell indices are not clamped.
+## Call `update()` to upload queued positions and clear the queues.
+## [param pos] Tile-local position in world units to queue.
 func add(pos):
 	var subdivision_length = osm.TILE_SIZE / subdivide
 	var x = int(pos.x / subdivision_length)
@@ -32,6 +45,12 @@ func add(pos):
 	instances[x+y*subdivide].append(pos-Vector3())
 	count += 1
 
+## Replaces each cell's MultiMesh contents with the newly queued batch and then
+## clears the queued arrays.
+##
+## Each new instance is translated relative to its cell's MultiMeshInstance3D
+## origin and rotated around Y by its index in radians. Prior instances are not
+## accumulated; `count` is reset to zero.
 func update():
 	var identity = Transform3D(Quaternion(Vector3(0, 1, 0), 0))
 	var subdivision_length = osm.TILE_SIZE / subdivide

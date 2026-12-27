@@ -1,3 +1,9 @@
+## Shared root controller for the demo scenes: car/test.tscn,
+## simple/test.tscn, and third_person/test.tscn all use this script.
+## Handles ground click events (moving the camera and recentering the
+## map) and provides a teleport function that repositions the map grid
+## for given geographic coordinates. _ready() hard-codes an initial
+## teleport to Valenciennes, France (50.3579317, 3.5234846).
 extends Node3D
 
 @onready var camera = get_node_or_null("Camera")
@@ -25,6 +31,15 @@ func _on_Ground_input_event(_c, event, click_pos, _click_normal, _shape_idx):
 					camera.set_target_pos(click_pos)
 					map.set_center(Vector2(click_pos.x, click_pos.z))
 
+## Repositions the map grid for the given geographic coordinates:
+## converts lat/lon to tile coordinates via osm.pos2tile, sets
+## Map.reference_position, and recenters the tile grid at (0, 0).
+## Does NOT move any actor node and does NOT cancel or retarget camera
+## movement; actor resets are handled by separate signal connections
+## (e.g. Car.teleport or Player.teleport in the demo scenes).
+## Connected to the Locations new_location signal in the demo scenes.
+## @param lat Latitude in degrees.
+## @param lon Longitude in degrees.
 func teleport(lat : float, lon : float):
 	if map != null:
 		var default_pos = osm.pos2tile(lon, lat)

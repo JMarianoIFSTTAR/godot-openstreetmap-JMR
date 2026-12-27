@@ -1,18 +1,28 @@
 extends SceneTree
-
-# Headless-ish offline capture of the `simple` demo on a real X display.
-# Renders the city from straight above the demo rig and saves a PNG.
-#
-# Usage (project root, real display):
-#   godot --path . -s res://tools/capture_city.gd -- <out.png> [cx,cz] [cam_y] [wait_frames]
-#   out.png     : output path (default /tmp/opencode/render_city.png)
-#   cx,cz       : map center in world metres (default 0,0 = teleport point)
-#   cam_y       : camera height in metres (default 320)
-#   wait_frames : frames to wait for tiles before the post-center settle (default 900)
-#
-# Note: the demo rig ("Camera") owns the zoom API; the Camera3D child only
-# carries position relative to the rig. We recenter the rig and keep looking
-# straight down (batch rendering, no interaction).
+## Offline capture of the `simple` demo rendered from straight above.
+##
+## Instantiates `res://openstreetmap_demos/simple/test.tscn`, waits a fixed
+## number of frames for map tiles, recenters the camera rig, aims the Camera3D
+## straight down, and saves the viewport as a PNG. Does not wait for a
+## readiness signal — tile loading is approximated by fixed frame delays.
+##
+## Usage (project root, needs a rendering-capable, non-dummy display context
+## — NOT `--headless` and NOT the dummy rendering driver):
+##   godot --path . -s res://tools/capture_city.gd -- [out.png] [cx,cz] [cam_y] [wait_frames]
+##
+## Arguments (after `--`, all optional):
+##   out.png     : output PNG path (default: /tmp/opencode/render_city.png)
+##   cx,cz       : map center as map-local world-unit offsets, "x,z" format
+##                 (default: 0,0 = teleport point)
+##   cam_y       : camera height in metres (default: 320)
+##   wait_frames : frames to wait before recentering (default: 900)
+##
+## Tile data comes from the `user://tiles3d/` cache; missing tiles may be
+## downloaded at runtime (network required for uncached areas).
+##
+## Output: `[cap]` progress lines on stdout. The script calls `quit(0)`
+## unconditionally after `capture()`; `Image.save_png()` errors are ignored,
+## so exit code 0 does not guarantee the PNG was written.
 
 var frames_wait = 0
 var frames_settle = 0
@@ -44,6 +54,8 @@ func _initialize() -> void:
 	map_node = scene_root.get_node("Map")
 	print("[cap] scene instanced (center=%s, cam_y=%.0f), waiting for tiles..." % [center, cam_height])
 
+## Per-frame capture state machine. Returns `true` to quit the SceneTree
+## (after `capture()` succeeds), `false` to continue waiting/settling.
 func _process(_delta: float) -> bool:
 	if not view_set:
 		frames_wait += 1
@@ -71,6 +83,9 @@ func _process(_delta: float) -> bool:
 	capture()
 	return true
 
+## Grabs the root viewport texture and attempts to save it as a PNG to
+## `out_path`. The return value of `Image.save_png()` is not checked, so a
+## failed save still prints "saved" and exits with code 0.
 func capture():
 	var t = cam3d.get_global_transform()
 	print("[cap] cam3d global origin=%s looking=-Z*rot | basis rows: %s %s %s" % [

@@ -1,3 +1,7 @@
+## Persists a dictionary of user and player values to `user://savedata.bin`.
+##
+## Values are loaded when the node is ready. `set_var()` changes only the
+## in-memory dictionary; call `write()` to persist those changes.
 extends Node
 
 const variables_file_name = "user://savedata.bin"
@@ -9,12 +13,20 @@ func _ready():
 
 # user configuration
 
+## Returns a stored variable or a caller-provided default.
+## [param n] Slash-separated variable name, such as `Player/Position/X`.
+## [param d] Value returned when `n` is not present.
+## [return] The stored value, or `d` if the name is absent.
 func get_var(n, d):
 	if variables.has(n):
 		return variables[n]
 	else:
 		return d
 
+## Stores a variable in the in-memory map.
+## Use `write()` to persist the change to disk.
+## [param n] Slash-separated variable name.
+## [param v] Value to store.
 func set_var(n, v):
 	# Store a variable in the in‑memory map. The original placeholder was a no‑op
 	# which broke scripts that relied on persisting the player position during
@@ -22,6 +34,10 @@ func set_var(n, v):
 	# dictionary; the data will be written to disk when `write()` is called.
 	variables[n] = v
 
+## Replaces the in-memory variables with the dictionary in the save file.
+##
+## If the file cannot be opened, the current dictionary is left unchanged.
+## A successfully opened file is closed after reading.
 func read():
 #	if not FileAccess.file_exists(variables_file_name):
 #		return # Read-Error, no save file detected
@@ -31,6 +47,10 @@ func read():
 		variables = file.get_var()
 		file.close()
 
+## Writes the in-memory variables to the binary save file.
+##
+## Existing file contents are replaced. If the file cannot be opened, the
+## method returns without writing and leaves the in-memory dictionary unchanged.
 func write():
 #	if not FileAccess.file_exists(variables_file_name):
 #		return # Write-Error, no save file detected
@@ -40,6 +60,9 @@ func write():
 		file.store_var(variables)
 		file.close()
 
+## Clears the in-memory variables and attempts to persist the empty dictionary
+## with `write()`. If the save file cannot be opened for writing, existing disk
+## data is left unchanged.
 func reset():
 	variables = { }
 	write()

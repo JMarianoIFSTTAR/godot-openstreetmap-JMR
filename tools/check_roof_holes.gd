@@ -1,24 +1,45 @@
 extends SceneTree
-# Dry-run of the "open-air stadium" roof logic implemented in the demo's
-# buildings.gd: a building roof is opened (the contained pitch polygons are
-# subtracted) when a grass / artificial-turf sport polygon sits essentially
-# inside the building footprint. This tool reports, per tile, which buildings
-# would get an opened roof and whether every resulting roof piece still
-# triangulates (empty triangulation = no roof at all).
-#
-# Surface ids match osm.gd: 4 = artificial turf, 5 = grass.
-# Usage: godot --headless --path . -s res://tools/check_roof_holes.gd [-- <x> <y> ...]
+## Diagnostic: dry-run of the "open-air stadium" roof logic from the demo's
+## `buildings.gd`.
+##
+## A building roof is opened (contained pitch polygons subtracted) when a
+## grass / artificial-turf sport polygon sits essentially inside the building
+## footprint. This tool reports, per tile, which buildings would get an opened
+## roof and whether every resulting roof piece still triangulates (an empty
+## triangulation means no roof at all).
+##
+## Usage (project root, headless):
+##   godot --headless --path . -s res://tools/check_roof_holes.gd [-- <x> <y> ...]
+##
+## Arguments (after `--`): zoom-16 tile coordinate pairs. With no arguments,
+## every `.twm` file in the cache is checked (filenames must follow the
+## canonical `tile_16_<x>_<y>.twm` form for coordinates to be parsed).
+##
+## Prerequisites: TWM tile cache at `user://tiles3d/twm/`.
+##
+## Output: `OPEN` lines per affected building and a per-tile summary on stdout.
+## The `OPEN`/`bad`/`holes_area` values are heuristic diagnostics, not proof
+## of complete hole removal. Exit status: 1 only in no-argument scan mode when
+## the TWM directory cannot be opened; explicit missing tiles are reported
+## and skipped with exit 0.
 
+## Sport surface ids, matching `osm.gd`.
 const SURFACE_ARTIFICIAL_TURF = 4
 const SURFACE_GRASS = 5
-# A pitch is "inside" a building when the clipped part covers >= this share of
-# the pitch area, and the pitch is >= this share of the building area.
+## A pitch is "inside" a building when the clipped part covers at least this
+## share of the pitch area, and the pitch covers at least this share of the
+## building area (so small courts inside gyms stay roofed).
 const CONTAINMENT = 0.95
 const MIN_BUILDING_SHARE = 0.10
 
 func _initialize() -> void:
 	call_deferred("_run")
 
+## Parses tile coordinate pairs from the command line. With no arguments,
+## scans `user://tiles3d/twm/` for all `.twm` files and checks each one.
+## In no-argument mode, quits with code 1 if the tile directory cannot be
+## opened; otherwise always quits with code 0 (missing explicit tiles are
+## printed and skipped).
 func _run() -> void:
 	var args = OS.get_cmdline_user_args()
 	if args.size() >= 2:
@@ -47,6 +68,10 @@ func _run() -> void:
 				_check(int(parts[2]), int(parts[3]))
 	quit(0)
 
+## Reads one TWM tile and dry-runs the roof-hole logic on every building
+## large enough to matter (footprint >= 400 m²). Prints an `OPEN` line for
+## each building that would get an opened roof, plus a per-tile summary.
+## A missing tile file is reported and skipped (not an error).
 func _check(x: int, y: int) -> void:
 	var path: String = "user://tiles3d/twm/tile_16_%d_%d.twm" % [x, y]
 	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
@@ -76,6 +101,9 @@ func _check(x: int, y: int) -> void:
 			x, y, b["height"], ba, holes, holes_area, roofs.size(), bad])
 	print("tile_16_%d_%d (v%d): %d buildings, %d opened roofs" % [x, y, data["version"], data["buildings"].size(), opened])
 
+## Parses a TWM tile file into a dictionary with `version`, `buildings`
+## (height + ring), and `sport` / `sport_surface` arrays. Grass, water, and
+## parking sections are skipped (their point data is read and discarded).
 func _read_tile(f: FileAccess) -> Dictionary:
 	f.get_16()
 	var version: int = f.get_8()
@@ -103,6 +131,10 @@ func _read_tile(f: FileAccess) -> Dictionary:
 			sport_surface.append(surf)
 	return { "version": version, "buildings": buildings, "sport": sport, "sport_surface": sport_surface }
 
+## Returns the indices of sport polygons that would be cut out of the building
+## ring: grass or artificial-turf surfaces whose intersection with the
+## footprint covers ≥ `CONTAINMENT` of the pitch and ≥ `MIN_BUILDING_SHARE`
+## of the building area.
 func _find_holes(ring: PackedVector2Array, building_area: float, data: Dictionary) -> Array:
 	var holes: Array = []
 	var sport: Array = data["sport"]
@@ -118,6 +150,11 @@ func _find_holes(ring: PackedVector2Array, building_area: float, data: Dictionar
 			holes.append(i)
 	return holes
 
+## Dry-runs the clipping and triangulation for one building with the given
+## hole indices. Returns a dictionary with `roofs` (resulting roof polygons),
+## `bad` (count of pieces where `triangulate_polygon()` returns empty), and
+## `holes_area` (total area of the sport polygons selected as holes). These
+## are heuristic diagnostics — `bad == 0` does not prove complete hole removal.
 func _roof_stats(ring: PackedVector2Array, holes: Array, sport: Array) -> Dictionary:
 	var parts: Array = [ring]
 	for h in holes:
@@ -135,6 +172,9 @@ func _roof_stats(ring: PackedVector2Array, holes: Array, sport: Array) -> Dictio
 		holes_area += abs(_polygon_area(sport[h]))
 	return { "roofs": roofs, "bad": bad, "holes_area": holes_area }
 
+## Splits clipped polygons into positive-area solids and negative-area holes.
+## Returns the solid pieces with holes stitched into the largest outer ring,
+## or the fallback ring when no positive piece remains. Mirrors `buildings.gd`.
 func _solid_roofs(solids: Array, fallback: PackedVector2Array) -> Array:
 	var positive = []
 	var negative = []
@@ -164,6 +204,9 @@ func _stitch_holes(outer: PackedVector2Array, holes: Array) -> PackedVector2Arra
 		poly = _stitch_hole(poly, hole)
 	return poly
 
+## Stitches a hole into the outer ring using the closest pair of vertices as
+## a bridge (two coincident edges), producing a simple polygon that
+## triangulates to outer minus hole.
 func _stitch_hole(outer: PackedVector2Array, hole: PackedVector2Array) -> PackedVector2Array:
 	var best = INF
 	var oi = 0

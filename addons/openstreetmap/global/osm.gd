@@ -1,3 +1,7 @@
+## OpenStreetMap XML parsing, tile coordinate conversion and TWM serialization.
+##
+## Tile coordinates use the Web Mercator slippy-map grid at `ZOOM`. TWM geometry
+## is stored in tile-local world units, with X east and Y south.
 extends Node
 
 const ZOOM = 16
@@ -16,6 +20,10 @@ const SURFACE_ASPHALT = 3
 const SURFACE_ARTIFICIAL_TURF = 4
 const SURFACE_GRASS = 5
 
+## Converts longitude and latitude in degrees to fractional tile coordinates.
+##
+## Returns `Vector2(x, y)`, where X increases east and Y increases south at the
+## configured `ZOOM`.
 func pos2tile(lon, lat):
 	var n = 1 << ZOOM
 	var x = n * (lon / 360.0 + 0.5)
@@ -23,6 +31,9 @@ func pos2tile(lon, lat):
 	var y = n * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
 	return Vector2(x, y)
 
+## Converts fractional tile coordinates to longitude and latitude in degrees.
+##
+## This is the inverse of `pos2tile` within the Web Mercator valid range.
 func tile2pos(x, y):
 	var n = 1 << ZOOM
 	var lon_deg = x * 360.0 / n - 180.0
@@ -30,6 +41,10 @@ func tile2pos(x, y):
 	var lat_deg = lat_rad * 180.0 / PI
 	return Vector2(lon_deg, lat_deg)
 
+## Checks whether an OSM XML file exists and contains an `<osm>` element.
+##
+## Returns false for a missing file or invalid content. For an existing invalid
+## file, reports an error and deletes it.
 func is_valid(f):
 	if !FileAccess.file_exists(f):
 		return false
@@ -47,6 +62,12 @@ func is_valid(f):
 	DirAccess.remove_absolute(f)
 	return false
 
+## Converts an OSM XML file into a binary TWM tile.
+##
+## `in_file` and `out_file` are paths. `x` and `y` identify the tile origin;
+## OSM nodes are projected relative to that origin and scaled by `TILE_SIZE`.
+## The output starts with `TWM_ID` and `TWM_VERSION`, followed by the sections
+## described in `docs/twm-format.md`.
 func gen_twm(in_file, out_file, x, y):
 	var parser = XMLParser.new()
 	parser.open(in_file)
@@ -321,16 +342,26 @@ func building_levels(levels: int, height_m: float, area: float) -> int:
 		return levels
 	return int(floor(0.75 * sqrt(sqrt(area))))
 
+## Returns the vertex-average center of a non-empty sequence of points.
+##
+## This is the arithmetic mean of the vertices, not an area centroid.
 func way_center(points):
 	var c = Vector2(0, 0)
 	for p in points:
 		c += p
 	return c / points.size()
 
-## Extrude a closed footprint ring (a `building` way or a multipolygon
-## `building` relation outer ring) into a solid building appended to
-## `buildings`. `height_storeys` is the OSM `building:levels` value (0 when
-## absent), `height_m` the OSM `height` value in metres (0.0 when absent).
+## Prepares and appends a building record to `buildings` when it passes filtering.
+##
+## `ring` is a footprint in tile-local world units and `rect` is used for
+## vertex-average center culling (not an area centroid). `height_storeys` and
+## `height_m` are the OSM level and metre tags. The footprint is normalized and
+## oriented, and its height is derived. When the height and polygon-problem
+## checks pass, up to ten jittered copies are prepared. Skeleton triangulation
+## is checked for empty output on `building_nodes`, not on each jittered
+## `fixed_nodes` copy; the last `fixed_nodes` is appended regardless of the
+## retry outcome. The input ring can be modified. Mesh extrusion is performed
+## by the renderer.
 func add_building(buildings, rect, ring, height_storeys, height_m):
 	var building_nodes = geometry.fix_polygon(ring)
 	if !rect.has_point(way_center(building_nodes)):
@@ -356,12 +387,18 @@ func add_building(buildings, rect, ring, height_storeys, height_m):
 				break
 		buildings.append({ height = height, polygon = fixed_nodes})
 
+## Appends `item` to `list` unless an existing point is closer than `min_dist`.
+##
+## The list is modified in place. A point exactly `min_dist` away is kept.
 func add_item(list, item, min_dist):
 	for i in list:
 		if (i - item).length() < min_dist:
 			return
 	list.append(item)
 
+## Writes a point list to an open binary `FileAccess`.
+##
+## Writes a 16-bit count followed by each point's X and Y as 32-bit floats.
 func store_list(out, l):
 	out.store_16(l.size())
 	for t in l:

@@ -1,10 +1,23 @@
+## Third-person player controller.
+## Movement is read from Godot's built-in ui_* InputMap actions and
+## joystick axes 0/1 (no hardcoded WASD); jumping uses the custom
+## "jump" action (Space in project.godot). Handles gravity and
+## Run/Idle animation state, and recenters the map as the player moves.
 extends CharacterBody3D
 
+## Target horizontal speed in meters per second. Actual horizontal
+## velocity is smoothed toward this target via lerp and can be lower
+## due to acceleration, diagonal input clamping, or collisions.
 @export var run_speed : float = 10.0
 
+## Reference to the map node, lazily resolved on first physics frame.
 var map = null
 
+## Accumulated motion vector (unused in current implementation).
 var motion = Vector3(0, 0, 0)
+
+## Player position from the previous physics frame, used for
+## velocity-based animation state detection.
 var previous_position = Vector3(0, 0, 0)
 
 func _ready():
@@ -53,6 +66,13 @@ func _physics_process(delta):
 	else:
 		map.set_center(Vector2(position.x, position.z))
 
+## Resets only the player's local state: position, velocity, and
+## previous_position to zero/origin. Does not perform geographic
+## recentering itself; the map recenters on subsequent physics frames
+## via map.set_center() in _physics_process.
+## Connected to the Locations new_location signal in third_person/test.tscn.
+## @param lat Latitude in degrees (unused, kept for signal compatibility).
+## @param lon Longitude in degrees (unused, kept for signal compatibility).
 func teleport(lat, lon):
 	position = Vector3(0, 0, 0)
 	velocity = Vector3(0, 0, 0)

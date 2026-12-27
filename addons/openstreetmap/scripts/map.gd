@@ -1,10 +1,19 @@
+## Maintains a square grid of tile nodes around a world-space center.
+##
+## `reference_position` is the slippy-map tile coordinate at the map origin.
+## `set_center()` accepts world-unit X/Z offsets relative to that origin and
+## converts them to tile coordinates using `osm.TILE_SIZE`.
 extends Node3D
 
+## Scene used to instantiate tiles that are not already present.
 @export var tile_model: String = "res://addons/openstreetmap/tile3d.tscn"
+## Grid radius; the grid contains `(2 * size + 1) ^ 2` tile positions.
 @export_range(0,4) var size : int = 1
+## Scenes instantiated as children of each newly created tile.
 @export var map_objects: Array = []
 
 @onready var tile_class = load(tile_model)
+## Slippy-map tile coordinate corresponding to the map's local origin.
 var reference_position = Vector2(0, 0)
 var x = null
 var y = null
@@ -15,12 +24,33 @@ func _ready():
 		if !DirAccess.dir_exists_absolute(d):
 			DirAccess.make_dir_absolute(d)
 
+## Returns the scalar ordering metric for tile `t`.
+##
+## The implemented expression is `sqrt(t.x - x) * (t.x - x) + (t.y - y) * (t.y - y)`.
+## It is not a symmetric Euclidean distance: negative X deltas are outside the
+## real square-root domain, and X and Y are weighted differently.
+## [param t] Dictionary with `x` and `y` tile coordinates.
+## [return] The current scalar ordering metric.
 func tile_distance(t):
 	return sqrt(t.x-x)*(t.x-x)+(t.y-y)*(t.y-y)
 
+## Compares two tiles using `tile_distance()`.
+## [param t1] First tile dictionary.
+## [param t2] Second tile dictionary.
+## [return] True when `t1` should sort before `t2`.
 func tile_order(t1, t2):
 	return tile_distance(t1) < tile_distance(t2)
 
+## Recenters the tile grid and reuses or creates tile nodes as needed.
+##
+## The center tile is `reference_position + p / osm.TILE_SIZE`, truncated to
+## integers. When the center changes, cancels HTTP downloads, hides all tiles,
+## and shows existing tiles in the new `(2 * size + 1) ^ 2` grid. Missing
+## coordinates are sorted with `tile_order()` and filled by reusing hidden tiles
+## or instantiating new tiles with the scenes in `map_objects`. Finally, forwards
+## a tile-local center to every tile.
+## [param p] World-unit X/Z offset from the map origin, as
+## `Vector2(world_x, world_z)`.
 func set_center(p):
 	var map_pos = reference_position + p/osm.TILE_SIZE
 	var _x = int(map_pos.x)
@@ -63,6 +93,14 @@ func set_center(p):
 
 var ground_texture_queue = []
 
+## Queues a tile for offscreen ground-texture generation.
+##
+## Processes one tile at a time: enables the GroundTextureGenerator SubViewport,
+## copies the tile's `data` to DrawGround, waits two process frames, disables
+## viewport updates, converts the viewport image to an ImageTexture, and calls
+## the tile's `set_ground_texture()`. Later calls append to the queue while the
+## active coroutine drains it.
+## [param o] Tile providing `data`, `x`, `y`, and `set_ground_texture()`.
 func generate_ground_texture(o):
 	ground_texture_queue.append(o)
 	if ground_texture_queue.size() == 1:

@@ -1,17 +1,35 @@
-
+## Follow camera for the car demo.
+## Each physics frame it keeps its position at a constrained offset from
+## the origin of its immediate parent node (the "cambase" Node3D in
+## car_base.tscn, a child of the Car vehicle), looks at that parent,
+## and applies a vertical look-angle adjustment. The camera is set as
+## top-level so it is not moved by the parent's transform.
 extends Camera3D
 
-# member variables here, example:
-# var a=2
-# var b="textvar"
-
+## RIDs of physics bodies intended for collision exclusion. Populated in
+## _ready() with the RID of the nearest ancestor RigidBody3D (the vehicle),
+## but never actually used to exclude any collisions in this script.
 var collision_exception=[]
+
+## Minimum distance in meters to keep from the target (immediate parent).
 @export var min_distance=0.5
+
+## Maximum distance in meters to keep from the target (immediate parent).
 @export var max_distance=4.0
+
+## Vertical look angle adjustment in degrees.
 @export var angle_v_adjust=0.0
+
+## Aperture in degrees for automatic turn raycasts (unused in this demo).
 @export var autoturn_ray_aperture=25
+
+## Speed for automatic turn interpolation (unused in this demo).
 @export var autoturn_speed=50
+
+## Maximum height offset in meters above the target.
 var max_height = 2.0
+
+## Minimum height offset in meters below the target.
 var min_height = 0
 
 func _physics_process(dt):

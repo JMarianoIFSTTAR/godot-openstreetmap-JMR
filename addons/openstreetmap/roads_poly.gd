@@ -1,19 +1,31 @@
+## Renders road polylines as flat 3D ribbon meshes.
+##
+## Each road polyline from the tile data is extruded sideways into a triangle
+## strip lying flat at `road_height`. Width is computed from the numeric `width`
+## value in each data record and the exported width settings. Geometrically
+## closed rings are passed through Chaikin subdivision; open polylines keep their
+## exact OSM points. Parking aisles (`service=parking_aisle`) can use a separate
+## material and narrower width.
 extends MeshInstance3D
 
+## Material for regular road surfaces.
 @export var material : Material
 # Optional distinct material for parking aisles (`service=parking_aisle`).
 # When null, aisles are drawn with `material` (only the width differs).
 @export var parking_aisle_material : Material
+## Multiplier for each road's numeric `width` value when computing half-width.
 @export var lane_width : float = 1.5
+## Constant added to `lane_width * width` when computing the ribbon half-width.
 @export var border_width : float = 0
+## Y height in world units at which road ribbons are laid (avoid z-fighting).
 @export var road_height : float = 0.001
-# Width factor applied to parking aisles vs regular roads (same lane count).
+## Width multiplier applied to parking aisles after the regular width calculation.
 @export var parking_aisle_width_scale : float = 0.5
 
-# Subdivision iterations applied to closed rings (roundabouts); each iteration
+# Subdivision iterations applied to detected closed rings; each iteration
 # doubles the vertex count. Open polylines keep their exact OSM points.
 const CHAIKIN_ITERATIONS = 2
-# Max distance between first and last point for a road to count as a closed ring.
+# First/last points must be closer than this distance for geometric ring detection.
 const CLOSE_EPSILON = 0.01
 
 func _ready():
@@ -21,6 +33,17 @@ func _ready():
 	# Initialization here
 	pass
 
+## Builds road ribbon meshes from tile data and assigns the result to `mesh`.
+##
+## `data.roads` is an array of Dictionaries with `width` (the numeric
+## producer/consumer width value; `scripts/tile3d.gd` stores
+## `SPLAT_SIZE * lanes / 128`), `points` (PackedVector2Array polyline in
+## tile-local world units), and `parking_aisle` (bool). This script uses `width`
+## as the multiplier in `lane_width * width + border_width`, not as a simple
+## integer lane count. Regular-road surface submission is unconditional; aisle
+## submission is conditional on a nonempty aisle buffer, so up to two surfaces
+## are submitted. The generated ArrayMesh is assigned asynchronously via
+## `on_updated` (deferred).
 func update_data(data):
 	var generated_mesh = ArrayMesh.new()
 	var roads_vertices = PackedVector3Array()
@@ -44,6 +67,11 @@ func update_data(data):
 		add_ribbon_surface(generated_mesh, aisle_vertices, aisle_normals, aisle_mat)
 	call_deferred("on_updated", generated_mesh)
 
+## Adds accumulated ribbon vertices as a triangle-strip surface to `generated_mesh`.
+##
+## Assigns `mat` to the newly created surface. No empty-buffer check is performed
+## here: the regular-road path calls this unconditionally, while the aisle path
+## checks for vertices first.
 func add_ribbon_surface(generated_mesh, vertices, normals, mat):
 	var surface_array = []
 	surface_array.resize(Mesh.ARRAY_MAX)
@@ -78,15 +106,18 @@ func append_ribbon(vertices, normals, points, half_width, height):
 			vertices.append(Vector3(a.x-n.x, height, a.y-n.y))
 			normals.append(Vector3(0, 1, 0))
 
-## A closed ring is a polyline whose last point rejoins the first (OSM
-## `junction=roundabout` / `circular` ways). Only those are smoothed, so open
-## roads keep their exact geometry.
+## Returns true for a geometrically closed polyline: more than three points and
+## a first/last distance less than `CLOSE_EPSILON`. No OSM tag is inspected.
+## Only detected rings are smoothed, so open roads keep their exact points.
 func is_closed_ring(points) -> bool:
 	return points.size() > 3 && points[0].distance_to(points[points.size()-1]) < CLOSE_EPSILON
 
-## Chaikin subdivision on a closed ring: each segment is cut at 1/4 and 3/4,
-## iterated CHAIKIN_ITERATIONS times, then the ring is re-closed for the ribbon
-## builder (which expects first == last).
+## Smooths a detected closed ring with Chaikin subdivision.
+##
+## Current limitation: the implementation first takes
+## `points.slice(0, points.size() - 2)` rather than processing the full input
+## ring. Each remaining segment is cut at 1/4 and 3/4 for `CHAIKIN_ITERATIONS`,
+## then the first point is appended to close the resulting ring.
 func smooth_closed_ring(points):
 	var ring = points.slice(0, points.size()-2)
 	for i in range(CHAIKIN_ITERATIONS):
@@ -101,5 +132,6 @@ func smooth_closed_ring(points):
 	ring.append(ring[0])
 	return ring
 
+## Assigns the generated ArrayMesh to this node. Called deferred after `update_data`.
 func on_updated(generated_mesh):
 	mesh = generated_mesh

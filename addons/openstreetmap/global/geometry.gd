@@ -1,10 +1,22 @@
+## 2D polygon algorithms used by the OpenStreetMap conversion and renderers.
+##
+## Points are `Vector2` values in tile-local world units, using the same
+## coordinate system as the OSM-to-TWM pipeline.
 extends Node
 
+## Removes a near-duplicate closing vertex from a non-empty polygon.
+##
+## If the first and last points are closer than 0.5 world units, the last point
+## is removed. The input array is modified in place and returned.
 static func fix_polygon(polygon):
 	if (polygon[0]-polygon[polygon.size()-1]).length() < 0.5:
 		polygon.remove_at(polygon.size()-1)
 	return polygon
 
+## Counts intersections between non-adjacent polygon edges.
+##
+## Adjacent edges are skipped. The return value is the number of intersecting
+## edge pairs; zero indicates a simple polygon according to this check.
 static func polygon_has_problems(polygon):
 	var problems = 0
 	var s = polygon.size()
@@ -17,6 +29,10 @@ static func polygon_has_problems(polygon):
 				problems += 1
 	return problems
 
+## Returns whether a non-degenerate polygon is convex and counter-clockwise.
+##
+## The winding matters: clockwise input is reported as non-convex. Self-
+## intersections are not repaired by this check.
 static func polygon_is_convex(polygon):
 	var s = polygon.size()
 	for i in range(s):
@@ -28,6 +44,10 @@ static func polygon_is_convex(polygon):
 			return false
 	return true
 
+## Returns the signed area of a polygon using the shoelace formula.
+##
+## The result is positive for counter-clockwise input and negative for
+## clockwise input in the project's 2D coordinate convention.
 static func polygon_area(polygon):
 	var area = 0.0
 	for i in range(polygon.size()):
@@ -37,6 +57,10 @@ static func polygon_area(polygon):
 		area -= p1.y*p2.x
 	return 0.5*area
 
+## Reverses the vertex order of `polygon` in place.
+##
+## A duplicated closing vertex, if present, is reversed along with the other
+## points rather than treated specially.
 static func reverse_polygon(polygon):
 	var size = polygon.size()
 	for i in range(size/2):
@@ -44,6 +68,10 @@ static func reverse_polygon(polygon):
 		polygon[i] = polygon[size-i-1]
 		polygon[size-i-1] = tmp
 
+## Sums the absolute areas of indexed triangles.
+##
+## `indexes` contains three vertex indices per triangle. Triangle winding does
+## not affect the returned area, and the input vertices are not modified.
 static func triangles_area(vectices, indexes):
 	var area = 0
 	for i in range(indexes.size()/3):
@@ -53,6 +81,13 @@ static func triangles_area(vectices, indexes):
 		area += 0.5*abs(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y))
 	return area
 
+## Triangulates a simple polygon with an ear-clipping algorithm.
+##
+## Returns a `PackedInt32Array` containing three polygon indices per triangle.
+## The result may be empty or partial; callers must check that the index count
+## matches the expected `(polygon.size() - 2) * 3` before treating it as a
+## complete triangulation. The input polygon is not modified; holes and
+## self-intersections are not supported.
 func triangulate_polygon(polygon):
 	var triangles = PackedInt32Array()
 	var s = polygon.size()
@@ -85,8 +120,7 @@ func triangulate_polygon(polygon):
 			break
 	return triangles
 
-# straight skeleton creation algorithm
-
+## Circular doubly linked list used internally by the straight-skeleton algorithm.
 class PointList:
 	var p = null
 	var prev = null
@@ -95,7 +129,7 @@ class PointList:
 	func _init():
 		pass
 
-	# add an element after self
+	## Inserts a new node after this node and returns it.
 	func add(p):
 		var l = get_script().new()
 		l.p = p
@@ -105,6 +139,7 @@ class PointList:
 		self.next = l
 		return l
 
+	## Removes this node and returns the next node, or null for a singleton.
 	func remove():
 		var rv
 		if next == self:
@@ -117,7 +152,9 @@ class PointList:
 		prev = null
 		return rv
 
-# create a list from a Vector2 array
+## Builds a circular linked list from a sequence of `Vector2` points.
+##
+## `c` is the node script or class used to instantiate each list element.
 static func pl_create(c, l):
 	var rv = null
 	for p in l:
@@ -130,6 +167,10 @@ static func pl_create(c, l):
 			rv.prev.add(p)
 	return rv
 
+## Inserts a point into a skeleton face on the side selected by `location`.
+##
+## When `update_location` is true, the location is advanced to the inserted
+## node. The inserted node is returned.
 static func add_face_point(location, point, update_location = true):
 	var new_point
 	if location.after:
@@ -140,6 +181,12 @@ static func add_face_point(location, point, update_location = true):
 		location.point = new_point
 	return new_point
 
+## Computes the straight skeleton of a simple, non-degenerate polygon.
+##
+## Returns one array of `Vector2` points per input polygon edge. The input
+## polygon is not modified. `canvas_item`, when provided, receives debug
+## drawing; `epsilon` controls the merging of nearby vertices. Holes are not
+## supported.
 static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01):
 	var s
 	var points = [ ]
@@ -269,14 +316,27 @@ static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01
 
 # polygon clamping algorithm
 
+## Returns whether `p` lies on or inside the half-plane defined by edge `e`.
+##
+## The edge uses the representation `a*x + b*y + c >= 0`.
 static func is_inside_edge(p, e):
 	return e.a*p.x+e.b*p.y+e.c >= 0
 
+## Returns the intersection of the line through `p1` and `p2` with edge `e`.
+##
+## The edge uses the same `a*x + b*y + c` representation as
+## `is_inside_edge`. The intersection is not clamped to the segment.
 static func intersect_line_with_edge(p1, p2, e):
 	var r1 = e.a*p1.x+e.b*p1.y+e.c
 	var r2 = e.a*p2.x+e.b*p2.y+e.c
 	return (r2*p1-r1*p2)/(r2-r1)
 
+## Clips a non-empty polygon to an axis-aligned `Rect2`.
+##
+## The intermediate array must be nonempty at the start of each of the four
+## passes; an empty result before a subsequent pass causes invalid last-element
+## access. Uses Sutherland-Hodgman clipping against the four rectangle edges
+## and returns a `PackedVector2Array`. The input polygon is not modified.
 static func clamp_polygon(polygon, rect):
 	var output = polygon
 	for l in [ { a=1, b=0, c=-rect.position.x }, { a=0, b=1, c=-rect.position.y }, { a=-1, b=0, c=rect.end.x }, { a=0, b=-1, c=rect.end.y } ]:

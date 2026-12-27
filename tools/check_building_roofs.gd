@@ -1,15 +1,34 @@
 extends SceneTree
-# Verify that the building roofs stored in a TWM tile triangulate correctly the
-# same way the demo's buildings.gd renders them: every roof piece emitted by
-# the renderer (full ring, or ring minus contained grass/artificial-turf
-# pitches for open-air stadiums) must triangulate. An untriangulated piece =
-# no roof = walls-only "torus" look.
-#
-# Usage: godot --headless --path . -s res://tools/check_building_roofs.gd -- <x> <y> [<x> <y> ...]
+## Diagnostic: verify that building roofs in a TWM tile triangulate correctly.
+##
+## Mirrors the demo's `buildings.gd._roof_parts()` logic: every roof piece
+## emitted by the renderer (full ring, or ring minus contained grass /
+## artificial-turf pitches for open-air stadiums) must triangulate via
+## `Geometry2D.triangulate_polygon()`. An untriangulated piece means no roof
+## is generated — a walls-only "torus" look.
+##
+## Usage (project root, headless):
+##   godot --headless --path . -s res://tools/check_building_roofs.gd -- <x> <y> [<x> <y> ...]
+##
+## Arguments (after `--`): zoom-16 tile coordinate pairs. Default: `33410 22127`.
+##
+## Prerequisites: TWM tile cache at `user://tiles3d/twm/tile_16_<x>_<y>.twm`.
+## Runs in `-s` mode without autoloads; sport data is read directly from the
+## binary tile file.
+##
+## Output: per-piece `FAIL` / `PARTIAL` lines and a per-tile summary on stdout.
+## Diagnostic only: findings (failures, partial triangulations) are printed
+## but do not affect the exit status. Normal completion always exits 0;
+## malformed tile data or runtime errors are not assigned a reliable status.
 
+## Sport surface ids, matching `osm.gd`.
 const SURFACE_ARTIFICIAL_TURF = 4
 const SURFACE_GRASS = 5
+## A pitch counts as "contained" in a building when the clipped intersection
+## covers at least this share of the pitch area.
 const CONTAINMENT = 0.95
+## The pitch must also cover at least this share of the building footprint,
+## so small courts inside gyms stay roofed.
 const MIN_BUILDING_SHARE = 0.10
 
 var sport = []
@@ -20,6 +39,9 @@ var partial = 0
 func _initialize() -> void:
 	call_deferred("_run")
 
+## Parses tile coordinate pairs from the command line and checks each tile.
+## With no arguments, checks the default tile 33410 22127. Calls `quit(0)`
+## after all tiles are processed, regardless of diagnostic findings.
 func _run() -> void:
 	var args = OS.get_cmdline_user_args()
 	var tiles = []
@@ -33,6 +55,9 @@ func _run() -> void:
 		_check(t[0], t[1])
 	quit(0)
 
+## Reads one TWM tile from `user://tiles3d/twm/`, then checks every building
+## roof piece for triangulation failures. Prints a per-tile summary line.
+## Missing tile files are reported and skipped (not an error).
 func _check(x: int, y: int) -> void:
 	var f = FileAccess.open("user://tiles3d/twm/tile_16_%d_%d.twm" % [x, y], FileAccess.READ)
 	if f == null:
@@ -75,6 +100,12 @@ func _check(x: int, y: int) -> void:
 			opened += 1
 	print("tile %d_%d (v%d): %d buildings, %d roof failures, %d partial, %d opened roofs" % [x, y, ver, n_buildings, failures, partial, opened])
 
+## Triangulates each roof piece of one building and records failures.
+##
+## Returns `true` when the building has an "opened" roof (a real hole: the
+## emitted roof area is smaller than the footprint because a pitch was
+## stitched out). Prints `FAIL` when a piece does not triangulate at all and
+## `PARTIAL` when triangulation covers only part of the piece area.
 func _check_roof_parts(ring: PackedVector2Array, height: int) -> bool:
 	var parts = _roof_parts(ring)
 	for part in parts:
@@ -95,9 +126,11 @@ func _check_roof_parts(ring: PackedVector2Array, height: int) -> bool:
 	var roof_area = _polygons_area(parts)
 	return roof_area < abs(_polygon_area(ring)) - 1.0
 
+## Mirror of the demo's `buildings.gd._roof_parts()` with the sport section
+## read from the file directly (no autoloads in `-s` mode). Returns the list
+## of roof polygons: the full ring, or the ring with contained grass /
+## artificial-turf pitches clipped out and holes stitched back in.
 func _roof_parts(ring: PackedVector2Array) -> Array:
-	# Mirror of the demo's buildings.gd._roof_parts() with the sport section
-	# read from the file directly (no autoloads in -s mode).
 	var parts = [ring]
 	if sport.size() == 0:
 		return parts
@@ -119,6 +152,9 @@ func _roof_parts(ring: PackedVector2Array) -> Array:
 			parts = next_parts
 	return _solid_roofs(parts, ring)
 
+## Splits clipped polygons into positive-area solids and negative-area holes.
+## Returns the solid pieces with all holes stitched into the largest outer
+## ring, or the fallback ring when no positive piece remains.
 func _solid_roofs(solids: Array, fallback: PackedVector2Array) -> Array:
 	var positive = []
 	var negative = []
@@ -148,6 +184,9 @@ func _stitch_holes(outer: PackedVector2Array, holes: Array) -> PackedVector2Arra
 		poly = _stitch_hole(poly, hole)
 	return poly
 
+## Stitches a hole into the outer ring using the closest pair of vertices as
+## a bridge (two coincident edges). The resulting simple polygon triangulates
+## to exactly outer minus hole; bridge triangles have zero area.
 func _stitch_hole(outer: PackedVector2Array, hole: PackedVector2Array) -> PackedVector2Array:
 	var best = INF
 	var oi = 0
