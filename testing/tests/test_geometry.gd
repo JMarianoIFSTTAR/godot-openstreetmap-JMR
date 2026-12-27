@@ -108,3 +108,91 @@ func test_is_inside_edge_half_plane() -> void:
 	assert_bool(geometry.is_inside_edge(Vector2(2, 0), edge)).is_true()
 	assert_bool(geometry.is_inside_edge(Vector2(-2, 0), edge)).is_false()
 	assert_bool(geometry.is_inside_edge(Vector2(0, 5), edge)).is_true()
+
+
+func test_polygon_has_problems_accepts_simple_polygon() -> void:
+	assert_int(geometry.polygon_has_problems(SQUARE.duplicate())).is_equal(0)
+
+
+func test_polygon_has_problems_detects_self_intersection() -> void:
+	var bow_tie := [
+		Vector2(0, 0),
+		Vector2(2, 2),
+		Vector2(0, 2),
+		Vector2(2, 0),
+	]
+	assert_bool(geometry.polygon_has_problems(bow_tie) > 0).is_true()
+
+
+func test_polygon_is_convex_rejects_concave_polygon() -> void:
+	var concave := [
+		Vector2(0, 0),
+		Vector2(2, 0),
+		Vector2(2, 2),
+		Vector2(1, 1),
+		Vector2(0, 2),
+	]
+	assert_bool(geometry.polygon_is_convex(concave)).is_false()
+
+
+func test_intersect_line_with_edge_computes_crossing_point() -> void:
+	var edge := { "a": 1, "b": 0, "c": -1 }
+	var intersection: Vector2 = geometry.intersect_line_with_edge(
+		Vector2(0, 0), Vector2(2, 2), edge)
+	assert_vector(intersection).is_equal(Vector2(1, 1))
+
+
+func test_fix_polygon_drops_near_closing_vertex() -> void:
+	var near_closed := [
+		Vector2(0, 0),
+		Vector2(1, 0),
+		Vector2(1, 1),
+		Vector2(0, 1),
+		Vector2(0.25, 0),
+	]
+	var fixed: Array = geometry.fix_polygon(near_closed)
+	assert_int(fixed.size()).is_equal(4)
+
+
+func test_triangulate_concave_polygon_preserves_area() -> void:
+	var concave := [
+		Vector2(0, 0),
+		Vector2(2, 0),
+		Vector2(2, 2),
+		Vector2(1, 1),
+		Vector2(0, 2),
+	]
+	var idx: PackedInt32Array = geometry.triangulate_polygon(concave)
+	assert_int(idx.size()).is_equal(9)
+	assert_float(geometry.triangles_area(concave, idx)).is_equal_approx(3.0, 1e-6)
+
+
+func test_reverse_polygon_handles_odd_point_count() -> void:
+	var points := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)]
+	geometry.reverse_polygon(points)
+	assert_vector(points[0]).is_equal(Vector2(1, 1))
+	assert_vector(points[1]).is_equal(Vector2(1, 0))
+	assert_vector(points[2]).is_equal(Vector2(0, 0))
+
+
+func test_fix_polygon_keeps_vertex_at_exact_closing_threshold() -> void:
+	var polygon := [
+		Vector2(0, 0),
+		Vector2(1, 0),
+		Vector2(1, 1),
+		Vector2(0, 1),
+		Vector2(0.5, 0),
+	]
+	var fixed: Array = geometry.fix_polygon(polygon)
+	assert_int(fixed.size()).is_equal(5)
+
+
+func test_polygon_area_degenerate_polygon_is_zero() -> void:
+	var degenerate := [Vector2(0, 0), Vector2(1, 0), Vector2(2, 0)]
+	assert_float(geometry.polygon_area(degenerate)).is_equal_approx(0.0, 1e-6)
+
+
+func test_triangles_area_clockwise_triangle_is_positive() -> void:
+	var vertices := [Vector2(0, 0), Vector2(0, 1), Vector2(1, 0)]
+	var indexes := PackedInt32Array([0, 1, 2])
+	assert_float(geometry.triangles_area(vertices, indexes)).is_equal_approx(0.5, 1e-6)

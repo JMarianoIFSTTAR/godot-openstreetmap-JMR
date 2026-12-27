@@ -2,7 +2,7 @@ class_name TestOsm
 extends GdUnitTestSuite
 
 ## Unit tests for the `osm` autoload (addons/openstreetmap/global/osm.gd).
-## Tiling math and item helpers; no network and no file access.
+## Tiling math and item helpers; temporary files are used for I/O tests.
 
 # 2^ZOOM with ZOOM = 16 (powers-of-two tile grid)
 const N := 65536
@@ -85,3 +85,87 @@ func test_building_levels_area_fallback() -> void:
 func test_building_levels_zero_without_height() -> void:
 	# no tags -> area fallback, which may be 0 for tiny footprints
 	assert_int(osm.building_levels(0, 0.0, 1.0)).is_equal(0)
+
+
+func test_surface_id_maps_supported_surfaces() -> void:
+	assert_int(osm.surface_id("clay")).is_equal(1)
+	assert_int(osm.surface_id("acrylic")).is_equal(2)
+	assert_int(osm.surface_id("asphalt")).is_equal(3)
+	assert_int(osm.surface_id("artificial_turf")).is_equal(4)
+	assert_int(osm.surface_id("grass")).is_equal(5)
+
+
+func test_surface_id_returns_zero_for_unknown_surface() -> void:
+	assert_int(osm.surface_id("unknown")).is_equal(0)
+
+
+func test_building_levels_rounds_height_to_nearest_storey() -> void:
+	assert_int(osm.building_levels(9, 4.5, 96.0)).is_equal(2)
+
+
+func test_building_levels_area_fallback_for_larger_footprint() -> void:
+	assert_int(osm.building_levels(0, 0.0, 256.0)).is_equal(3)
+
+
+func test_way_center_single_point() -> void:
+	var center: Vector2 = osm.way_center([Vector2(3, 4)])
+	assert_float(center.x).is_equal_approx(3.0, 1e-6)
+	assert_float(center.y).is_equal_approx(4.0, 1e-6)
+
+
+func test_add_item_keeps_point_at_exact_minimum_distance() -> void:
+	var list := [Vector2(0, 0)]
+	osm.add_item(list, Vector2(0.5, 0), 0.5)
+	assert_int(list.size()).is_equal(2)
+
+
+func test_store_list_writes_points() -> void:
+	var path: String = create_temp_dir("osm_coverage") + "/points.bin"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	osm.store_list(file, [Vector2(1.5, 2.5), Vector2(-3, 4)])
+	file.close()
+	file = FileAccess.open(path, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	assert_int(file.get_16()).is_equal(2)
+	assert_float(file.get_float()).is_equal_approx(1.5, 1e-6)
+	assert_float(file.get_float()).is_equal_approx(2.5, 1e-6)
+	assert_float(file.get_float()).is_equal_approx(-3.0, 1e-6)
+	assert_float(file.get_float()).is_equal_approx(4.0, 1e-6)
+	file.close()
+
+
+func test_store_list_writes_empty_list() -> void:
+	var path: String = create_temp_dir("osm_coverage") + "/empty.bin"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	osm.store_list(file, [])
+	file.close()
+	file = FileAccess.open(path, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	assert_int(file.get_16()).is_equal(0)
+	file.close()
+
+
+func test_is_valid_accepts_osm_xml() -> void:
+	var path: String = create_temp_dir("osm_coverage") + "/valid.osm"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.store_string("<osm><node id='1'/></osm>")
+	file.close()
+	assert_bool(osm.is_valid(path)).is_true()
+
+
+func test_is_valid_returns_false_for_missing_file() -> void:
+	var path: String = create_temp_dir("osm_coverage") + "/missing.osm"
+	assert_bool(osm.is_valid(path)).is_false()

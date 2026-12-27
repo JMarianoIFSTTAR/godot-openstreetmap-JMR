@@ -11,7 +11,7 @@ if ! command -v "$GODOT_BIN" >/dev/null 2>&1; then
 	exit 2
 fi
 
-mkdir -p testing/results
+mkdir -p testing/results testing/logs
 
 # First import pass builds the .godot cache and the global script class list
 # (required for `extends GdUnitTestSuite` to resolve in headless mode).
@@ -24,7 +24,7 @@ set +e
 	-rd res://testing/results \
 	-c \
 	--ignoreHeadlessMode \
-	2>&1 | tee testing/results/tests.log
+	2>&1 | tee testing/logs/tests.log
 GODOT_EXIT="${PIPESTATUS[0]}"
 set -e
 

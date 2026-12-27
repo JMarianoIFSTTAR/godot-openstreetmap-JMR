@@ -73,17 +73,17 @@ The runner:
    class list are built (needed to resolve `extends GdUnitTestSuite` headless);
 2. launches `addons/gdUnit4/bin/GdUnitCmdTool.gd` on `res://testing/tests`
    with `-c` (run the full suite) and `--ignoreHeadlessMode`;
-3. writes the log to `testing/results/tests.log`.
+3. writes the log to `testing/logs/tests.log`.
 
 Exit code is `0` only when every test passes.
 
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **34/34 test cases passed, exit code 0** (test suites
+(`4.7.2.stable.official.ed1daf0bf`): **54/54 test cases passed, exit code 0** (test suites
 `test_geometry.gd`, `test_osm.gd` and `test_check_roof_holes.gd`). No test
-exercises network access or renders a scene. The roof-hole tests use gdUnit4
-temporary binary fixtures, so the run remains deterministic. The earlier run
+exercises network access or renders a scene. File-based tests use gdUnit4
+temporary fixtures, so the run remains deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
 `addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove` →
 `remove_at` in `triangulate_polygon`), which was fixed so the suite passes.
@@ -93,22 +93,25 @@ The project target is Godot 4.7.2.
 ## What is covered
 
 - `tests/test_geometry.gd` — polygon helpers of the `geometry` autoload:
-  `polygon_area`, `reverse_polygon`, `fix_polygon`, `polygon_is_convex`,
-  `triangulate_polygon`, `triangles_area`, `clamp_polygon`,
-  `create_straight_skeleton`, `is_inside_edge`.
+  `polygon_area`, `reverse_polygon`, `fix_polygon`, `polygon_has_problems`,
+  `polygon_is_convex`, `triangulate_polygon`, `triangles_area`, `clamp_polygon`,
+  `create_straight_skeleton`, `is_inside_edge`, `intersect_line_with_edge`.
 - `tests/test_osm.gd` — tiling math and item helpers of the `osm` autoload:
   `TILE_SIZE`, `TWM_ID`/`TWM_VERSION`, `pos2tile`/`tile2pos` round-trip,
-  `way_center`, `add_item`.
+  `way_center`, `add_item`, `surface_id`, `building_levels`, `store_list`,
+  `is_valid`.
 - `tests/test_check_roof_holes.gd` — standalone roof-hole diagnostic: binary
   TWM parsing, sport surface filtering and containment thresholds, roof
   clipping, hole stitching and triangulation.
 
-The geometry and OSM tests use only pure functions (no network, no file or
-scene access). The roof-hole tests use only gdUnit4 temporary files, so all
-suites are safe under `--headless`.
+The geometry tests use only pure functions. The OSM and roof-hole tests use
+gdUnit4 temporary files for serialization, XML validation and binary fixtures;
+no test exercises network access or renders a scene, so all suites are safe
+under `--headless`.
 
 ## Conventions
 
 - Test files live in `tests/`, named `test_*.gd` with `class_name` +
   `extends GdUnitTestSuite` (see `testing/tests/test_geometry.gd`).
-- `testing/results/` is a runtime artifact and is ignored by Git.
+- `testing/results/` contains gdUnit4 reports and is ignored by Git.
+- `testing/logs/` contains test logs and is ignored by Git.
