@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 GODOT_BIN="${GODOT_BIN:-godot}"
 if ! command -v "$GODOT_BIN" >/dev/null 2>&1; then
-	echo "Godot binary not found: '$GODOT_BIN'. Set GODOT_BIN to a Godot 4.2.x binary (e.g. GODOT_BIN=/opt/godot/godot4.2.2 ./testing/run_tests.sh)." >&2
+	echo "Godot binary not found: '$GODOT_BIN'. Set GODOT_BIN to a Godot 4.7.2 binary (e.g. GODOT_BIN=/opt/godot/godot4.7.2 ./testing/run_tests.sh)." >&2
 	exit 2
 fi
 

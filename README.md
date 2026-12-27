@@ -3,7 +3,7 @@
 # godot-openstreetmap
 
 3D rendering of OpenStreetMap data in Godot 4. Fork of
-`github.com/RodZill4/godot-openstreetmap`, restored to run under Godot 4.2.x.
+`github.com/RodZill4/godot-openstreetmap`, restored to run under Godot 4.7.2.
 
 ## Object / Objectives
 
@@ -16,7 +16,7 @@
 
 ## Structure
 
-- `project.godot` — Godot 4.2 project (main scene `openstreetmap_demos/menu.tscn`;
+- `project.godot` — Godot 4.7.2 project (main scene `openstreetmap_demos/menu.tscn`;
   5 autoloads: `osm`, `geometry`, `meshes`, `game_state`, `http`).
 - `addons/openstreetmap/` — the rendering engine / addon:
   - `global/` — autoload scripts: `osm.gd` (OSM XML → `.twm`), `geometry.gd`
@@ -39,12 +39,12 @@
 
 ## State
 
-- **Godot 4** (`config/features=PackedStringArray("4.2")`); the version string
-  in `config/name` still reads `v4.1.2`.
-- All scenes, meshes and materials are in Godot 4 text format
-  (`format=3`, `PackedByteArray` written as decimal bytes), readable by Godot
-  4.2/4.4/4.7; every `.tscn`/`.tres` and `.gd` script loads under Godot 4.7.2
-  (and the resources were also checked under 4.4.1).
+- **Godot 4.7.2** (`config/features=PackedStringArray("4.7")`); `config/name`
+  remains `godot-openstreetmap v4.1.2` to preserve the existing user-data and
+  cache path.
+- All scenes, meshes and materials use Godot 4 text format
+  (`format=3`, `PackedByteArray` written as decimal bytes) and target Godot
+  4.7.2.
 - **Simple demo** runs, although documented by the author as "working although
   unstable" (default teleport to Valenciennes, lat/lon (50.3579317, 3.5234846),
   zoom 16).
@@ -57,7 +57,7 @@
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
   large binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
-- Git: branch `master`, synchronized with `origin/master`, clean working tree.
+- Git: branch `master`.
 
 ## Documentation
 
@@ -68,8 +68,7 @@ per-tile rendering, the demos, and customization recipes.
 
 ## Usage
 
-1. Open the project with **Godot 4.2.x** (scene resources also checked with
-   4.4.1 and 4.7.2) and run the main scene (F5).
+1. Open the project with **Godot 4.7.2** and run the main scene (F5).
 2. Pick a demo. The simple demo downloads OSM data on demand: an internet
    connection is required on first view of an area.
 3. Tile data is cached under `user://` (`tiles3d/osm/…`, `tiles3d/twm/…`); the

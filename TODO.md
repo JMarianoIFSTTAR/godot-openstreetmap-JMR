@@ -1,6 +1,6 @@
 # TODO
 
-Corrective actions remaining on the JMR fork of godot-openstreetmap (Godot 4.2).
+Corrective actions remaining on the JMR fork of godot-openstreetmap (Godot 4.7.2).
 Stable numbering: identifiers are kept on edit and new items take the next free number.
 
 ## P1 — Runtime correctness
@@ -46,12 +46,13 @@ Stable numbering: identifiers are kept on edit and new items take the next free 
 
 ## P3 — Broken assets and cleanup
 
-- T12. Align the version string in `project.godot` (`config/name` reads
-  "v4.1.2") with the declared Godot 4.2 feature set.
+- T12. Keep `config/name` unchanged (`godot-openstreetmap v4.1.2`) to preserve
+  the existing user-data/cache path; only `config/features` tracks the Godot
+  4.7.2 engine target.
 - T17. Restore or delete `openstreetmap_demos/simple/objects/tri6.mtl`, which
   `tri6.obj` references but is missing (surfaced by the editor import pass).
-- T16. Pin a Godot 4.2.x binary and confirm the `testing` gdUnit4 suite passes
-  on the target version (the nixpkgs package tracks Godot 4.7.x).
+- T16. Done: the `testing` gdUnit4 suite passes on the Godot 4.7.2 target
+  (27/27 with the Nix binary `4.7.2.stable.nixpkgs.ed1daf0bf`).
 
 ## P4 — Optional
 

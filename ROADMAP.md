@@ -1,13 +1,12 @@
 # ROADMAP
 
-Evolution outlook for the JMR fork of godot-openstreetmap (Godot 4.2).
+Evolution outlook for the JMR fork of godot-openstreetmap (Godot 4.7.2).
 
 ## 1. Product status and scope
 
-- R2 — Pin the supported environment (Godot 4.2.x, editor and headless) in a
-  documented version matrix and record the acceptance pass results there.
-  Justification: validation runs currently rely on the nixpkgs Godot 4.7.2 and
-  the version string still reads `v4.1.2`.
+- R2 — Keep the supported environment pinned to Godot 4.7.2 for editor and
+  headless runs. The engine target is now Godot 4.7.2; `config/name` remains
+  `v4.1.2` to preserve the existing user-data and cache path.
 
 ## 2. Godot 4 modernization
 
@@ -33,12 +32,11 @@ Evolution outlook for the JMR fork of godot-openstreetmap (Godot 4.2).
 ## 4. Testing and quality infrastructure
 
 - R7 — Keep the `testing/` gdUnit4 suite (geometry and OSM helper tests) green
-  under the pinned Godot 4.2.x and extend its coverage to the full pipeline:
+  under the pinned Godot 4.7.2 and extend its coverage to the full pipeline:
   OSM parse → `.twm`, straight skeleton and roof meshing, HTTP queue.
-  Justification: the suite passes (27/27) on the nixpkgs Godot 4.7.2 but
-  coverage still stops at pure helpers and the target 4.2.x is not yet
-  confirmed.
-- R8 — Wire a CI pipeline (Godot 4.2 headless: import, test suite, simple-demo
+  Justification: coverage still stops at pure helpers and integration paths
+  need automated validation.
+- R8 — Wire a CI pipeline (Godot 4.7.2 headless: import, test suite, simple-demo
   boot) to run on every push and PR. Justification: regressions (such as the
   broken vehicle demo state) are currently only caught by manual runs.
 - R9 — Enforce specification ↔ code ↔ test traceability on the core modules.

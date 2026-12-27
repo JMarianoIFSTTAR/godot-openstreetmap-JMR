@@ -5,24 +5,23 @@ Headless unit-test suite for the godot-openstreetmap project, built on the
 
 ## Run the suite
 
-Godot 4.2.x is required (the project targets Godot 4.2 — see `project.godot`).
+Godot 4.7.2 is required (the project targets Godot 4.7.2 — see `project.godot`).
 The suite runs headless, no display needed:
 
 ```bash
 ./testing/run_tests.sh
 ```
 
-An alternative with Nix (the nixpkgs `godot` package tracks Godot 4.7.x, so it
-runs the suite on a newer engine than the project target):
+With Nix, use the Godot 4.7.2 package:
 
 ```bash
 nix shell nixpkgs#godot --command bash -c 'GODOT_BIN=godot ./testing/run_tests.sh'
 ```
 
-If Godot is not on `PATH`, point the runner to a binary:
+If Godot is not on `PATH`, point the runner to a Godot 4.7.2 binary:
 
 ```bash
-GODOT_BIN=/opt/godot4/godot4.2 ./testing/run_tests.sh
+GODOT_BIN=/opt/godot4/godot4.7.2 ./testing/run_tests.sh
 ```
 
 ## Interactive editor (nixGL)
@@ -38,10 +37,9 @@ GODOT_BIN=$(nix shell nixpkgs#godot --command which godot)
 nix run --impure github:guibou/nixGL#nixGLIntel -- "$GODOT_BIN" -e --path .
 ```
 
-Adjust the wrapper to your GPU (`nixGLNvidia`, `nixGLDefault`, …). Note that
-opening the project this way (Godot 4.7.x) makes the editor rewrite
-`config/features` to `"4.7"` in `project.godot`; the project target stays
-4.2.x, so revert that one-line change before committing.
+Adjust the wrapper to your GPU (`nixGLNvidia`, `nixGLDefault`, …). Opening the
+project with Godot 4.7.2 sets `config/features` to `"4.7"`, which is now the
+project target.
 
 Once the editor is open and the gdUnit4 plugin is loaded (`Loading GdUnit4 Plugin
 success`):
@@ -81,16 +79,15 @@ Exit code is `0` only when every test passes.
 
 ## Validated run
 
-The suite was run headless on 2026-12-27 with `nix shell nixpkgs#godot` (Godot
-`4.7.2.stable.nixpkgs`): **27/27 test cases passed, exit code 0** (test suites
+The suite was run headless with the Nix Godot 4.7.2 binary
+(`4.7.2.stable.nixpkgs.ed1daf0bf`): **27/27 test cases passed, exit code 0** (test suites
 `test_geometry.gd` and `test_osm.gd`). No test exercises network, file or scene
 access, so the run is deterministic. The earlier run also surfaced a genuine
 Godot 3 leftover in `addons/openstreetmap/global/geometry.gd`
 (`PackedInt32Array.remove` → `remove_at` in `triangulate_polygon`), which was
 fixed so the suite passes.
 
-The project target remains Godot 4.2.x; a confirmation run on that version is
-still pending (see TODO T16).
+The project target is Godot 4.7.2.
 
 ## What is covered
 
