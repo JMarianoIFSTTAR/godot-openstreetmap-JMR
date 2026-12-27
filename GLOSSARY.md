@@ -22,6 +22,7 @@ Ce glossaire regroupe les termes techniques rencontrés dans le projet **godot�
 | **`OS.get_cmdline_user_args()`** | Fonction qui récupère les arguments passés après `--` sur la ligne de commande (ex. `-- 33410 22127`). | Function that retrieves arguments passed after `--` on the command line (e.g., `-- 33410 22127`). |
 | **`DirAccess`** | Classe permettant de parcourir et manipuler le système de fichiers depuis GDScript. | Class that allows browsing and manipulating the filesystem from GDScript. |
 | **`FileAccess.store_*`** | Méthodes d’écriture binaire (ex. `store_8`, `store_16`, `store_float`) utilisées pour créer le format `.twm`. | Binary write methods (e.g., `store_8`, `store_16`, `store_float`) used to create the `.twm` format. |
+| **Shader** | Programme exécuté sur le GPU qui détermine comment chaque fragment/pixel d’un mesh est rendu (couleur, éclairage, transparence, effets). Utilisé dans Godot via des fichiers `.gdshader` ou `.shader`. | Small program executed on the GPU that defines how each fragment/pixel of a mesh is rendered (color, lighting, transparency, effects). Used in Godot through `.gdshader` or `.shader` files. |
 
 ---
 
