@@ -79,13 +79,14 @@ Exit code is `0` only when every test passes.
 
 ## Validated run
 
-The suite was run headless with the Nix Godot 4.7.2 binary
-(`4.7.2.stable.nixpkgs.ed1daf0bf`): **27/27 test cases passed, exit code 0** (test suites
-`test_geometry.gd` and `test_osm.gd`). No test exercises network, file or scene
-access, so the run is deterministic. The earlier run also surfaced a genuine
-Godot 3 leftover in `addons/openstreetmap/global/geometry.gd`
-(`PackedInt32Array.remove` → `remove_at` in `triangulate_polygon`), which was
-fixed so the suite passes.
+The suite was run headless with Godot 4.7.2
+(`4.7.2.stable.official.ed1daf0bf`): **34/34 test cases passed, exit code 0** (test suites
+`test_geometry.gd`, `test_osm.gd` and `test_check_roof_holes.gd`). No test
+exercises network access or renders a scene. The roof-hole tests use gdUnit4
+temporary binary fixtures, so the run remains deterministic. The earlier run
+also surfaced a genuine Godot 3 leftover in
+`addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove` →
+`remove_at` in `triangulate_polygon`), which was fixed so the suite passes.
 
 The project target is Godot 4.7.2.
 
@@ -98,9 +99,13 @@ The project target is Godot 4.7.2.
 - `tests/test_osm.gd` — tiling math and item helpers of the `osm` autoload:
   `TILE_SIZE`, `TWM_ID`/`TWM_VERSION`, `pos2tile`/`tile2pos` round-trip,
   `way_center`, `add_item`.
+- `tests/test_check_roof_holes.gd` — standalone roof-hole diagnostic: binary
+  TWM parsing, sport surface filtering and containment thresholds, roof
+  clipping, hole stitching and triangulation.
 
-These tests use only pure functions (no network, no file or scene access), so
-they are safe under `--headless`.
+The geometry and OSM tests use only pure functions (no network, no file or
+scene access). The roof-hole tests use only gdUnit4 temporary files, so all
+suites are safe under `--headless`.
 
 ## Conventions
 

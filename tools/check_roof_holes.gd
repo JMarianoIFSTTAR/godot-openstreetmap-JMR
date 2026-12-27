@@ -48,77 +48,92 @@ func _run() -> void:
 	quit(0)
 
 func _check(x: int, y: int) -> void:
-	var path = "user://tiles3d/twm/tile_16_%d_%d.twm" % [x, y]
-	var f = FileAccess.open(path, FileAccess.READ)
+	var path: String = "user://tiles3d/twm/tile_16_%d_%d.twm" % [x, y]
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		print("tile %d_%d: no twm file" % [x, y])
 		return
-	var id = f.get_16()
-	var ver = f.get_8()
-	var buildings = []
-	for i in range(f.get_16()):
-		var height = f.get_8()
-		var n = f.get_16()
-		var ring = PackedVector2Array()
-		for j in range(n):
+	var data: Dictionary = _read_tile(f)
+	f.close()
+	var sport: Array = data["sport"]
+	var opened: int = 0
+	for b in data["buildings"]:
+		var ring: PackedVector2Array = b["ring"]
+		var ba: float = abs(_polygon_area(ring))
+		if ba < 400.0:
+			continue
+		var holes: Array = _find_holes(ring, ba, data)
+		if holes.is_empty():
+			continue
+		# Dry-run the actual clipping and triangulation (mirrors buildings.gd:
+		# negative-area pieces are holes stitched back into the roof boundary).
+		var stats: Dictionary = _roof_stats(ring, holes, sport)
+		var roofs: Array = stats["roofs"]
+		var bad: int = stats["bad"]
+		opened += 1
+		var holes_area: float = stats["holes_area"]
+		print("OPEN tile_16_%d_%d bld h=%d area=%.0f m2 <- sport%s (%.0f m2) -> %d roof pieces, %d untriangulated" % [
+			x, y, b["height"], ba, holes, holes_area, roofs.size(), bad])
+	print("tile_16_%d_%d (v%d): %d buildings, %d opened roofs" % [x, y, data["version"], data["buildings"].size(), opened])
+
+func _read_tile(f: FileAccess) -> Dictionary:
+	f.get_16()
+	var version: int = f.get_8()
+	var buildings: Array = []
+	for _i in range(f.get_16()):
+		var height: int = f.get_8()
+		var ring: PackedVector2Array = PackedVector2Array()
+		for _j in range(f.get_16()):
 			ring.append(Vector2(f.get_float(), f.get_float()))
 		buildings.append({ "height": height, "ring": ring })
-	for area in ["grass", "water", "parking"]:
-		for i in range(f.get_16()):
-			var n = f.get_16()
-			for j in range(n):
+	for _area in ["grass", "water", "parking"]:
+		for _i in range(f.get_16()):
+			for _j in range(f.get_16()):
 				f.get_float()
 				f.get_float()
-	var sport = []
-	var sport_surface = []
-	for i in range(f.get_16()):
-		var surf = f.get_8()
-		var n = f.get_16()
-		var ring = PackedVector2Array()
-		for j in range(n):
+	var sport: Array = []
+	var sport_surface: Array = []
+	for _i in range(f.get_16()):
+		var surf: int = f.get_8()
+		var ring: PackedVector2Array = PackedVector2Array()
+		for _j in range(f.get_16()):
 			ring.append(Vector2(f.get_float(), f.get_float()))
 		if ring.size() > 2:
 			sport.append(ring)
 			sport_surface.append(surf)
-	f.close()
-	var opened = 0
-	for b in buildings:
-		var ring: PackedVector2Array = b["ring"]
-		var ba = abs(_polygon_area(ring))
-		if ba < 400.0:
+	return { "version": version, "buildings": buildings, "sport": sport, "sport_surface": sport_surface }
+
+func _find_holes(ring: PackedVector2Array, building_area: float, data: Dictionary) -> Array:
+	var holes: Array = []
+	var sport: Array = data["sport"]
+	var sport_surface: Array = data["sport_surface"]
+	for i in range(sport.size()):
+		var surf: int = sport_surface[i]
+		if surf != SURFACE_GRASS && surf != SURFACE_ARTIFICIAL_TURF:
 			continue
-		var holes = []
-		for i in range(sport.size()):
-			var surf = sport_surface[i]
-			if surf != SURFACE_GRASS && surf != SURFACE_ARTIFICIAL_TURF:
-				continue
-			var inter = Geometry2D.intersect_polygons(ring, sport[i])
-			var ia = _polys_area(inter)
-			var sa = abs(_polygon_area(sport[i]))
-			if sa > 0.0 && ia >= CONTAINMENT * sa && ia >= MIN_BUILDING_SHARE * ba:
-				holes.append(i)
-		if holes.size() == 0:
-			continue
-		# Dry-run the actual clipping and triangulation (mirrors buildings.gd:
-		# negative-area pieces are holes stitched back into the roof boundary).
-		var parts = [ring]
-		for h in holes:
-			var next_parts = []
-			for part in parts:
-				next_parts.append_array(Geometry2D.clip_polygons(part, sport[h]))
-				parts = next_parts
-		var roofs = _solid_roofs(parts, ring)
-		var bad = 0
-		for part in roofs:
-			if Geometry2D.triangulate_polygon(part).size() == 0:
-				bad += 1
-		opened += 1
-		var holes_area = 0.0
-		for h in holes:
-			holes_area += abs(_polygon_area(sport[h]))
-		print("OPEN tile_16_%d_%d bld h=%d area=%.0f m2 <- sport%s (%.0f m2) -> %d roof pieces, %d untriangulated" % [
-			x, y, b["height"], ba, holes, holes_area, roofs.size(), bad])
-	print("tile_16_%d_%d (v%d): %d buildings, %d opened roofs" % [x, y, ver, buildings.size(), opened])
+		var inter: Array = Geometry2D.intersect_polygons(ring, sport[i])
+		var ia: float = _polys_area(inter)
+		var sa: float = abs(_polygon_area(sport[i]))
+		if sa > 0.0 && ia >= CONTAINMENT * sa && ia >= MIN_BUILDING_SHARE * building_area:
+			holes.append(i)
+	return holes
+
+func _roof_stats(ring: PackedVector2Array, holes: Array, sport: Array) -> Dictionary:
+	var parts: Array = [ring]
+	for h in holes:
+		var next_parts: Array = []
+		for part in parts:
+			next_parts.append_array(Geometry2D.clip_polygons(part, sport[h]))
+		parts = next_parts
+	var roofs: Array = _solid_roofs(parts, ring)
+	var bad: int = 0
+	for part in roofs:
+		if Geometry2D.triangulate_polygon(part).size() == 0:
+			bad += 1
+	var holes_area: float = 0.0
+	for h in holes:
+		holes_area += abs(_polygon_area(sport[h]))
+	return { "roofs": roofs, "bad": bad, "holes_area": holes_area }
 
 func _solid_roofs(solids: Array, fallback: PackedVector2Array) -> Array:
 	var positive = []

@@ -70,7 +70,7 @@ func _draw():
 					polygon.append(a2-n2)
 
 					if Geometry2D.triangulate_polygon(polygon).is_empty():
-						# push_warning("Polygon broken: "+str(polygon))  # ignored – benign geometry
+						pass
 					else:
 						draw_colored_polygon(polygon, Color(1, 0, 0), empty_vec2_array, null) # Careful: antialiasing
 				a2 = a1
