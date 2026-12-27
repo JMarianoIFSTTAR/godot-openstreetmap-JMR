@@ -47,4 +47,4 @@ environment/defaults/default_environment="res://default_env.tres"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/gdscript-linter/plugin.cfg")
