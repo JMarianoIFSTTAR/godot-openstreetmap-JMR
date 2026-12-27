@@ -32,8 +32,7 @@
     `map2polygons`).
 - `openstreetmap_demos/` — `menu.tscn` (main scene), `locations`/`cities.json`
   (location picker), `demo_interface` (FPS / back-to-menu overlay), and the
-  three demos: `simple/` (working), `car/` (vehicle, broken), `third_person/`
-  (character, broken).
+  three demos: `simple/` (map), `car/` (vehicle), `third_person/` (character).
 - `docs/` — the technical documentation (see below).
 - `ca-certificates.crt` — TLS bundle used for network requests; `default_env.tres`
   (sky/environment); `LICENSE` (MIT, © 2017 Rodolphe Suescun).
@@ -55,9 +54,10 @@
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
 - The gdUnit4 headless suite passes (27/27 test cases under Godot 4.7.2).
 - Notable leftovers: plain-HTTP OSM download, a disabled save system
-  (`game_state.set_var` is a no-op), some ext_resource UID hints that fall
-  back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and large
-  binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
+  (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
+  fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
+  large binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
+- Git: branch `master`, commits ahead of `origin/master`, clean working tree.
 
 ## Documentation
 
@@ -68,7 +68,8 @@ per-tile rendering, the demos, and customization recipes.
 
 ## Usage
 
-1. Open the project with **Godot 4.2.x** and run the main scene (F5).
+1. Open the project with **Godot 4.2.x** (scene resources also checked with
+   4.4.1 and 4.7.2) and run the main scene (F5).
 2. Pick a demo. The simple demo downloads OSM data on demand: an internet
    connection is required on first view of an area.
 3. Tile data is cached under `user://` (`tiles3d/osm/…`, `tiles3d/twm/…`); the

@@ -44,6 +44,8 @@ number.
   `addons/openstreetmap/global/http.gd`
   (`DirAccess.rename_absolute("user://http_download", …)`) against partial or
   failed downloads.
+- T28. Handle degenerate polygons reported as `Polygon broken` by
+  `addons/openstreetmap/draw_ground.gd` without emitting a warning per tile.
 
 ## P3 — Broken assets and cleanup
 
@@ -53,11 +55,15 @@ number.
   `tri6.obj` references but is missing (surfaced by the editor import pass).
 - T16. Pin a Godot 4.2.x binary and confirm the `testing` gdUnit4 suite passes
   on the target version (the nixpkgs package tracks Godot 4.7.x).
+- T27. Replace the invalid UID hints in the `ext_resource` lines of
+  `addons/openstreetmap/materials/shader_ground_splat_nm.tres`,
+  `openstreetmap_demos/third_person/house_wall.tres` and
+  `openstreetmap_demos/simple/objects/tree.tres` so they load without text-path
+  fallback warnings.
 
 ## P4 — Optional
 
 - T13. Extract the shader code embedded in
   `addons/openstreetmap/materials/shader_ground_splat_nm.tres` into an external
   `.gdshader` resource.
-- T14. Document the tile data layout (`user://tiles3d/` `.osm`/`.twm` cache and
-  the `ca-certificates.crt` renewal procedure) in the README.
+- T14. Document the `ca-certificates.crt` renewal procedure in the README.

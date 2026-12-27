@@ -37,7 +37,7 @@ derived from the actual source code of this repository.
 
 - The OSM download uses plain `http://` against
   `api.openstreetmap.org/api/0.6/map` with no custom `User-Agent`.
-- Vehicle (`car/`) and third-person (`third_person/`) demos have known
-  rendering/animation issues inherited from upstream.
+- Some materials still carry invalid UID hints resolved through text-path
+  fallbacks, and degenerate OSM polygons produce `Polygon broken` warnings.
 - The `game_state` autoload (save/load to `user://savedata.bin`) is largely
   disabled: `set_var()` is a no-op.
