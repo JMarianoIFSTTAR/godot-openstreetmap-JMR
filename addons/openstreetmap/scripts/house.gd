@@ -2,18 +2,18 @@
 extends MeshInstance3D
 
 @export_enum("Flat","Convex","Slanted") var roof_shape : int = 0 :
-	set(s): set_roof_shape(s)
+	set = set_roof_shape
 @export var polygon : PackedVector2Array :
-	set(p): set_polygon(p)
+	set = set_polygon
 @export_range(1,20) var height = 2 :
-	set(h): set_height(h)
+	set = set_height
 @export_range(0,10,0.1) var level_height : float = 2.5 :
-	set(h): set_level_height(h)
+	set = set_level_height
 @export_range(0.1,10,0.1) var window_width : float = 2.5 :
-	set(w): set_window_width(w)
+	set = set_window_width
 @export var wall_material : Material
 @export_range(0,85,1) var roof_angle : float = 20 :
-	set(a): set_roof_angle(a)
+	set = set_roof_angle
 @export var roof_material : Material
 
 func set_roof_shape(s):
@@ -43,7 +43,10 @@ func set_roof_angle(a):
 func editor_update():
 	if Engine.is_editor_hint():
 		if has_node("Polygon2D"):
-			polygon = get_node("Polygon2D").get_polygon()
+			var poly = get_node("Polygon2D").get_polygon()
+			if poly != polygon:
+				polygon = poly
+				return
 		force_update()
 
 func force_update():

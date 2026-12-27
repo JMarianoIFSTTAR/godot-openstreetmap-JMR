@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://bhl2mmd6cinxp"]
+[gd_scene load_steps=3 format=3 uid="uid://bhl2mmd6cinxp"]
 
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/ground.tscn" id="1"]
+[ext_resource type="Material" uid="uid://54grrpl2ri7k" path="res://addons/openstreetmap/materials/shader_ground_splat_nm.tres" id="2"]
 
 [node name="Ground" instance=ExtResource("1")]
 cast_shadow = 0
+surface_material_override/0 = ExtResource("2")

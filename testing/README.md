@@ -81,12 +81,13 @@ Exit code is `0` only when every test passes.
 
 ## Validated run
 
-The suite was run headless on 2026-12-26 with `nix shell nixpkgs#godot` (Godot
-`4.7.2.stable.nixpkgs`): **23/23 test cases passed, exit code 0** (test suites
+The suite was run headless on 2026-12-27 with `nix shell nixpkgs#godot` (Godot
+`4.7.2.stable.nixpkgs`): **27/27 test cases passed, exit code 0** (test suites
 `test_geometry.gd` and `test_osm.gd`). No test exercises network, file or scene
-access, so the run is deterministic. This run also surfaced a genuine Godot 3
-leftover in `addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove`
-→ `remove_at` in `triangulate_polygon`), which was fixed so the suite passes.
+access, so the run is deterministic. The earlier run also surfaced a genuine
+Godot 3 leftover in `addons/openstreetmap/global/geometry.gd`
+(`PackedInt32Array.remove` → `remove_at` in `triangulate_polygon`), which was
+fixed so the suite passes.
 
 The project target remains Godot 4.2.x; a confirmation run on that version is
 still pending (see TODO T16).

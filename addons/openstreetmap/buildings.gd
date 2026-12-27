@@ -43,7 +43,7 @@ func update_data(data):
 				house.height = height
 				house.roof_angle = house_roof_angle
 				house.force_update()
-				house.set_translation(Vector3(c.x, 0, c.y))
+				house.position = Vector3(c.x, 0, c.y)
 				add_child(house)
 				flat_roof = false
 			else:

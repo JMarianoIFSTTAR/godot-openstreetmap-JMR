@@ -6,7 +6,11 @@ func _ready():
 	var size = osm.TILE_SIZE+0.1
 	mesh.size = Vector2(size, size)
 	transform = Transform3D(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1), Vector3(0.5*size, 0, 0.5*size))
-	set_surface_override_material(0, get_surface_override_material(0))
+	if use_splatmap && get_surface_override_material(0) != null:
+		# Duplicate so that each tile keeps its own splatmap instead of sharing
+		# the resource (the last generated tile would otherwise overwrite the
+		# splatmap for every tile).
+		set_surface_override_material(0, get_surface_override_material(0).duplicate())
 
 func set_ground_texture(t):
 	if use_splatmap:

@@ -10,9 +10,6 @@ number.
   `addons/openstreetmap/global/http.gd` (it dereferences `queue.front()`
   unconditionally; `map.set_center`'s `http.cancel()` already reaches this
   path when a download is in flight).
-- T4. Port `addons/openstreetmap/scripts/render_ground.gd` to Godot 4
-  (`Geometry.triangulate_polygon` → `Geometry2D.triangulate_polygon`,
-  `PoolVector2Array` → `PackedVector2Array`).
 - T5. Switch the tile download URL in `addons/openstreetmap/scripts/tile3d.gd`
   from `http://api.openstreetmap.org/api/0.6/map` to an HTTPS endpoint.
 - T6. Fix or remove the disabled save/`set_var` system in
@@ -64,6 +61,3 @@ number.
   `.gdshader` resource.
 - T14. Document the tile data layout (`user://tiles3d/` `.osm`/`.twm` cache and
   the `ca-certificates.crt` renewal procedure) in the README.
-- T15. Convert the remaining format-2 scene resources that still use deprecated
-  types (`Spatial` nodes, `PoolVector2Array` properties) through the Godot 4
-  editor project conversion.

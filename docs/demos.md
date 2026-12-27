@@ -57,20 +57,22 @@ a `DirectionalLight`, `UserInterface`, `Locations`.
 Controls: mouse click to move. `Locations` → `new_location` → `teleport` on
 the root.
 
-## Vehicle demo — `car/test.tscn` (known broken)
+## Vehicle demo — `car/test.tscn` (works)
 
 `VehicleBody3D` (`vehicle.gd`):
 
 - drive: `ui_left`/`ui_right` steer (`STEER_LIMIT = 0.4`), `ui_up`/`ui_down`
-  engine force (`max_engine_force = 40`), `ui_select` brake (+ back-lights);
+  engine force (`max_engine_force`, 1500 N in `car_base.tscn`),
+  `ui_select` brake (+ back-lights);
 - `map.set_center(position)` each physics frame — the map follows the car;
 - `teleport(lat, lon)` only resets the car to the origin (positions/paths
   handled by the scene's `teleport` + the picker signal wiring).
 
-The scene also mounts a `collider` tile renderer. Known-broken rendering
-(materials/shaders) inherited from upstream.
+The scene also mounts a `collider` tile renderer. The car body and wheels use
+the Godot 4 `VehicleBody3D`/`VehicleWheel3D` properties and a `PhysicsMaterial`;
+the splatmap ground renders through the inline `ShaderMaterial` on `house.tscn`.
 
-## Third-person demo — `third_person/test.tscn` (known broken)
+## Third-person demo — `third_person/test.tscn` (works)
 
 `CharacterBody3D` (`player.gd`):
 
@@ -79,7 +81,42 @@ The scene also mounts a `collider` tile renderer. Known-broken rendering
 - `teleport(lat, lon)` resets the character to the origin;
 - animated model (`Run`/`Idle`), collider mounted.
 
-Known-broken character animation and materials inherited from upstream.
+The model's `AnimationPlayer` uses a Godot 4 `AnimationLibrary` with tracks on
+`Skeleton3D` bones (six animations: `Die`, `Idle`, `Punch`, `Run`, `Walk`,
+`Work`).
+
+## Running a demo under Nix (graphical)
+
+The demos work fine with the Godot build from `nixpkgs`, but that build
+bundles its own Mesa/EGL stack, which cannot open a window against the host
+GPU drivers (it crashes at startup with `fbc is null` /
+`EGL_EXT_platform_base not found`, signal 11 in `EGLManager::initialize`).
+Bridge it to the host GL stack with **nixGL** — the same trick documented for
+the editor in `testing/README.md`:
+
+```bash
+GODOT_BIN="$(nix shell nixpkgs#godot --command which godot)"
+nix run --impure github:guibou/nixGL#nixGLIntel -- \
+	"$GODOT_BIN" --path . res://openstreetmap_demos/car/test.tscn
+```
+
+Notes:
+
+- pick the `nixGL*` wrapper that matches your GPU (`nixGLIntel` on an Intel
+  UHD 630, `nixGLNvidia`, `nixGLDefault`, …). `--impure` is required because
+  the nixGL flake wraps binaries with impure store paths;
+- `--path .` alone runs the main scene (`menu.tscn`); append a scene path to
+  boot a demo directly — `res://openstreetmap_demos/{simple,car,third_person}/test.tscn`;
+- the first view of an area downloads OSM tiles over the network; once cached
+  under `user://tiles3d/` later runs are offline and instant;
+- all demo output goes to stdout — redirect to a log file to inspect load
+  times and warnings, e.g. `> /tmp/godot_live_car.log 2>&1`; closing the
+  window exits cleanly (code 0).
+
+Validated on 2026-12-27 with `nixpkgs#godot` 4.7.2 + `nixGLIntel`: the `car`,
+`simple` and `third_person` demos boot to Vulkan 1.4.305 (Forward+) on an
+Intel UHD 630 and load the 9 Valenciennes tiles from the local cache with no
+script or shader errors.
 
 ## Signal wiring (`new_location`)
 

@@ -12,7 +12,7 @@ var steer_target = 0
 
 var map = null
 
-@export var max_engine_force = 40
+@export var max_engine_force = 800
 
 func _physics_process(delta):
 	var force = 0
@@ -22,6 +22,9 @@ func _physics_process(delta):
 		steer_target += STEER_LIMIT
 	if (Input.is_action_pressed("ui_right")):
 		steer_target -= STEER_LIMIT
+	# Reduce steering at speed: full lock only when slow, so the car does not
+	# roll over while cornering fast.
+	steer_target /= 1.0 + linear_velocity.length() * 0.2
 	if (Input.is_action_pressed("ui_up")):
 		force += max_engine_force
 	if (Input.is_action_pressed("ui_down")):

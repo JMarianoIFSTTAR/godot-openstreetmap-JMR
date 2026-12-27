@@ -10,6 +10,8 @@ func set_mapfile(n):
 	for c in get_children():
 		remove_child(c)
 	mapfile = n
+	if n == "" or not FileAccess.file_exists(n):
+		return
 	var file = FileAccess.open(n, FileAccess.READ)
 	var id = file.get_16()
 	var version = file.get_8()

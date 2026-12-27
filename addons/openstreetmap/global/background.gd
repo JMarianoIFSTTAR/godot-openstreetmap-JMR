@@ -22,7 +22,7 @@ func run(object, method, data):
 func execute(data):
 	while true:
 		mutex.lock()
-		if queue.empty():
+		if queue.is_empty():
 			finished = true
 			mutex.unlock()
 			return

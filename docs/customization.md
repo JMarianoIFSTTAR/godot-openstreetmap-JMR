@@ -77,9 +77,9 @@ and `addons/openstreetmap/materials/`; renderers take them as exported
 resources (`buildings.gd`, `roads_poly.gd`, `zones_poly.gd`…). Replace the
 `.tres` in the demo scene or override in your own `map_objects`.
 
-Note: several materials still use Godot 3.x-era parameters (the engine logs
-`SpatialMaterial remapped parameter not found` warnings when loading them) —
-edit them in the inspector to clean them up.
+All materials are stored as Godot 4 resources (`format=3`); several keep
+legacy UID hints in their `ext_resource` lines, so the engine logs fallback
+warnings and resolves them by text path.
 
 ## Cache management
 

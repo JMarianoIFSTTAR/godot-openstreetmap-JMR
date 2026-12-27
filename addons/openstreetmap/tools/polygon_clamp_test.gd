@@ -2,7 +2,7 @@
 extends Polygon2D
 
 @export var show_polygons : bool = true :
-	set(b): set_show_polygons(b)
+	set = set_show_polygons
 
 func _ready():
 	pass
@@ -18,8 +18,8 @@ func intersect_line_with_edge(p1, p2, e):
 func _draw():
 	var geometry = preload("res://addons/openstreetmap/global/geometry.gd")
 	var rect_node = get_node("rect")
-	var rect = rect_node.get_shape().get_extents()
-	rect = rect_node.get_transform().xform(Rect2(-rect, 2*rect))
+	var half = rect_node.get_shape().size * 0.5
+	var rect = rect_node.get_transform() * Rect2(-half, 2*half)
 	var output = geometry.clamp_polygon(get_polygon(), rect)
 	if output != null:
 		for p in output:

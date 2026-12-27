@@ -1,20 +1,24 @@
-[gd_resource type="MaterialShader" format=3 uid="uid://bmifmhxkgw4bo"]
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_gsjm8"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D diffuse_texture : source_color, filter_linear_mipmap;
+uniform vec4 diffuse_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+void vertex() {
+	VERTEX.x += 0.5 * VERTEX.y * cos(2.0 * TIME);
+}
+
+void fragment() {
+	vec4 tex = texture(diffuse_texture, UV);
+	float alpha = min(1.0 + 0.01 * min(VERTEX.z + 20.0, 0.0), 1.0);
+	ALBEDO = diffuse_color.rgb * tex.rgb;
+	ALPHA = diffuse_color.a * tex.a * alpha;
+}
+"
 
 [resource]
-resource_local_to_scene = false
-resource_name = ""
-_code = {
-"fragment": "uniform texture diffuse_texture;
-
-DIFFUSE_ALPHA = COLOR * tex(diffuse_texture, UV);",
-"fragment_ofs": 0,
-"light": "",
-"light_ofs": 0,
-"vertex": "uniform color diffuse_color;
-vec3 v = SRC_VERTEX;
-v.x += 0.5*v.y*cos(2*TIME);
-vec3 p = MODELVIEW_MATRIX * v;
-COLOR = color(diffuse_color.rgb, min(1+0.01*min(p.z+20, 0), 1));
-VERTEX = p;",
-"vertex_ofs": 0
-}
+render_priority = 0
+shader = SubResource("Shader_gsjm8")

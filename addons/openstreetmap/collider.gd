@@ -6,7 +6,7 @@ extends StaticBody3D
 func _ready():
 	if ground:
 		var ground_shape = BoxShape3D.new()
-		ground_shape.extents = Vector3(0.5*osm.TILE_SIZE, 1.0, 0.5*osm.TILE_SIZE)
+		ground_shape.size = Vector3(osm.TILE_SIZE, 2.0, osm.TILE_SIZE)
 		$Ground.shape = ground_shape
 		$Ground.position = Vector3(0.5*osm.TILE_SIZE, -1.0, 0.5*osm.TILE_SIZE)
 

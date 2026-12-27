@@ -40,22 +40,24 @@
 
 ## State
 
-- **Godot 4.2** (`config/features=PackedStringArray("4.2")`); the version string
+- **Godot 4** (`config/features=PackedStringArray("4.2")`); the version string
   in `config/name` still reads `v4.1.2`.
+- All scenes, meshes and materials are in Godot 4 text format
+  (`format=3`, `PackedByteArray` written as decimal bytes), readable by Godot
+  4.2/4.4/4.7; every `.tscn`/`.tres` and `.gd` script loads under Godot 4.7.2
+  (and the resources were also checked under 4.4.1).
 - **Simple demo** runs, although documented by the author as "working although
   unstable" (default teleport to Valenciennes, lat/lon (50.3579317, 3.5234846),
   zoom 16).
-- **Vehicle (car/) and third-person demos are known-broken** (outdated shader
-  problems / character animation problems) but are still listed in the main
-  menu.
-- Git: branch `master`, up to date with `origin`, clean working tree, 30
-  commits, last change 2024-06-23.
-- Notable leftovers: Godot 3-era APIs in places (`object.instance()`,
-  `PoolVector2Array`, `Geometry.triangulate_polygon`), plain-HTTP OSM download,
-  a disabled save system (`game_state.set_var` is a no-op), broken resource
-  references (e.g. `mat_building_wall.shader`, addon foliage textures), a
-  tracked temporary file, and large binary assets in Git history (~66 MB
-  worktree, ~50 MB `.git`).
+- **Vehicle (car/) and third-person demos** run under Godot 4.7.2: the car
+  scene renders the splatmap ground with its `VehicleBody3D` physics, and the
+  third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
+  `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
+- The gdUnit4 headless suite passes (27/27 test cases under Godot 4.7.2).
+- Notable leftovers: plain-HTTP OSM download, a disabled save system
+  (`game_state.set_var` is a no-op), some ext_resource UID hints that fall
+  back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and large
+  binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
 
 ## Documentation
 

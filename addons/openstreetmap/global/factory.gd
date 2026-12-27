@@ -10,7 +10,7 @@ func _ready():
 func new(object):
 	if pool.has(object):
 		var p = pool[object]
-		if !p.empty():
+		if !p.is_empty():
 			var x = p.back()
 			p.pop_back()
 			return x
@@ -20,7 +20,7 @@ func newnew(object, count = 0):
 	if count == 0:
 		if pool.has(object):
 			var p = pool[object]
-			if !p.empty():
+			if !p.is_empty():
 				var x = p.back()
 				p.pop_back()
 				return x

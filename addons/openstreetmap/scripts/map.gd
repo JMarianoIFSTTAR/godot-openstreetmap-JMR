@@ -75,8 +75,7 @@ func generate_ground_texture(o):
 			await get_tree().process_frame
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_DISABLED
 			var viewport_texture = $GroundTextureGenerator.get_texture()
-			var target_texture = ImageTexture.new()
-			target_texture.create_from_image(viewport_texture.get_image())
+			var target_texture = ImageTexture.create_from_image(viewport_texture.get_image())
 			# target_texture.flags = Texture.FLAG_MIPMAPS | Texture.FLAG_FILTER
 			object.set_ground_texture(target_texture)
 			print("[osm] ground texture tile %d_%d in %.1f ms" % [object.x, object.y, (Time.get_ticks_usec()-t_texture)/1000.0])
