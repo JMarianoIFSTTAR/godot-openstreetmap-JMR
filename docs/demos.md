@@ -6,6 +6,13 @@ three buttons (`simple`, `car`, `third_person`) that call
 
 ## Shared building blocks
 
+### Building materials
+
+The `simple`, `car`, and `third_person` demos share the same untextured wall
+and roof materials from `openstreetmap_demos/materials/`. The wall material
+matches the former `simple` demo; both house and large-building surfaces use
+the shared materials, while geometry and roof shape remain demo-specific.
+
 ### `demo_interface.tscn`
 
 A `CanvasLayer` overlay shown in every demo:
