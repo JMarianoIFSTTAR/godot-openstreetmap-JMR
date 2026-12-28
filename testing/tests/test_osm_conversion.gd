@@ -42,6 +42,10 @@ const RAILWAY_FIXTURE = """
   <node id='60' lon='0.00015' lat='-0.00015'><tag k='railway' v='station'/></node>
   <node id='61' lon='0.00016' lat='-0.00016'><tag k='railway' v='halt'/></node>
   <node id='62' lon='0.00017' lat='-0.00017'><tag k='railway' v='tram_stop'/></node>
+  <node id='70' lon='0.0001' lat='-0.0002'/>
+  <node id='71' lon='0.0003' lat='-0.0002'/>
+  <node id='72' lon='0.0003' lat='-0.0003'/>
+  <node id='73' lon='0.0001' lat='-0.0003'/>
   <way id='30'>
     <nd ref='20'/><nd ref='21'/><nd ref='22'/>
     <tag k='railway' v='rail'/>
@@ -65,6 +69,22 @@ const RAILWAY_FIXTURE = """
   <way id='35'>
     <nd ref='20'/><nd ref='21'/>
     <tag k='highway' v='service'/>
+  </way>
+  <way id='40'>
+    <nd ref='70'/><nd ref='71'/><nd ref='72'/><nd ref='73'/><nd ref='70'/>
+    <tag k='railway' v='platform'/><tag k='public_transport' v='platform'/><tag k='area' v='yes'/>
+  </way>
+  <way id='41'>
+    <nd ref='70'/><nd ref='71'/><nd ref='72'/><nd ref='73'/><nd ref='70'/>
+    <tag k='highway' v='platform'/><tag k='public_transport' v='platform'/>
+  </way>
+  <way id='42'>
+    <nd ref='70'/><nd ref='71'/>
+    <tag k='railway' v='platform'/>
+  </way>
+  <way id='43'>
+    <nd ref='70'/><nd ref='71'/><nd ref='72'/><nd ref='73'/><nd ref='70'/>
+    <tag k='public_transport' v='platform'/><tag k='highway' v='platform'/>
   </way>
 </osm>
 """
@@ -181,6 +201,15 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 		assert_bool(boundary_points[0].x < 0.0).is_true()
 		assert_bool(boundary_points[0].x < boundary_points[1].x).is_true()
 		assert_bool(boundary_points[1].x < boundary_points[2].x).is_true()
+
+	var platform_count := file.get_16()
+	assert_int(platform_count).is_equal(3)
+	for i in range(platform_count):
+		var platform_point_count := file.get_16()
+		assert_int(platform_point_count).is_equal(4)
+		for j in range(platform_point_count):
+			file.get_float()
+			file.get_float()
 
 	assert_int(file.get_16()).is_equal(1)
 	file.get_float()

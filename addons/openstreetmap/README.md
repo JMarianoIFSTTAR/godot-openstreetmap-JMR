@@ -143,6 +143,8 @@ they produce the intended result.
 | `buildings.tscn` | Building walls and flat or sloped roofs. | Assign wall/roof materials and adjust level heights and roof angle. |
 | `ground.tscn` | Tile-sized ground plane and generated splatmap. | Assign a surface material. `use_splatmap` must be enabled to receive the generated texture. |
 | `roads_poly.tscn` | Road ribbons and optional parking aisles. | Assign `material`; configure lane width, border, height, and optional aisle material/scale. |
+| `railways_poly.tscn` | Railway ballast beds and twin rails. | Assign `material` (rails) and `ballast_material`; gauge and ballast widths are in metres and scale with tile latitude. |
+| `platforms_poly.tscn` | Raised transit platform slabs. | Assign `material`; adjust `platform_height_m` and `minimum_platform_height`. |
 | `zones_poly.tscn` | Grass, water, parking, and sports polygons. | Use one configured instance per zone; assign material and height. Sport surfaces can use `surface_materials`. |
 | `objects.tscn` | Instances complete scenes at POI positions. | Set `object_type` and a non-empty `scenes` array. The base scene has no item scenes by default. |
 | `multi_mesh.tscn` | Repeated mesh instances for POIs such as trees. | Set `object_type`, assign `mesh`, and adjust `size`. |
@@ -175,10 +177,11 @@ func set_center(offset: Vector2) -> void:
 ```
 
 The data dictionary contains `buildings`, `grass`, `water`, `parking`, `sport`,
-`sport_surface`, `roads`, `trees`, `traffic_lights`, `postboxes`, `fountains`,
-`bus_stops`, `street_lamps`, and `benches`. Polygon and point coordinates are
-`Vector2` values in tile-local units: X points east and Y points south. The
-3D renderers map that second coordinate to world Z.
+`sport_surface`, `roads`, `railways`, `platforms`, `railway_stations`,
+`railway_halts`, `railway_tram_stops`, `trees`, `traffic_lights`, `postboxes`,
+`fountains`, `bus_stops`, `street_lamps`, and `benches`. Polygon and point
+coordinates are `Vector2` values in tile-local units: X points east and Y
+points south. The 3D renderers map that second coordinate to world Z.
 
 See [Rendering](../../docs/rendering.md) for renderer-specific materials and
 settings, and [Data pipeline](../../docs/data-pipeline.md) for the OSM tag

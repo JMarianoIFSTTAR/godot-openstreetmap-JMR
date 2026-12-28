@@ -13,7 +13,7 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**127/127 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
+**144/144 test cases across 27 suites**, with `0 errors`, `0 failures`, and exit
 code `0`. The log is `testing/logs/tests.log`. The tests do not require external
 network access or render a scene; file-based tests use gdUnit4 temporary fixtures.
 
@@ -41,12 +41,14 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_objects.gd` | 4 |
 | `test_osm.gd` | 25 |
 | `test_osm_conversion.gd` | 4 |
+| `test_platforms_poly.gd` | 5 |
 | `test_polygon_clamp_test.gd` | 2 |
+| `test_railways_poly.gd` | 6 |
 | `test_render_ground.gd` | 3 |
 | `test_roads_poly.gd` | 6 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **133** |
+| **Total** | **144** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -258,12 +260,33 @@ Test names are written exactly as they appear in the GDScript sources.
 | 2 | `test_object_type_selects_matching_position_array()` |
 | 3 | `test_empty_positions_clear_instances()` |
 
+### `test_platforms_poly.gd` — 5 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_update_data_builds_top_and_side_surfaces()` |
+| 2 | `test_platform_height_scales_with_tile_latitude()` |
+| 3 | `test_multiple_platforms_keep_separate_side_strips()` |
+| 4 | `test_platform_height_uses_minimum_world_height()` |
+| 5 | `test_update_data_without_platforms_leaves_mesh_empty()` |
+
 ### `test_polygon_clamp_test.gd` — 2 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_half_plane_and_line_intersection()` |
 | 2 | `test_show_polygons_setter_updates_flag()` |
+
+### `test_railways_poly.gd` — 6 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_update_data_builds_ballast_and_rail_surfaces_with_shared_materials()` |
+| 2 | `test_standard_gauge_ballast_and_rails_at_equator()` |
+| 3 | `test_narrow_gauge_is_narrower_than_standard()` |
+| 4 | `test_standard_gauge_scales_with_tile_latitude()` |
+| 5 | `test_rail_width_uses_physical_width_above_minimum()` |
+| 6 | `test_update_data_without_railways_leaves_mesh_empty()` |
 
 ### `test_render_ground.gd` — 3 tests
 

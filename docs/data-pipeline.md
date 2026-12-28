@@ -123,6 +123,7 @@ fountains, bus stops, street lamps, benches).
 | `highway=*` (except `footway`, `path`) | `roads` | road ribbon along the polyline |
 | `highway=cycleway` | `roads` with cycleway type | light ribbon at 25% of regular road width |
 | `cycleway=lane` or `cycleway=track` on a road | `roads` with cycle-lane type | two light ribbons offset to the road edges |
+| `railway=platform`, `public_transport=platform`, or `highway=platform` (closed way) | `platforms` | raised concrete platform slab |
 
 Pedestrian paths are deliberately **not represented**: `highway=footway` and
 `highway=path` ways are skipped (they were previously drawn as thin road
@@ -133,7 +134,11 @@ are rendered as narrower, lighter ribbons.
 Supported railway alignments (`railway=rail`, `light_rail`, `subway`, `tram`,
 and `narrow_gauge`) are stored in a dedicated `railways` section of the TWM.
 They are kept separate from `roads`, with a compact railway class id in each
-record. For a way tagged as both a supported railway and a highway, the
+record. Closed ways tagged `railway=platform`, `public_transport=platform`, or
+`highway=platform` are stored as polygons in the `platforms` section; open
+platform lines are skipped. Platform classification takes precedence over
+`highway=*` road classification, while supported railway tracks take
+precedence over platform tags. For a way tagged as both a supported railway and a highway, the
 railway classification takes precedence regardless of tag order; `building`
 classification still takes precedence over both. Linear geometry is retained
 in OSM node order when any node lies inside the tile, matching the existing
@@ -194,9 +199,10 @@ mismatch the file is deleted and the download re-run), exposes it as the
 `data` dictionary and:
 
 1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`, `data.railways`,
-   `data.railway_stations`, `data.railway_halts`, `data.railway_tram_stops`,
-   `data.trees`, `data.traffic_lights`, `data.postboxes`, `data.fountains`,
-   `data.bus_stops`, `data.street_lamps`, `data.benches`;
+   `data.platforms`, `data.railway_stations`, `data.railway_halts`,
+   `data.railway_tram_stops`, `data.trees`, `data.traffic_lights`,
+   `data.postboxes`, `data.fountains`, `data.bus_stops`, `data.street_lamps`,
+   `data.benches`;
 2. calls `update_data(data)` on every child that has the method (the
    `map_objects`);
 3. kicks off ground-texture generation through `map.generate_ground_texture(self)`;

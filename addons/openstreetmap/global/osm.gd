@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 16
+const TWM_VERSION = 17
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -150,6 +150,7 @@ static func gen_twm(in_file, out_file, x, y):
 	var sports := [ ]
 	var roads := [ ]
 	var railways := [ ]
+	var platforms := [ ]
 	var railway_stations := [ ]
 	var railway_halts := [ ]
 	var railway_tram_stops := [ ]
@@ -276,15 +277,25 @@ static func gen_twm(in_file, out_file, x, y):
 				elif k == "highway":
 					stack[stack_size-2].highway = v
 					var current_type: String = stack[stack_size-2].get("type", "none")
-					if (v != "footway" && v != "path") && current_type != "building" && current_type != "railway":
+					if v == "platform":
+						if current_type != "building" && current_type != "railway":
+							stack[stack_size-2].type = "platform"
+					elif (v != "footway" && v != "path") && current_type != "building" && current_type != "railway" && current_type != "platform":
 						stack[stack_size-2].type = "road"
 				elif k == "cycleway":
 					stack[stack_size-2].cycleway = v
 				elif k == "railway":
 					var railway_class := railway_id(v)
-					if railway_class != 0 && stack[stack_size-2].get("type", "none") != "building":
+					var current_type: String = stack[stack_size-2].get("type", "none")
+					if railway_class != 0 && current_type != "building":
 						stack[stack_size-2].type = "railway"
 						stack[stack_size-2].railway_class = railway_class
+					elif v == "platform" && current_type != "building":
+						stack[stack_size-2].type = "platform"
+				elif k == "public_transport":
+					var current_type: String = stack[stack_size-2].get("type", "none")
+					if v == "platform" && current_type != "building" && current_type != "railway":
+						stack[stack_size-2].type = "platform"
 				elif k == "service":
 					stack[stack.size()-2].service = v
 				elif k == "surface":
@@ -367,6 +378,14 @@ static func gen_twm(in_file, out_file, x, y):
 							nodes = railway_nodes,
 							railway_class = stack.back().get("railway_class", RAILWAY_RAIL)
 						})
+				elif stack.back().type == "platform":
+					if way_nodes.size() >= 4 && way_nodes.front() == way_nodes.back():
+						var platform_nodes: Variant = GEOMETRY.fix_polygon(way_nodes.duplicate())
+						if platform_nodes.size() >= 3 && rect.has_point(way_center(platform_nodes)):
+							if GEOMETRY.polygon_has_problems(platform_nodes) == 0:
+								platforms.append(platform_nodes)
+							else:
+								push_warning("tile "+str(x)+"_"+str(y)+": platform polygon has problems")
 			elif stack.back().name == "relation":
 				# Multipolygon relations with a `building` tag: extrude each
 				# `outer` member way as a solid building (inner rings / courts
@@ -435,6 +454,12 @@ static func gen_twm(in_file, out_file, x, y):
 		out.store_8(r.railway_class)
 		out.store_16(r.nodes.size())
 		for v in r.nodes:
+			out.store_float(v.x)
+			out.store_float(v.y)
+	out.store_16(platforms.size())
+	for p in platforms:
+		out.store_16(p.size())
+		for v in p:
 			out.store_float(v.x)
 			out.store_float(v.y)
 	store_list(out, railway_stations)

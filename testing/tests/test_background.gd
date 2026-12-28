@@ -30,6 +30,10 @@ const OSM_FIXTURE = """
     <nd ref='1'/><nd ref='2'/>
     <tag k='highway' v='residential'/><tag k='cycleway' v='lane'/>
   </way>
+  <way id='15'>
+    <nd ref='1'/><nd ref='2'/><nd ref='3'/><nd ref='4'/><nd ref='1'/>
+    <tag k='railway' v='platform'/>
+  </way>
 </osm>
 """
 
@@ -129,6 +133,7 @@ func test_missing_twm_is_converted_and_loaded_on_main_thread() -> void:
 	var ground_tile_loaded = parent.ground_tile == tile
 	var building_count = tile.data.buildings.size()
 	var road_count = tile.data.roads.size()
+	var platform_count = tile.data.platforms.size()
 	var expected_road_types := [
 		osm.ROAD_TYPE_NORMAL,
 		osm.ROAD_TYPE_CYCLEWAY,
@@ -146,6 +151,7 @@ func test_missing_twm_is_converted_and_loaded_on_main_thread() -> void:
 	assert_bool(ground_tile_loaded).is_true()
 	assert_int(building_count).is_equal(1)
 	assert_int(road_count).is_equal(4)
+	assert_int(platform_count).is_equal(1)
 	for i in range(expected_road_types.size()):
 		assert_int(actual_road_types[i]).is_equal(expected_road_types[i])
 	assert_bool(twm_exists).is_true()

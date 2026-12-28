@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 16          (TWM_VERSION)
+version u8  = 17          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -19,7 +19,8 @@ v15 added a dedicated railway section after roads and separated supported
 `railway=*` ways from the road section. v16 adds a per-road type byte to
 distinguish ordinary roads, standalone cycleways, and roads with cycle lanes,
 plus railway infrastructure point sections for stations, halts, and tram
-stops after railway polylines.
+stops after railway polylines. v17 adds a railway platform polygon section
+between railway polylines and the railway point sections.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -58,6 +59,8 @@ u16  railway_count
                                      4 tram, 5 narrow_gauge)
     u16  node_count
     f32  node_count × (x, y)
+u16  platform_count
+  per platform: u16 point_count, then point_count × (x, y)
 u16  railway_station_count
   then count × (x, y)
 u16  railway_halt_count
@@ -100,6 +103,7 @@ data.roads           # [ { width: float, points: PackedVector2Array,
 data.railways        # [ { railway_class: int, points: PackedVector2Array } ]
                      #   1 rail, 2 light_rail, 3 subway, 4 tram,
                      #   5 narrow_gauge
+data.platforms       # [ PackedVector2Array ] closed transit platform polygons
 data.railway_stations / data.railway_halts / data.railway_tram_stops
                      # PackedVector2Array of positions
 data.trees / data.traffic_lights / data.postboxes / data.fountains /

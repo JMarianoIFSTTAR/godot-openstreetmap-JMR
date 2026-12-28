@@ -10,9 +10,9 @@ The demos mount (approximately, they differ slightly):
 
 | Demo | map_objects |
 |---|---|
-| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects) |
-| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider |
-| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider |
+| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects), railways, platforms |
+| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider, railways, platforms |
+| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider, railways, platforms |
 
 ## Ground (splatmap texture)
 
@@ -89,6 +89,16 @@ about 2.25 world units. Because a real rail head (`rail_width_m = 0.07`) is
 almost invisible at zoom 16, each rail ribbon is clamped to
 `minimum_rail_width = 0.22` world units. The renderer is registered in the
 `map_objects` of the simple, car, and third-person demos.
+
+**Platforms** are stored as closed polygons in `data.platforms` (ways tagged
+`railway=platform`, `public_transport=platform`, or `highway=platform`).
+`platforms_poly.gd` (scene `platforms_poly.tscn`) extrudes each polygon as a
+raised concrete slab: a flat top polygon plus vertical side walls sharing
+`materials/platform_material.tres`. The slab height is
+`platform_height_m = 0.55` metres converted with the same latitude scaling as
+railway gauge, with a `minimum_platform_height = 0.12` world-unit floor for
+low zoom levels. The renderer is registered in the `map_objects` of the
+simple, car, and third-person demos.
 
 **Railway infrastructure points** are loaded separately as
 `data.railway_stations`, `data.railway_halts`, and

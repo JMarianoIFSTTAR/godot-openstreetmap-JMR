@@ -42,7 +42,7 @@ On a normal desktop install, plain `godot` works.
 | `convert_twm.gd` | GDScript | Regenerate TWM tiles from the cached OSM files with the current `osm.TWM_VERSION`. No args = every cached tile; `-- x y` = a single tile. |
 | `lint_gdscript.sh` | Shell | Run GDScript Linter headlessly with `--clickable` by default. Requires `addons/gdscript-linter`; set `GODOT_BIN` if needed. Pass `--json`, `--html -o report.html`, or other CLI options. |
 | `capture_city.gd` | GDScript | Headless-ish offscreen screenshot of the demo: instances `simple/test.tscn`, waits for tiles, snaps a bird's-eye view, saves the PNG (arg or default path). |
-| `twm_inspect.py` | Python | Binary TWM reader: prints layout/section counts and, in table mode, per-tile statistics (version, buildings, roads, sports, railways, railway points, max polygon size). |
+| `twm_inspect.py` | Python | Binary TWM reader: prints layout/section counts and, in table mode, per-tile statistics (version, buildings, roads, sports, railways, platforms, railway points, max polygon size). |
 | `osm_relations.py` | Python | Scans the OSM cache for `building=*` multipolygon relations: count, outer/inner ring distribution, `building:levels`/`height` presence, examples. |
 | `check_stadium.py` | Python | Locates where a building ring (way id, e.g. the Stade du Hainaut `138266077`) ends up in the TWM cache and lists the matching extruded building(s). |
 | `check_tram.py` | Python | Reports where `railway=tram` ways are stored (stats over the cache + per-tile OSM↔TWM geometry match). It checks the dedicated `railways` section and legacy matches in `roads`. The converter retains source way geometry when any node is inside a tile, including points beyond its bounds. |
@@ -53,6 +53,7 @@ Fast facts used by the validators (keep in sync with the addon):
 - TWM header: `u16 id=7938, u8 version`; sections: buildings
   (`u8 height, u16 n, n×(f32,f32)`), grasslands, water, parkings, then sports
   (`u8 surface, ...`), roads (`u8 lanes, u8 parking_aisle, u8 road_type, ...`),
-  railways (`u8 railway_class, u16 n, n×(f32,f32)`), railway infrastructure
-  point lists (stations, halts, tram stops), then 7 general point-cloud lists
+  railways (`u8 railway_class, u16 n, n×(f32,f32)`), platforms
+  (`u16 n, n×(f32,f32)` polygons), railway infrastructure point lists
+  (stations, halts, tram stops), then 7 general point-cloud lists
   (trees, rocks, post boxes, fountains, bus stops, street lamps, benches).

@@ -6,11 +6,11 @@ The tramways are stored in the dedicated TWM `railways` section. This tool
 also reports legacy matches in `roads` for cache-transition diagnostics.
 
 Usage:
-    python3 tools/check_tram.py [--tiles <dir>] [--version 16] [--zone x1 y1 x2 y2]
+    python3 tools/check_tram.py [--tiles <dir>] [--version 17] [--zone x1 y1 x2 y2]
     env OSM_TILES3D=<dir> python3 tools/check_tram.py
 
 Options:
-    --version N   TWM version to expect (default 16)
+    --version N   TWM version to expect (default 17)
     --zone ...    only report tram ways of tiles whose (x,y) is within the
                   given x1 y1 x2 y2 range; default = whole cache
 """
@@ -83,6 +83,9 @@ def twm_rail(path):
         m = u16()
         pts = [(f(), f()) for _ in range(m)]
         railways.append((railway_class, pts))
+    for _ in range(u16()):  # railway platforms
+        for _ in range(u16()):
+            f(); f()
     for _ in range(3):  # railway stations, halts, tram stops
         for _ in range(u16()):
             f(); f()
@@ -113,7 +116,7 @@ def main():
         i = args.index("--tiles")
         root = args[i + 1]
         del args[i:i + 2]
-    expected = 16
+    expected = 17
     if "--version" in args:
         i = args.index("--version")
         expected = int(args[i + 1])

@@ -13,14 +13,14 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run on 2026-12-28 (UTC) used Godot
-`4.7.2.stable.official.ed1daf0bf` and passed **127/127 test cases across 25
+`4.7.2.stable.official.ed1daf0bf` and passed **144/144 test cases across 27
 suites**, with `0 errors`, `0 failures`, and exit code `0`. Log:
-`testing/logs/tests.log`; XML reports: `testing/results/report_87/`.
+`testing/logs/tests.log`; XML reports: `testing/results/report_106/`.
 The tests do not use the network or render a scene. File-based tests use gdUnit4
 temporary fixtures; the real `user://savedata.bin` file is not touched.
 
-A separate `gdcov` run on the same date with the same 127 tests produced this
-global snapshot for the 40 first-party files in scope. Log:
+An earlier `gdcov` run on the same date with the then-current 127 tests produced
+this global snapshot for the 40 first-party files in scope at that time. Log:
 `testing/logs/gdunit4-coverage-after-type-hints.log`; XML/HTML reports:
 `testing/results/report_88/`:
 
@@ -50,15 +50,15 @@ are ignored generated artifacts, not versioned fixtures.
 
 | Coverage category | File count | Files |
 |---|---:|---|
-| Dedicated test suite | 24 | 23 addon scripts plus `tools/check_roof_holes.gd` |
+| Dedicated test suite | 26 | 25 addon scripts plus `tools/check_roof_holes.gd` |
 | Partial or indirect coverage | 1 | `tile3d.gd` |
 | No dedicated test | 15 | 11 demo scripts and 4 remaining tools |
-| **Total** | **40** | |
+| **Total** | **42** | |
 
 ## Detailed matrix for `addons/openstreetmap/`
 
-This breakdown covers the **24 first-party GDScript files** in the addon:
-**23** have dedicated suites and **1** has partial or indirect coverage. A
+This breakdown covers the **26 first-party GDScript files** in the addon:
+**25** have dedicated suites and **1** has partial or indirect coverage. A
 dedicated suite does not imply complete behavioral or rendering coverage.
 
 | File | Coverage | Tests or exercise | Main remaining gap |
@@ -77,6 +77,8 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | `addons/openstreetmap/ground.gd` | Dedicated | 4 tests in `test_ground.gd` | Generated-texture integration remains; `_ready()` plane setup and material duplication are covered. |
 | `addons/openstreetmap/multi_mesh.gd` | Dedicated | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test; headless Godot returns identity transforms. |
 | `addons/openstreetmap/objects.gd` | Dedicated | 4 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain; car tree ground collision is covered. |
+| `addons/openstreetmap/platforms_poly.gd` | Dedicated | 5 tests in `test_platforms_poly.gd` | Material fallback, degenerate polygons and real scene integration remain. |
+| `addons/openstreetmap/railways_poly.gd` | Dedicated | 6 tests in `test_railways_poly.gd` | Closed-ring smoothing, multiple tracks and real scene integration remain. |
 | `addons/openstreetmap/roads_poly.gd` | Dedicated | 6 tests in `test_roads_poly.gd` | Full renderer-scene integration and ring-smoothing limitations remain. |
 | `addons/openstreetmap/scripts/ground_details.gd` | Dedicated | 2 tests in `test_ground_details.gd` | Transform readback and out-of-bounds positions remain. |
 | `addons/openstreetmap/scripts/house.gd` | Dedicated | 2 tests in `test_house.gd` | Editor `Polygon2D` synchronization and straight-skeleton roof paths remain. |
@@ -90,8 +92,9 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 
 ## Measured LCOV snapshot
 
-These per-file values come from the same 127-test `gdcov` run as the global
-snapshot above. They are a snapshot, not targets.
+These per-file values come from the earlier 127-test `gdcov` run summarized
+above and therefore do not include `railways_poly.gd` or `platforms_poly.gd`.
+They are a snapshot, not targets.
 
 | File | Lines covered | Branches covered |
 |---|---:|---:|
