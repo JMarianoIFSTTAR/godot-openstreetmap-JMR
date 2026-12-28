@@ -13,6 +13,12 @@ and roof materials from `openstreetmap_demos/materials/`. The wall material
 matches the former `simple` demo; both house and large-building surfaces use
 the shared materials, while geometry and roof shape remain demo-specific.
 
+### Shared sky
+
+All three demos use `openstreetmap_demos/materials/demo_sky.tres`, the blue
+procedural sky formerly configured in the `car` scene. Ambient lighting and
+other environment settings remain demo-specific.
+
 ### `demo_interface.tscn`
 
 A `CanvasLayer` overlay shown in every demo:

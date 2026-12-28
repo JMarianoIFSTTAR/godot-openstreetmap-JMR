@@ -31,22 +31,12 @@
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/street_lamps.tscn" id="15"]
 
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/benches.tscn" id="16"]
-
-[sub_resource type="ProceduralSkyMaterial" id="17"]
-sky_top_color = Color(0.0470588, 0.454902, 0.976471, 1)
-sky_horizon_color = Color(0.556863, 0.823529, 0.909804, 1)
-sky_curve = 0.25
-ground_bottom_color = Color(0.101961, 0.145098, 0.188235, 1)
-ground_horizon_color = Color(0.482353, 0.788235, 0.952941, 1)
-ground_curve = 0.01
-
-[sub_resource type="Sky" id="1"]
-sky_material = SubResource("17")
+[ext_resource type="Sky" path="res://openstreetmap_demos/materials/demo_sky.tres" id="17"]
 
 [sub_resource type="Environment" id="2"]
 background_mode = 2
 background_color = Color(0.491119, 0.717295, 0.816406, 1)
-sky = SubResource("1")
+sky = ExtResource("17")
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.2

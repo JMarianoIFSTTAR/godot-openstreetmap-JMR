@@ -19,13 +19,12 @@
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/bus_stops.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/street_lamps.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/benches.tscn" id="19"]
-
-[sub_resource type="Sky" id="1"]
+[ext_resource type="Sky" path="res://openstreetmap_demos/materials/demo_sky.tres" id="20"]
 
 [sub_resource type="Environment" id="2"]
 background_mode = 2
 background_color = Color(0.491119, 0.717295, 0.816406, 1)
-sky = SubResource("1")
+sky = ExtResource("20")
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.6
