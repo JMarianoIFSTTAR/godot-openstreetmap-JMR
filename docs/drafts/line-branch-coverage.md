@@ -1,6 +1,6 @@
 # Improving line and branch coverage for headless tests
 
-Status: in progress — coverage tooling implemented; T21 changes are pending CI
+Status: in progress — coverage tooling implemented; latest changes are pending CI
 
 ## Purpose
 
@@ -127,19 +127,19 @@ Isolated persistence tests for `game_state.gd` are already implemented.
   SHA256 checksum was verified.
 - The initial LCOV baseline was **1446/2737 lines (52.8%)**, **259/678 branches
   (38.2%)**, and **123/213 functions (57.7%)**.
-- The current 124-test run measures **1529/2761 lines (55.4%)**,
+- The current 125-test run measures **1529/2761 lines (55.4%)**,
   **279/686 branches (40.7%)**, and **129/215 functions (60.0%)**. Both standard
   and coverage runs pass with exit code 0.
 - New tests cover isolated persistence, flat/convex buildings, renderer-computed
-  collision heights, ground readiness, deterministic HTTP queue behavior, and
-  OSM conversion error paths.
+  collision heights, car tree ground collisions, ground readiness, deterministic
+  HTTP queue behavior, and OSM conversion error paths.
 - `.github/workflows/coverage.yml` downloads and checksum-verifies the matching
   runner, runs the verified headless coverage command, uploads LCOV, and
   generates a Markdown summary. The workflow passed in GitHub Actions for commit
-  `600974c`; the T21 changes have not run in CI yet.
+  `600974c`; subsequent changes are validated locally until they are pushed.
 
 ## Remaining work
 
-- Run the coverage workflow for the T21 changes and inspect the uploaded report.
+- Run the coverage workflow for the latest changes and inspect the uploaded report.
 - Add the remaining high-value line/branch tests listed above, especially
   native HTTP integration, `draw_ground.gd`, and `tile3d.gd`.

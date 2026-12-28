@@ -13,13 +13,13 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run used Godot `4.7.2.stable.official.ed1daf0bf` and
-passed **124/124 test cases across 25 suites**, with `0 errors`, `0 failures`,
+passed **125/125 test cases across 25 suites**, with `0 errors`, `0 failures`,
 and exit code `0`. Log: `testing/logs/tests.log`; XML reports:
 `testing/results/` (latest run). The tests do not use the network or render a
 scene. File-based tests use gdUnit4 temporary fixtures; the real
 `user://savedata.bin` file is not touched.
 
-A separate `gdcov` run with the same 124 tests produced this snapshot for the 40
+A separate `gdcov` run with the same 125 tests produced this snapshot for the 40
 first-party files in scope:
 
 | Metric | Covered / total | Percent |
@@ -62,7 +62,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`, 3 conversion tests in `test_osm_conversion.gd`, and indirect coverage in `test_background.gd` | Complete XML fixtures for relations and additional feature categories remain; missing-node handling has a regression test. |
 | `addons/openstreetmap/ground.gd` | Dedicated | 4 tests in `test_ground.gd` | Generated-texture integration remains; `_ready()` plane setup and material duplication are covered. |
 | `addons/openstreetmap/multi_mesh.gd` | Dedicated | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test; headless Godot returns identity transforms. |
-| `addons/openstreetmap/objects.gd` | Dedicated | 3 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain. |
+| `addons/openstreetmap/objects.gd` | Dedicated | 4 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain; car tree ground collision is covered. |
 | `addons/openstreetmap/roads_poly.gd` | Dedicated | 3 tests in `test_roads_poly.gd` | Full `update_data()` integration and ring-smoothing limitations remain. |
 | `addons/openstreetmap/scripts/ground_details.gd` | Dedicated | 2 tests in `test_ground_details.gd` | Transform readback and out-of-bounds positions remain. |
 | `addons/openstreetmap/scripts/house.gd` | Dedicated | 2 tests in `test_house.gd` | Editor `Polygon2D` synchronization and straight-skeleton roof paths remain. |
@@ -76,7 +76,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 
 ## Measured LCOV snapshot
 
-These per-file values come from the same 124-test `gdcov` run as the global
+These per-file values come from the same 125-test `gdcov` run as the global
 snapshot above. They are a snapshot, not targets.
 
 | File | Lines covered | Branches covered |

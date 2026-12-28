@@ -52,6 +52,6 @@ surface_material_override/0 = SubResource("3")
 surface_material_override/1 = SubResource("2")
 
 [node name="CollisionShape" type="CollisionShape3D" parent="." index="1"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 2.98259, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.98259, 0)
 shape = SubResource("4")
 disabled = false

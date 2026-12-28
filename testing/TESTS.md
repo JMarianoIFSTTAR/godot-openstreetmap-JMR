@@ -13,7 +13,7 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**124/124 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
+**125/125 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
 code `0`. The log is `testing/logs/tests.log`. The tests do not require external
 network access or render a scene; file-based tests use gdUnit4 temporary fixtures.
 
@@ -38,7 +38,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_map2polygons.gd` | 1 |
 | `test_meshes.gd` | 5 |
 | `test_multi_mesh.gd` | 3 |
-| `test_objects.gd` | 3 |
+| `test_objects.gd` | 4 |
 | `test_osm.gd` | 23 |
 | `test_osm_conversion.gd` | 3 |
 | `test_polygon_clamp_test.gd` | 2 |
@@ -46,7 +46,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_roads_poly.gd` | 3 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **124** |
+| **Total** | **125** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -142,13 +142,14 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | 4 | `test_set_center_forwards_local_center_without_reloading()` | An unchanged center forwards tile-local offsets without reloading tiles. |
 | 5 | `test_set_center_reuses_hidden_tiles_for_new_grid()` | A center change reuses hidden tiles to build the expected 3×3 grid. |
 
-## `test_objects.gd` — 3 tests
+## `test_objects.gd` — 4 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_reused_instances_reset_transform_and_bound_pool()` | Reused instances reset position, rotation and scale; unused pool entries are freed. |
 | 2 | `test_scene_selection_and_pool_bounds()` | Points select the expected scene pool, and unused pools are released independently. |
 | 3 | `test_object_type_uses_matching_data_key()` | `object_type` selects the matching tile-data key and ignores other categories. |
+| 4 | `test_car_tree_scenes_have_ground_level_collision()` | All car-demo tree scenes provide a physics collision at ground level through the object renderer. |
 
 ## Additional addon suites
 
