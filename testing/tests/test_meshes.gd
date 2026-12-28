@@ -62,3 +62,27 @@ func test_straight_skeleton_roof_emits_geometry() -> void:
 	assert_bool(builder.add(polygon, 2.0, 45.0)).is_true()
 	assert_int(builder.vertices.size()).is_equal(12)
 	assert_int(polygon.size()).is_equal(4)
+
+
+func test_polygons_add_with_holes_emits_ring_triangles() -> void:
+	var builder = MESHES_SCRIPT.Polygons.new()
+	var outer := PackedVector2Array([
+		Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10),
+	])
+	var hole := PackedVector2Array([
+		Vector2(4, 4), Vector2(6, 4), Vector2(6, 6), Vector2(4, 6),
+	])
+	builder.add_with_holes(outer, [hole], 3.0)
+	var area := 0.0
+	for i in range(0, builder.vertices.size(), 3):
+		var a: Vector3 = builder.vertices[i]
+		var b: Vector3 = builder.vertices[i+1]
+		var c: Vector3 = builder.vertices[i+2]
+		area += 0.5 * abs((b.x-a.x)*(c.z-a.z) - (b.z-a.z)*(c.x-a.x))
+	assert_float(area).is_equal_approx(96.0, 1e-3)
+	for vertex in builder.vertices:
+		assert_float(vertex.y).is_equal_approx(3.0, 1e-6)
+	for normal in builder.normals:
+		assert_vector(normal).is_equal(Vector3(0, 1, 0))
+	assert_int(outer.size()).is_equal(4)
+	assert_int(hole.size()).is_equal(4)

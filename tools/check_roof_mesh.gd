@@ -46,7 +46,7 @@ func _run() -> void:
 	# Feed the renderer with only the stadium + its pitch so the roofs mesh is
 	# not polluted by the rest of the city.
 	var isolated = {
-		buildings = [{ "height": data.buildings[building_i].height, "points": ring }],
+		buildings = [{ "height": data.buildings[building_i].height, "points": ring, "holes": data.buildings[building_i].holes }],
 		sport = [pitch],
 		sport_surface = [5],
 	}
@@ -115,7 +115,13 @@ func _load_twm(x: int, y: int, data) -> void:
 		var ring = PackedVector2Array()
 		for j in range(n):
 			ring.append(Vector2(f.get_float(), f.get_float()))
-		data.buildings.append({ "height": height, "points": ring })
+		var holes = []
+		for j in range(f.get_8()):
+			var hole = PackedVector2Array()
+			for k in range(f.get_16()):
+				hole.append(Vector2(f.get_float(), f.get_float()))
+			holes.append(hole)
+		data.buildings.append({ "height": height, "points": ring, "holes": holes })
 	for area in ["grass", "water", "parking"]:
 		data[area] = []
 		for i in range(f.get_16()):

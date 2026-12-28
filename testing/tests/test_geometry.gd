@@ -196,3 +196,75 @@ func test_triangles_area_clockwise_triangle_is_positive() -> void:
 	var vertices := [Vector2(0, 0), Vector2(0, 1), Vector2(1, 0)]
 	var indexes := PackedInt32Array([0, 1, 2])
 	assert_float(geometry.triangles_area(vertices, indexes)).is_equal_approx(0.5, 1e-6)
+
+
+func _triangles_area(triangles: PackedVector2Array) -> float:
+	var area := 0.0
+	for i in range(0, triangles.size(), 3):
+		var a: Vector2 = triangles[i]
+		var b: Vector2 = triangles[i+1]
+		var c: Vector2 = triangles[i+2]
+		area += 0.5 * abs((b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x))
+	return area
+
+
+func _ring(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1),
+	])
+
+
+func test_triangulate_with_holes_square_with_central_hole() -> void:
+	var outer := _ring(0, 0, 10, 10)
+	var hole := _ring(4, 4, 6, 6)
+	var triangles: PackedVector2Array = geometry.triangulate_polygon_with_holes(outer, [hole])
+	assert_float(_triangles_area(triangles)).is_equal_approx(96.0, 1e-4)
+	assert_int(triangles.size() % 3).is_equal(0)
+
+
+func test_triangulate_with_holes_emits_ccw_triangles() -> void:
+	var outer := _ring(0, 0, 10, 10)
+	var hole := _ring(4, 4, 6, 6)
+	var triangles: PackedVector2Array = geometry.triangulate_polygon_with_holes(outer, [hole])
+	for i in range(0, triangles.size(), 3):
+		var a: Vector2 = triangles[i]
+		var b: Vector2 = triangles[i+1]
+		var c: Vector2 = triangles[i+2]
+		var cross := (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x)
+		assert_bool(cross > 0).is_true()
+
+
+func test_triangulate_with_holes_two_holes() -> void:
+	var outer := _ring(0, 0, 10, 10)
+	var hole_a := _ring(1, 1, 3, 3)
+	var hole_b := _ring(6, 6, 8, 8)
+	var triangles: PackedVector2Array = geometry.triangulate_polygon_with_holes(outer, [hole_a, hole_b])
+	assert_float(_triangles_area(triangles)).is_equal_approx(92.0, 1e-4)
+
+
+func test_triangulate_with_holes_without_holes_matches_outer_area() -> void:
+	var outer := _ring(0, 0, 10, 10)
+	var triangles: PackedVector2Array = geometry.triangulate_polygon_with_holes(outer, [])
+	assert_float(_triangles_area(triangles)).is_equal_approx(100.0, 1e-4)
+
+
+func test_triangulate_with_holes_accepts_closed_rings_and_preserves_input() -> void:
+	var outer := _ring(0, 0, 10, 10)
+	var hole := _ring(4, 4, 6, 6)
+	var closed_outer := outer.duplicate()
+	closed_outer.append(outer[0])
+	var closed_hole := hole.duplicate()
+	closed_hole.append(hole[0])
+	var triangles: PackedVector2Array = geometry.triangulate_polygon_with_holes(closed_outer, [closed_hole])
+	assert_float(_triangles_area(triangles)).is_equal_approx(96.0, 1e-4)
+	assert_int(closed_outer.size()).is_equal(5)
+	assert_int(closed_hole.size()).is_equal(5)
+	assert_int(outer.size()).is_equal(4)
+	assert_int(hole.size()).is_equal(4)
+
+
+func test_triangulate_with_holes_triangle_with_triangular_hole() -> void:
+	var outer := PackedVector2Array([Vector2(0, 0), Vector2(8, 0), Vector2(0, 8)])
+	var hole := PackedVector2Array([Vector2(1, 1), Vector2(3, 1), Vector2(1, 3)])
+	var triangles: PackedVector2Array = geometry.triangulate_polygon_with_holes(outer, [hole])
+	assert_float(_triangles_area(triangles)).is_equal_approx(30.0, 1e-4)

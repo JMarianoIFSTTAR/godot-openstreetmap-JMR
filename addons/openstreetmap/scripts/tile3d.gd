@@ -124,7 +124,8 @@ func finish_update(success: bool, twm_file_name: String, osm_file_name: String) 
 ## conversion and all scene updates on the main thread. The OSM path must contain
 ## valid XML.
 ##
-## Binary sections are read in this order: buildings; grass, water, and parking
+## Binary sections are read in this order: buildings (outer ring plus inner
+## courtyard hole rings); grass, water, and parking
 ## polygons; sports polygons with inline surface IDs on disk; road polylines;
 ## railway polylines with inline railway class IDs; railway platform polygons;
 ## railway stations, halts, tram stops, and catenary masts; then point lists
@@ -173,7 +174,15 @@ func load_twm(twm_file_name, osm_file_name):
 			var y: Variant = file.get_float()
 			var p := Vector2(x, y)
 			polygon.append(p)
-		data.buildings.append({ height=height, points=polygon })
+		var holes := [ ]
+		var hole_count := file.get_8()
+		for j in range(hole_count):
+			var hole := PackedVector2Array()
+			var hole_point_count := file.get_16()
+			for k in range(hole_point_count):
+				hole.append(Vector2(file.get_float(), file.get_float()))
+			holes.append(hole)
+		data.buildings.append({ height=height, points=polygon, holes=holes })
 	#
 	# Read grasslands, water and parking lots
 	#

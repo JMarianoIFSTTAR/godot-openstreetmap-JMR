@@ -31,6 +31,31 @@ const MISSING_NODE_FIXTURE = """
 </osm>
 """
 
+const RELATION_BUILDING_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001' lat='-0.0001'/>
+  <node id='2' lon='0.0004' lat='-0.0001'/>
+  <node id='3' lon='0.0004' lat='-0.0004'/>
+  <node id='4' lon='0.0001' lat='-0.0004'/>
+  <node id='5' lon='0.0002' lat='-0.0002'/>
+  <node id='6' lon='0.0003' lat='-0.0002'/>
+  <node id='7' lon='0.0003' lat='-0.0003'/>
+  <node id='8' lon='0.0002' lat='-0.0003'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='2'/><nd ref='3'/><nd ref='4'/><nd ref='1'/>
+  </way>
+  <way id='11'>
+    <nd ref='5'/><nd ref='6'/><nd ref='7'/><nd ref='8'/><nd ref='5'/>
+  </way>
+  <relation id='20'>
+    <member type='way' ref='10' role='outer'/>
+    <member type='way' ref='11' role='inner'/>
+    <tag k='building' v='yes'/>
+    <tag k='building:levels' v='5'/>
+  </relation>
+</osm>
+"""
+
 const RAILWAY_FIXTURE = """
 <osm>
   <node id='20' lon='0.0001' lat='-0.0001'/>
@@ -160,6 +185,12 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 		for j in range(point_count):
 			file.get_float()
 			file.get_float()
+		var hole_count := file.get_8()
+		for h in range(hole_count):
+			var hole_point_count := file.get_16()
+			for j in range(hole_point_count):
+				file.get_float()
+				file.get_float()
 	for area in range(3):
 		var count := file.get_16()
 		for i in range(count):
@@ -232,4 +263,54 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 	assert_bool(mast_x > 0.0).is_true()
 	assert_bool(mast_y > 0.0).is_true()
 	assert_int(file.get_16()).is_equal(0) # trees
+	file.close()
+
+
+func test_gen_twm_relation_building_keeps_inner_ring_as_hole() -> void:
+	var input = _write_fixture("relation-building.osm", RELATION_BUILDING_FIXTURE)
+	var output = input.get_base_dir() + "/relation-building.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	assert_int(file.get_16()).is_equal(osm.TWM_ID)
+	assert_int(file.get_8()).is_equal(osm.TWM_VERSION)
+	assert_int(file.get_16()).is_equal(1)
+	assert_int(file.get_8()).is_equal(5)
+	var outer_count := file.get_16()
+	assert_int(outer_count).is_equal(4)
+	for j in range(outer_count):
+		file.get_float()
+		file.get_float()
+	assert_int(file.get_8()).is_equal(1)
+	var hole_point_count := file.get_16()
+	assert_int(hole_point_count).is_equal(4)
+	for j in range(hole_point_count):
+		file.get_float()
+		file.get_float()
+	# The grass section follows the building records and is empty here.
+	assert_int(file.get_16()).is_equal(0)
+	file.close()
+
+
+func test_gen_twm_plain_way_building_has_no_holes() -> void:
+	var input = _write_fixture("building.osm", BUILDING_FIXTURE)
+	var output = input.get_base_dir() + "/building.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.get_16()
+	file.get_8()
+	assert_int(file.get_16()).is_equal(1)
+	file.get_8()
+	var point_count := file.get_16()
+	for j in range(point_count):
+		file.get_float()
+		file.get_float()
+	assert_int(file.get_8()).is_equal(0)
 	file.close()

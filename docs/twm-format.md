@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 18          (TWM_VERSION)
+version u8  = 19          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -22,6 +22,8 @@ plus railway infrastructure point sections for stations, halts, and tram
 stops after railway polylines. v17 adds a railway platform polygon section
 between railway polylines and the railway point sections. v18 adds a
 catenary mast point section (`power=catenary_mast`) after the tram stops.
+v19 adds a per-building inner ring (courtyard hole) section: each building
+record now ends with a hole count followed by the hole rings.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -33,7 +35,11 @@ y south).
 u16  building_count
   per building:
     u8   height                  (store_8: 0–255)
-    u16  point_count             polygon vertices
+    u16  point_count             outer ring vertices
+    f32  point_count × (x, y)    outer ring
+    u8   hole_count              number of inner rings (courtyards)
+  per hole:
+    u16  point_count             inner ring vertices
     f32  point_count × (x, y)
 u16  grassland_count
   per polygon: u16 point_count, then point_count × (x, y)

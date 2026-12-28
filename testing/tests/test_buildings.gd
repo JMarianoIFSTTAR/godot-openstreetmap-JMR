@@ -114,3 +114,73 @@ func test_update_data_builds_convex_house_and_preserves_input() -> void:
 	assert_int(buildings.mesh.get_surface_count()).is_equal(2)
 	assert_int(polygon.size()).is_equal(4)
 	buildings.free()
+
+
+func _ring(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1),
+	])
+
+
+func _surface_triangles_area(mesh: ArrayMesh, surface: int) -> float:
+	var arrays = mesh.surface_get_arrays(surface)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var area := 0.0
+	for i in range(0, vertices.size(), 3):
+		var a: Vector3 = vertices[i]
+		var b: Vector3 = vertices[i+1]
+		var c: Vector3 = vertices[i+2]
+		area += 0.5 * abs((b.x-a.x)*(c.z-a.z) - (b.z-a.z)*(c.x-a.x))
+	return area
+
+
+func test_hole_winding_opposes_outer_and_preserves_input() -> void:
+	var buildings = BUILDINGS_SCRIPT.new()
+	var outer = _ring(0, 0, 4, 4)
+	var hole = _ring(1, 1, 2, 2)
+	var wound = buildings.hole_winding(outer, hole)
+	assert_bool(geometry.polygon_area(wound) * geometry.polygon_area(outer) < 0).is_true()
+	assert_float(geometry.polygon_area(hole)).is_equal_approx(1.0, 1e-6)
+	assert_int(hole.size()).is_equal(4)
+	buildings.free()
+
+
+func test_update_data_builds_flat_building_with_courtyard_hole() -> void:
+	var buildings = await _make_building()
+	var outer = _ring(0, 0, 4, 4)
+	var hole = _ring(1, 1, 3, 3)
+	buildings.building_wall_material = StandardMaterial3D.new()
+	buildings.building_roof_material = StandardMaterial3D.new()
+	var data = {"buildings": [{"height": 5, "points": outer, "holes": [hole]}]}
+	buildings.update_data(data)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool(buildings.mesh is ArrayMesh).is_true()
+	assert_int(buildings.mesh.get_surface_count()).is_equal(2)
+	var walls = buildings.mesh.surface_get_arrays(0)
+	# One 18-vertex wall strip per ring (outer + hole).
+	assert_int(walls[Mesh.ARRAY_VERTEX].size()).is_equal(36)
+	# Flat roof covers outer minus hole: 16 - 4 = 12.
+	assert_float(_surface_triangles_area(buildings.mesh, 1)).is_equal_approx(12.0, 1e-3)
+	assert_float(data["buildings"][0]["collision_height"]).is_equal_approx(30.0, 1e-6)
+	buildings.free()
+
+
+func test_update_data_house_with_holes_gets_flat_roof_at_house_height() -> void:
+	var buildings = await _make_building()
+	var outer = _ring(0, 0, 4, 4)
+	var hole = _ring(1, 1, 3, 3)
+	buildings.house_level_height = 2.0
+	buildings.house_wall_material = StandardMaterial3D.new()
+	buildings.house_roof_material = StandardMaterial3D.new()
+	var data = {"buildings": [{"height": 2, "points": outer, "holes": [hole]}]}
+	buildings.update_data(data)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool(buildings.mesh is ArrayMesh).is_true()
+	assert_int(buildings.mesh.get_surface_count()).is_equal(2)
+	assert_float(_surface_triangles_area(buildings.mesh, 1)).is_equal_approx(12.0, 1e-3)
+	assert_float(data["buildings"][0]["collision_height"]).is_equal_approx(4.0, 1e-6)
+	buildings.free()
