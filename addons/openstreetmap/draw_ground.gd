@@ -61,7 +61,8 @@ func _draw():
 			draw_colored_polygon(g.points, Color(0, 0, 0), empty_vec2_array, null) # Careful: antialiasing 
 	if data.has("roads"):
 		for r in data.roads:
-			var width: Variant = max(1, r.width) * 0.5 + 1
+			var is_cycleway: Variant = r.get("road_type", osm.ROAD_TYPE_NORMAL) == osm.ROAD_TYPE_CYCLEWAY
+			var width: Variant = (max(1, r.width) * 0.5 + 1) * (0.25 if is_cycleway else 1.0)
 			var point_count: Variant = r.points.size()
 			var normals := PackedVector2Array()
 			for j in range(point_count):

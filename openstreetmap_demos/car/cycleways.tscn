@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/openstreetmap/roads_poly.tscn" id="1"]
+[ext_resource type="Material" path="res://openstreetmap_demos/materials/cycleway.tres" id="2"]
+
+[node name="Cycleways" instance=ExtResource("1")]
+cycleway_material = ExtResource("2")
+cycleway_width_scale = 0.25
+render_roads = false
+render_cycleways = true
+lane_width = 1.2
+road_height = 0.05

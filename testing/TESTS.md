@@ -43,10 +43,10 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_osm_conversion.gd` | 3 |
 | `test_polygon_clamp_test.gd` | 2 |
 | `test_render_ground.gd` | 3 |
-| `test_roads_poly.gd` | 3 |
+| `test_roads_poly.gd` | 6 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **127** |
+| **Total** | **130** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -270,13 +270,16 @@ Test names are written exactly as they appear in the GDScript sources.
 | 2 | `test_generate_image_rasterizes_grass_polygon()` |
 | 3 | `test_init_clears_geometry_and_free_image_drops_terrain()` |
 
-### `test_roads_poly.gd` — 3 tests
+### `test_roads_poly.gd` — 6 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_closed_ring_detection_distinguishes_open_and_closed_lines()` |
 | 2 | `test_smooth_closed_ring_subdivides_and_closes()` |
 | 3 | `test_append_ribbon_builds_flat_strip_with_up_normals()` |
+| 4 | `test_cycleway_ribbon_is_one_quarter_of_regular_road_width()` |
+| 5 | `test_offset_polyline_places_lane_beside_road()` |
+| 6 | `test_tagged_cycle_lanes_draw_on_both_road_edges()` |
 
 ### `test_skeleton_test.gd` — 1 test
 

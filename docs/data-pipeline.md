@@ -118,10 +118,14 @@ fountains, bus stops, street lamps, benches).
 | `amenity=parking` (closed way) | `parking` | flat parking-lot surface |
 | `leisure=stadium`, `pitch`, `sports_centre` **or** `sports_hall` | `sport` | flat sports surface |
 | `highway=*` (except `footway`, `path`) | `roads` | road ribbon along the polyline |
+| `highway=cycleway` | `roads` with cycleway type | light ribbon at 25% of regular road width |
+| `cycleway=lane` or `cycleway=track` on a road | `roads` with cycle-lane type | two light ribbons offset to the road edges |
 
 Pedestrian paths are deliberately **not represented**: `highway=footway` and
 `highway=path` ways are skipped (they were previously drawn as thin road
-ribbons). `highway=pedestrian`, `steps`, `cycleway`, `track`, … are still kept.
+ribbons). `highway=pedestrian`, `steps`, `track`, … are still kept.
+Standalone cycleways and roads tagged with `cycleway=lane` or `cycleway=track`
+are rendered as narrower, lighter ribbons.
 
 Tramway alignments (`railway=tram`) are currently **folded into the roads**
 section: they run through the same pipeline as `highway=*` and are rendered as

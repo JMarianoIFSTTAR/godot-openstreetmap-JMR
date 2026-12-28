@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://shtxutb3jr7v"]
+[gd_scene load_steps=5 format=3 uid="uid://shtxutb3jr7v"]
 
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/roads_poly.tscn" id="1"]
+[ext_resource type="Material" path="res://openstreetmap_demos/materials/cycleway.tres" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
 cull_mode = 2
@@ -17,6 +18,8 @@ roughness = 0.95
 [node name="MeshInstance" instance=ExtResource("1")]
 material = SubResource("1")
 parking_aisle_material = SubResource("2")
+cycleway_material = ExtResource("3")
+cycleway_width_scale = 0.25
 lane_width = 1.2
 border_width = 0.0
 road_height = 0.04

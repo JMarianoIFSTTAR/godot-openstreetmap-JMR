@@ -9,7 +9,11 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 14
+const TWM_VERSION = 15
+
+const ROAD_TYPE_NORMAL = 0
+const ROAD_TYPE_CYCLEWAY = 1
+const ROAD_TYPE_CYCLE_LANE = 2
 
 # Storey height used to convert the OSM `height` tag (in metres) to levels.
 const STOREY_HEIGHT_M = 3.0
@@ -245,8 +249,11 @@ static func gen_twm(in_file, out_file, x, y):
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "sport"
 				elif k == "highway":
+					stack[stack_size-2].highway = v
 					if (v != "footway" && v != "path") && stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "road"
+				elif k == "cycleway":
+					stack[stack_size-2].cycleway = v
 				elif k == "railway" && v == "tram":
 					# Tramway alignments are rendered as thin roads (simplification:
 					# same pipeline, no dedicated section yet). Keep building wins:
@@ -312,7 +319,17 @@ static func gen_twm(in_file, out_file, x, y):
 						if stack.back().has("lanes"):
 							lanes = stack.back().lanes
 						var aisle: Variant = stack.back().get("service", "") == "parking_aisle"
-						roads.append( { nodes = road_nodes, lanes = lanes, parking_aisle = aisle } )
+						var road_type := ROAD_TYPE_NORMAL
+						if stack.back().get("highway", "") == "cycleway":
+							road_type = ROAD_TYPE_CYCLEWAY
+						elif stack.back().get("cycleway", "") == "lane" || stack.back().get("cycleway", "") == "track":
+							road_type = ROAD_TYPE_CYCLE_LANE
+						roads.append({
+							nodes = road_nodes,
+							lanes = lanes,
+							parking_aisle = aisle,
+							road_type = road_type
+						})
 			elif stack.back().name == "relation":
 				# Multipolygon relations with a `building` tag: extrude each
 				# `outer` member way as a solid building (inner rings / courts
@@ -371,6 +388,7 @@ static func gen_twm(in_file, out_file, x, y):
 	for r in roads:
 		out.store_8(r.lanes)
 		out.store_8(1 if r.parking_aisle else 0)
+		out.store_8(r.road_type)
 		out.store_16(r.nodes.size())
 		for v in r.nodes:
 			out.store_float(v.x)

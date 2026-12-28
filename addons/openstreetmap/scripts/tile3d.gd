@@ -130,8 +130,9 @@ func finish_update(success: bool, twm_file_name: String, osm_file_name: String) 
 ## street lamps, and benches. Loaded sport polygons and surface IDs are exposed
 ## as parallel `data.sport` and `data.sport_surface` arrays. Coordinates are
 ## tile-local world-unit Vector2 values (X east, Y south). Road width is
-## `SPLAT_SIZE * lanes / 128`. Grass, water, parking, and sport polygons with
-## fewer than three points are skipped.
+## `SPLAT_SIZE * lanes / 128`; each road also carries a type and parking-aisle
+## flag. Grass, water, parking, and sport polygons with fewer than three points
+## are skipped.
 ##
 ## Replaces `data` with the parsed arrays and dictionaries, calls
 ## `update_data(data)` on children that implement it, requests ground texture
@@ -213,6 +214,7 @@ func load_twm(twm_file_name, osm_file_name):
 	for i in range(roads_count):
 		var lanes := file.get_8()
 		var is_parking_aisle := file.get_8() != 0
+		var road_type := file.get_8()
 		var line := PackedVector2Array()
 		var point_count := file.get_16()
 		for j in range(point_count):
@@ -220,7 +222,12 @@ func load_twm(twm_file_name, osm_file_name):
 			var y: Variant = file.get_float()
 			var point := Vector2(x, y)
 			line.append(point)
-		data.roads.append( { width = SPLAT_SIZE*lanes/128, points = line, parking_aisle = is_parking_aisle } )
+		data.roads.append({
+			width = SPLAT_SIZE*lanes/128,
+			points = line,
+			parking_aisle = is_parking_aisle,
+			road_type = road_type
+		})
 	#
 	# Read and create trees, traffic_lights, postboxes and fountains
 	#

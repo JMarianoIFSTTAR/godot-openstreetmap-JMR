@@ -13,6 +13,14 @@ extends MeshInstance3D
 # Optional distinct material for parking aisles (`service=parking_aisle`).
 # When null, aisles are drawn with `material` (only the width differs).
 @export var parking_aisle_material : Material
+## Material for standalone cycleways and cycle lanes tagged on a road.
+@export var cycleway_material : Material
+## Width of cycleway ribbons as a fraction of the regular road width.
+@export_range(0.01, 1.0) var cycleway_width_scale: float = 0.25
+## Whether to draw regular roads and parking aisles.
+@export var render_roads := true
+## Whether to draw standalone cycleways and tagged cycle lanes.
+@export var render_cycleways := true
 ## Multiplier for each road's numeric `width` value when computing half-width.
 @export var lane_width : float = 1.5
 ## Constant added to `lane_width * width` when computing the ribbon half-width.
@@ -38,40 +46,57 @@ func _ready():
 ## `data.roads` is an array of Dictionaries with `width` (the numeric
 ## producer/consumer width value; `scripts/tile3d.gd` stores
 ## `SPLAT_SIZE * lanes / 128`), `points` (PackedVector2Array polyline in
-## tile-local world units), and `parking_aisle` (bool). This script uses `width`
-## as the multiplier in `lane_width * width + border_width`, not as a simple
-## integer lane count. Regular-road surface submission is unconditional; aisle
-## submission is conditional on a nonempty aisle buffer, so up to two surfaces
-## are submitted. The generated ArrayMesh is assigned asynchronously via
-## `on_updated` (deferred).
+## tile-local world units), `parking_aisle` (bool), and `road_type` (normal,
+## standalone cycleway, or cycle lane). This script uses `width` as the
+## multiplier in `lane_width * width + border_width`, not as a simple integer
+## lane count. Cycleway ribbons use `cycleway_width_scale`; tagged cycle lanes
+## are offset to both road edges.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var roads_vertices := PackedVector3Array()
 	var roads_normals := PackedVector3Array()
 	var aisle_vertices := PackedVector3Array()
 	var aisle_normals := PackedVector3Array()
+	var cycleway_vertices := PackedVector3Array()
+	var cycleway_normals := PackedVector3Array()
 	for road in data.roads:
 		var lanes: Variant = road.width
 		var points: Variant = road.points
 		var is_aisle: Variant = road.get("parking_aisle", false)
+		var road_type: Variant = road.get("road_type", osm.ROAD_TYPE_NORMAL)
 		var half_width: Variant = (lane_width*lanes+border_width) * (parking_aisle_width_scale if is_aisle else 1.0)
 		if is_closed_ring(points):
 			points = smooth_closed_ring(points)
-		if is_aisle:
-			append_ribbon(aisle_vertices, aisle_normals, points, half_width, road_height)
+		if road_type == osm.ROAD_TYPE_CYCLEWAY:
+			if render_cycleways:
+				append_ribbon(cycleway_vertices, cycleway_normals, points, half_width*cycleway_width_scale, road_height)
 		else:
-			append_ribbon(roads_vertices, roads_normals, points, half_width, road_height)
-	add_ribbon_surface(generated_mesh, roads_vertices, roads_normals, material)
-	if aisle_vertices.size() > 0:
+			if render_roads:
+				if is_aisle:
+					append_ribbon(aisle_vertices, aisle_normals, points, half_width, road_height)
+				else:
+					append_ribbon(roads_vertices, roads_normals, points, half_width, road_height)
+			if road_type == osm.ROAD_TYPE_CYCLE_LANE && render_cycleways:
+				var cycleway_half_width: Variant = half_width * cycleway_width_scale
+				var offset: Variant = half_width - cycleway_half_width
+				var left_points: PackedVector2Array = offset_polyline(points, offset)
+				var right_points: PackedVector2Array = offset_polyline(points, -offset)
+				append_ribbon(cycleway_vertices, cycleway_normals, left_points, cycleway_half_width, road_height)
+				append_ribbon(cycleway_vertices, cycleway_normals, right_points, cycleway_half_width, road_height)
+	if render_roads && roads_vertices.size() > 0:
+		add_ribbon_surface(generated_mesh, roads_vertices, roads_normals, material)
+	if render_roads && aisle_vertices.size() > 0:
 		var aisle_mat := parking_aisle_material if parking_aisle_material != null else material
 		add_ribbon_surface(generated_mesh, aisle_vertices, aisle_normals, aisle_mat)
+	if render_cycleways && cycleway_vertices.size() > 0:
+		var cycleway_mat := cycleway_material if cycleway_material != null else material
+		add_ribbon_surface(generated_mesh, cycleway_vertices, cycleway_normals, cycleway_mat)
 	call_deferred("on_updated", generated_mesh)
 
 ## Adds accumulated ribbon vertices as a triangle-strip surface to `generated_mesh`.
 ##
-## Assigns `mat` to the newly created surface. No empty-buffer check is performed
-## here: the regular-road path calls this unconditionally, while the aisle path
-## checks for vertices first.
+## Assigns `mat` to the newly created surface. `update_data` calls this only
+## for nonempty buffers.
 func add_ribbon_surface(generated_mesh, vertices, normals, mat):
 	var surface_array := []
 	surface_array.resize(Mesh.ARRAY_MAX)
@@ -105,6 +130,20 @@ func append_ribbon(vertices, normals, points, half_width, height):
 		if j == point_count-1:
 			vertices.append(Vector3(a.x-n.x, height, a.y-n.y))
 			normals.append(Vector3(0, 1, 0))
+
+## Offsets a polyline along its averaged segment normals.
+func offset_polyline(points: PackedVector2Array, distance: float) -> PackedVector2Array:
+	var point_normals := PackedVector2Array()
+	for j in range(points.size()):
+		point_normals.append(Vector2.ZERO)
+	for j in range(points.size() - 1):
+		var normal := (points[j + 1] - points[j]).rotated(0.5 * PI).normalized()
+		point_normals[j] += normal
+		point_normals[j + 1] += normal
+	var offset_points := PackedVector2Array()
+	for j in range(points.size()):
+		offset_points.append(points[j] + point_normals[j].normalized() * distance)
+	return offset_points
 
 ## Returns true for a geometrically closed polyline: more than three points and
 ## a first/last distance less than `CLOSE_EPSILON`. No OSM tag is inspected.

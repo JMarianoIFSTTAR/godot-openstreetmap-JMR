@@ -48,3 +48,73 @@ func test_append_ribbon_builds_flat_strip_with_up_normals() -> void:
 	assert_int(mesh.get_surface_count()).is_equal(1)
 	assert_bool(mesh.surface_get_material(0) == material).is_true()
 	roads.free()
+
+
+func test_cycleway_ribbon_is_one_quarter_of_regular_road_width() -> void:
+	var roads = ROADS_SCRIPT.new()
+	add_child(roads)
+	roads.material = StandardMaterial3D.new()
+	roads.cycleway_material = StandardMaterial3D.new()
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
+	roads.update_data({
+		"roads": [
+			{"width": 1.0, "points": line, "road_type": osm.ROAD_TYPE_NORMAL},
+			{"width": 1.0, "points": line, "road_type": osm.ROAD_TYPE_CYCLEWAY},
+		],
+	})
+	await get_tree().process_frame
+
+	var mesh: ArrayMesh = roads.mesh
+	assert_int(mesh.get_surface_count()).is_equal(2)
+	var road_vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var cycleway_vertices: PackedVector3Array = mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	var road_width := _z_width(road_vertices)
+	var cycleway_width := _z_width(cycleway_vertices)
+	assert_float(cycleway_width / road_width).is_equal_approx(0.25, 1e-6)
+	roads.free()
+
+
+func test_offset_polyline_places_lane_beside_road() -> void:
+	var roads = ROADS_SCRIPT.new()
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
+	var offset: PackedVector2Array = roads.offset_polyline(line, 3.0)
+	assert_vector(offset[0]).is_equal(Vector2(0, 3))
+	assert_vector(offset[1]).is_equal(Vector2(10, 3))
+	roads.free()
+
+
+func test_tagged_cycle_lanes_draw_on_both_road_edges() -> void:
+	var roads = ROADS_SCRIPT.new()
+	add_child(roads)
+	roads.material = StandardMaterial3D.new()
+	roads.cycleway_material = StandardMaterial3D.new()
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
+	roads.update_data({
+		"roads": [
+			{"width": 1.0, "points": line, "road_type": osm.ROAD_TYPE_CYCLE_LANE},
+		],
+	})
+	await get_tree().process_frame
+
+	var mesh: ArrayMesh = roads.mesh
+	assert_int(mesh.get_surface_count()).is_equal(2)
+	var cycleway_vertices: PackedVector3Array = mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	assert_int(cycleway_vertices.size()).is_equal(12)
+	var z_bounds := _z_bounds(cycleway_vertices)
+	assert_float(z_bounds.x).is_equal_approx(-1.5, 1e-6)
+	assert_float(z_bounds.y).is_equal_approx(1.5, 1e-6)
+	roads.free()
+
+
+func _z_width(vertices: PackedVector3Array) -> float:
+	var bounds := _z_bounds(vertices)
+	return bounds.y - bounds.x
+
+
+func _z_bounds(vertices: PackedVector3Array) -> Vector2:
+	var min_z := INF
+	var max_z := -INF
+	for vertex in vertices:
+		min_z = minf(min_z, vertex.z)
+		max_z = maxf(max_z, vertex.z)
+	return Vector2(min_z, max_z)

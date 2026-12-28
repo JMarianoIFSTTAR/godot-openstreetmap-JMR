@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/roads_poly.tscn" id="1"]
 
 [ext_resource type="Texture2D" path="res://openstreetmap_demos/third_person/paper_street.png" id="2"]
+[ext_resource type="Material" path="res://openstreetmap_demos/materials/cycleway.tres" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
 cull_mode = 2
@@ -11,5 +12,7 @@ uv1_triplanar = true
 
 [node name="MeshInstance" instance=ExtResource("1")]
 material = SubResource("1")
+cycleway_material = ExtResource("3")
+cycleway_width_scale = 0.25
 lane_width = 1.2
 road_height = 0.003

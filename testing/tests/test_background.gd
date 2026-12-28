@@ -18,6 +18,18 @@ const OSM_FIXTURE = """
     <nd ref='1'/><nd ref='2'/>
     <tag k='highway' v='residential'/><tag k='lanes' v='2'/>
   </way>
+  <way id='12'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='highway' v='cycleway'/>
+  </way>
+  <way id='13'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='highway' v='residential'/><tag k='cycleway' v='track'/>
+  </way>
+  <way id='14'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='highway' v='residential'/><tag k='cycleway' v='lane'/>
+  </way>
 </osm>
 """
 
@@ -117,6 +129,15 @@ func test_missing_twm_is_converted_and_loaded_on_main_thread() -> void:
 	var ground_tile_loaded = parent.ground_tile == tile
 	var building_count = tile.data.buildings.size()
 	var road_count = tile.data.roads.size()
+	var expected_road_types := [
+		osm.ROAD_TYPE_NORMAL,
+		osm.ROAD_TYPE_CYCLEWAY,
+		osm.ROAD_TYPE_CYCLE_LANE,
+		osm.ROAD_TYPE_CYCLE_LANE,
+	]
+	var actual_road_types: Array = []
+	for road in tile.data.roads:
+		actual_road_types.append(road.road_type)
 	var twm_exists = FileAccess.file_exists(twm_path)
 	parent.free()
 
@@ -124,5 +145,7 @@ func test_missing_twm_is_converted_and_loaded_on_main_thread() -> void:
 	assert_bool(child_update_thread == main_thread).is_true()
 	assert_bool(ground_tile_loaded).is_true()
 	assert_int(building_count).is_equal(1)
-	assert_int(road_count).is_equal(1)
+	assert_int(road_count).is_equal(4)
+	for i in range(expected_road_types.size()):
+		assert_int(actual_road_types[i]).is_equal(expected_road_types[i])
 	assert_bool(twm_exists).is_true()

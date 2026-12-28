@@ -32,6 +32,7 @@
 
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/benches.tscn" id="16"]
 [ext_resource type="Sky" path="res://openstreetmap_demos/materials/demo_sky.tres" id="17"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/cycleways.tscn" id="18"]
 
 [sub_resource type="Environment" id="2"]
 background_mode = 2
@@ -51,7 +52,7 @@ script = ExtResource("1")
 environment = SubResource("2")
 
 [node name="Map" parent="." instance=ExtResource("2")]
-map_objects = [ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")]
+map_objects = [ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("18")]
 
 [node name="DirectionalLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.325859, 0.945418, 0, -0.945418, 0.325859, 0, 39.6899, 0.910561)

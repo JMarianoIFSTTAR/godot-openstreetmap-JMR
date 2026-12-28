@@ -77,7 +77,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | `addons/openstreetmap/ground.gd` | Dedicated | 4 tests in `test_ground.gd` | Generated-texture integration remains; `_ready()` plane setup and material duplication are covered. |
 | `addons/openstreetmap/multi_mesh.gd` | Dedicated | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test; headless Godot returns identity transforms. |
 | `addons/openstreetmap/objects.gd` | Dedicated | 4 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain; car tree ground collision is covered. |
-| `addons/openstreetmap/roads_poly.gd` | Dedicated | 3 tests in `test_roads_poly.gd` | Full `update_data()` integration and ring-smoothing limitations remain. |
+| `addons/openstreetmap/roads_poly.gd` | Dedicated | 6 tests in `test_roads_poly.gd` | Full renderer-scene integration and ring-smoothing limitations remain. |
 | `addons/openstreetmap/scripts/ground_details.gd` | Dedicated | 2 tests in `test_ground_details.gd` | Transform readback and out-of-bounds positions remain. |
 | `addons/openstreetmap/scripts/house.gd` | Dedicated | 2 tests in `test_house.gd` | Editor `Polygon2D` synchronization and straight-skeleton roof paths remain. |
 | `addons/openstreetmap/scripts/map.gd` | Dedicated | 5 tests in `test_map.gd` | Tile instantiation, `map_objects`, `_ready()`, effective ground-texture generation and active HTTP cancellation remain. |
