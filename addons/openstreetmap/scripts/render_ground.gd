@@ -203,7 +203,7 @@ func do_draw(tmap = false):
 	else:
 		draw_rect(Rect2(0, 0, 1000, 1000), Color(0, 0, 0))
 		for w in water:
-			draw_colored_polygon(w, Color(0, 0, 1))
+			draw_colored_polygon(w, Color(0.667, 0.827, 0.875))
 		for g in grass:
 			draw_colored_polygon(g, Color(0, 1, 0))
 	for r in roads:
