@@ -10,6 +10,7 @@ var downloading := false
 var download_buffer_path := "user://http_download"
 
 func _ready():
+	max_redirects = 0
 	request_completed.connect(_on_HTTPRequest_completed)
 
 
@@ -20,15 +21,25 @@ func _request(url: String) -> Error:
 func _cancel_request() -> void:
 	cancel_request()
 
+
+static func _is_https_url(url: String) -> bool:
+	return url.to_lower().begins_with("https://")
+
+
 ## Starts the next queued request when no download is active.
 ##
-## Requests that fail to start are reported with `push_error` and discarded.
+## Requests that fail validation or fail to start are reported with `push_error`
+## and discarded.
 ## A successfully started request remains at the front of the queue until its
 ## completion callback runs.
 func process_queue():
 	if !downloading:
 		while !queue.is_empty():
 			var request := queue.front()
+			if not _is_https_url(request.url):
+				push_error("Rejected non-HTTPS URL " + request.url)
+				queue.pop_front()
+				continue
 			set_download_file(download_buffer_path)
 			if _request(request.url) == RESULT_SUCCESS:
 				downloading = true
@@ -43,12 +54,15 @@ func process_queue():
 ## Entries with the same URL and destination are coalesced; additional actions
 ## are appended to the existing entry. After a successful download, each action
 ## is invoked as `object.callv(method, args)`.
-## [param url] HTTP URL to request.
+## [param url] HTTPS URL to request.
 ## [param file] Destination path for the downloaded data.
 ## [param object] Object on which to invoke the callback.
 ## [param method] Name of the callback method.
 ## [param args] Array of arguments passed with `callv`.
 func download(url, file, object, method, args):
+	if not _is_https_url(url):
+		push_error("Rejected non-HTTPS URL " + url)
+		return
 	var found := false
 	for e in queue:
 		if e.url == url && e.file == file:
@@ -96,12 +110,12 @@ func _buffer_is_complete(headers) -> bool:
 
 ## Completes the active queue entry and starts the next request.
 ##
-## Completions received with an empty queue are ignored. On a successful HTTP
+## Completions received with an empty queue are ignored. On a successful 2xx HTTP
 ## result, the buffer is validated and renamed before any callback is invoked.
 ## HTTP, buffer and rename failures skip the actions. The completed entry is
 ## then removed, unless the queue was already empty.
 ## [param result] HTTPRequest result code.
-## [param response_code] HTTP response code; currently unused.
+## [param response_code] HTTP response code; non-2xx responses are rejected.
 ## [param headers] Response headers; Content-Length is used for validation.
 ## [param body] Response body; unused because output is written to a file.
 func _on_HTTPRequest_completed(result, response_code, headers, body):
@@ -109,7 +123,9 @@ func _on_HTTPRequest_completed(result, response_code, headers, body):
 	if queue.is_empty():
 		return
 	var request := queue.front()
-	if result == RESULT_SUCCESS:
+	if result == RESULT_SUCCESS && (response_code < 200 || response_code >= 300):
+		push_error("HTTP request for " + request.url + " returned status " + str(response_code))
+	elif result == RESULT_SUCCESS:
 		if not _buffer_is_complete(headers):
 			push_error("Invalid download buffer for " + request.url)
 		else:
