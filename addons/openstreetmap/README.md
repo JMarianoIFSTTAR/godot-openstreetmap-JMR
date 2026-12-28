@@ -165,9 +165,10 @@ they produce the intended result.
 | `details.tscn` | Experimental GPU particle details. | Assign a mesh and configure the particle material. The current shader has some transform assignments commented out, so validate the result visually. |
 
 `draw_ground.gd` is used internally by `Map` to generate the ground texture.
-`render_ground.gd` is a legacy painter and is not needed for the standard map
-pipeline. The scenes in `tools/` are editor diagnostics, not required runtime
-renderers.
+In headless mode, `Map` uses a transparent 1×1 fallback texture instead of
+calling the native viewport image readback. `render_ground.gd` is a legacy painter and is not needed for the
+standard map pipeline. The scenes in `tools/` are editor diagnostics, not
+required runtime renderers.
 
 ### Custom renderer scenes
 

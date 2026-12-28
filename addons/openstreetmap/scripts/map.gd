@@ -18,6 +18,7 @@ var reference_position := Vector2(0, 0)
 var x: Variant = null
 var y: Variant = null
 var tiles := []
+var http_client: Variant = null
 
 func _ready():
 	for d in [ "user://tiles3d", "user://tiles3d/osm", "user://tiles3d/twm" ]:
@@ -40,6 +41,12 @@ func tile_distance(t):
 func tile_order(t1, t2):
 	return tile_distance(t1) < tile_distance(t2)
 
+
+func _cancel_downloads() -> void:
+	var client: Variant = http_client if http_client != null else http
+	client.cancel()
+
+
 ## Recenters the tile grid and reuses or creates tile nodes as needed.
 ##
 ## The center tile is `reference_position + p / osm.TILE_SIZE`, truncated to
@@ -58,7 +65,7 @@ func set_center(p):
 	if x != _x or y != _y:
 		x = _x
 		y = _y
-		http.cancel()
+		_cancel_downloads()
 		for t in tiles:
 			t.hide()
 		var needed_tiles := []
@@ -108,13 +115,28 @@ func _on_tile_download_failed(tile, message: String, cache_used: bool) -> void:
 
 var ground_texture_queue := []
 
+
+func _texture_from_image(image: Image) -> ImageTexture:
+	if image == null:
+		image = Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		image.fill(Color.TRANSPARENT)
+	return ImageTexture.create_from_image(image)
+
+
+func _texture_from_viewport(viewport_texture: ViewportTexture) -> ImageTexture:
+	if DisplayServer.get_name() == "headless":
+		return _texture_from_image(null)
+	return _texture_from_image(viewport_texture.get_image())
+
+
 ## Queues a tile for offscreen ground-texture generation.
 ##
 ## Processes one tile at a time: enables the GroundTextureGenerator SubViewport,
 ## copies the tile's `data` to DrawGround, waits two process frames, disables
-## viewport updates, converts the viewport image to an ImageTexture, and calls
-## the tile's `set_ground_texture()`. Later calls append to the queue while the
-## active coroutine drains it.
+## viewport updates, and converts the viewport image to an ImageTexture. A
+## transparent 1×1 fallback is used in headless mode.
+## The texture is sent to the tile's `set_ground_texture()`. Later calls append
+## to the queue while the active coroutine drains it.
 ## [param o] Tile providing `data`, `x`, `y`, and `set_ground_texture()`.
 func generate_ground_texture(o):
 	ground_texture_queue.append(o)
@@ -127,8 +149,7 @@ func generate_ground_texture(o):
 			await get_tree().process_frame # await get_tree().idle_frame
 			await get_tree().process_frame
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_DISABLED
-			var viewport_texture: Variant = $GroundTextureGenerator.get_texture()
-			var target_texture := ImageTexture.create_from_image(viewport_texture.get_image())
+			var target_texture := _texture_from_viewport($GroundTextureGenerator.get_texture())
 			# target_texture.flags = Texture.FLAG_MIPMAPS | Texture.FLAG_FILTER
 			object.set_ground_texture(target_texture)
 			print("[osm] ground texture tile %d_%d in %.1f ms" % [object.x, object.y, (Time.get_ticks_usec()-t_texture)/1000.0])

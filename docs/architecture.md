@@ -93,7 +93,9 @@ OSM XML saved → finish_download() → validate (osm.is_valid)
 The `.twm` binary holds all geometry for one tile; the renderer children
 (`map_objects`) consume it through `update_data(data)` and build their meshes.
 Procedural ground texture is generated afterwards by the sub-viewport and
-broadcast via `set_ground_texture(texture)`.
+broadcast via `set_ground_texture(texture)`. Headless runs use a transparent 1×1
+fallback instead of native viewport image readback; renderer-capable pixel
+readback remains a separate visual test gap.
 
 Details: [`data-pipeline.md`](data-pipeline.md), [`twm-format.md`](twm-format.md),
 [`rendering.md`](rendering.md).

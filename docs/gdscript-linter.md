@@ -28,12 +28,12 @@ Command:
 GODOT_BIN=/path/to/godot-4.7.2 tools/lint_gdscript.sh --json res://addons/openstreetmap/
 ```
 
-Latest result after the #61 download-recovery change: **27 files, 4217 lines,
+Latest result after the `map.gd` coverage change: **27 files, 4238 lines,
 306 issues: 14 critical, 58 warnings, and 234 info**. Exit code `2` reports the
 remaining critical findings; the linter ran successfully. The changes introduce
-no additional critical findings, and style cleanup reduced the total from the
-previous 309 observations. The earlier P2 refactor reduced the critical count
-from 15 to 14; `draw_ground.gd:_draw` no longer has a critical complexity finding
+no additional critical findings. Extracting `_cancel_downloads()` kept
+`set_center()` at its historical complexity of 14. The earlier P2 refactor
+reduced the critical count from 15 to 14; `draw_ground.gd:_draw` no longer has a critical complexity finding
 after its area layers and road geometry were extracted into focused helpers. Its
 four tests cover degenerate roads, unchanged normal road geometry, and every
 area/sport-surface layer.
