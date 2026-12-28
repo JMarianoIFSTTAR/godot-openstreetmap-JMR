@@ -68,20 +68,25 @@ read as near-black whatever its albedo.
 **Railway alignments** are stored separately in `data.railways` (see
 [`data-pipeline.md`](data-pipeline.md)). The TWM reader exposes each record as
 a railway class id plus a polyline. `railways_poly.gd` (scene
-`railways_poly.tscn`) renders them as flat ribbon meshes at `railway_height =
-0.06`, above roads and ground. All tracks share the black
-`materials/railway_material.tres`.
+`railways_poly.tscn`) renders each track as a gray ballast ribbon at
+`railway_height = 0.06` (above roads and ground, `materials/railway_ballast_material.tres`)
+with two thin black rail ribbons at `railway_height + rail_height_offset`
+(`0.065`, `materials/railway_material.tres`).
 
-Ribbon width is the physical track gauge converted from metres to Web Mercator
-tile world units at the parent tile latitude:
+Distances are converted from metres to Web Mercator tile world units at the
+parent tile latitude:
 
-`world_width = gauge_m / cos(latitude)`
+`world_distance = metres / cos(latitude)`
 
 Standard-gauge classes (`rail`, `light_rail`, `subway`, `tram`) use
 `standard_gauge_m = 1.435`; `narrow_gauge` uses `narrow_gauge_m = 1.0` because
-the TWM stores only the class id and not the OSM `gauge` tag. At Valenciennes
-(~50.36° N), 1.435 m corresponds to about 2.25 world units. The renderer is
-registered in the `map_objects` of the simple, car, and third-person demos.
+the TWM stores only the class id and not the OSM `gauge` tag. The two rails
+are offset by `±gauge / 2`; the ballast bed extends `ballast_shoulder_m = 0.4`
+on each side of the gauge. At Valenciennes (~50.36° N), 1.435 m corresponds to
+about 2.25 world units. Because a real rail head (`rail_width_m = 0.07`) is
+almost invisible at zoom 16, each rail ribbon is clamped to
+`minimum_rail_width = 0.22` world units. The renderer is registered in the
+`map_objects` of the simple, car, and third-person demos.
 
 **Railway infrastructure points** are loaded separately as
 `data.railway_stations`, `data.railway_halts`, and
