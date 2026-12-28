@@ -15,9 +15,9 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20).
+	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21).
 	# Keep in sync with every TWM_VERSION bump in global/osm.gd.
-	assert_int(osm.TWM_VERSION).is_equal(20)
+	assert_int(osm.TWM_VERSION).is_equal(21)
 
 
 func test_tile_size_is_about_611_meters() -> void:
@@ -181,3 +181,15 @@ func test_is_valid_accepts_osm_xml() -> void:
 func test_is_valid_returns_false_for_missing_file() -> void:
 	var path: String = create_temp_dir("osm_coverage") + "/missing.osm"
 	assert_bool(osm.is_valid(path)).is_false()
+
+
+func test_add_building_does_not_modify_input_ring() -> void:
+	var ring = [Vector2(10, 10), Vector2(20, 10), Vector2(20, 20), Vector2(10, 20), Vector2(10, 10)]
+	var buildings = []
+	var rect = Rect2(Vector2(0, 0), Vector2(osm.TILE_SIZE, osm.TILE_SIZE))
+	osm.add_building(buildings, rect, ring, 3, 0.0)
+	assert_int(buildings.size()).is_equal(1)
+	assert_int(ring.size()).is_equal(5)
+	assert_vector(ring[0]).is_equal(Vector2(10, 10))
+	assert_vector(ring[1]).is_equal(Vector2(20, 10))
+	assert_vector(ring[4]).is_equal(Vector2(10, 10))
