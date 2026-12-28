@@ -24,14 +24,33 @@ other environment settings remain demo-specific.
 A `CanvasLayer` overlay shown in every demo:
 
 - a **profiler label** updated every physics frame: `FPS | ms/frame | draw
-  calls | nodes | static MB` (`Performance.TIME_FPS`, `TIME_PROCESS`,
-  `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, `OBJECT_NODE_COUNT`, `MEMORY_STATIC`);
+  calls | nodes | static MiB`. `TIME_PROCESS` is converted from seconds to
+  milliseconds and `MEMORY_STATIC` from bytes to MiB; the other values come from
+  `TIME_FPS`, `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, and `OBJECT_NODE_COUNT`;
 - a **back-to-menu** button (`_on_BackToMenu_pressed` → `menu.tscn`).
 
 ### `locations.tscn` (location picker)
 
 A `GridContainer` with two `OptionButton`s (**Country**, **City**) and two
-`LineEdit`s displaying **Latitude** / **Longitude**.
+`LineEdit`s displaying **Latitude** / **Longitude**. In every demo it is hosted
+under the `UserInterface` `CanvasLayer`, anchored to the bottom-left with 16 px
+margins. The project uses `canvas_items` stretch with `expand` aspect so the UI
+scales while the logical viewport grows to fit different window aspects.
+
+#### Headless layout verification
+
+Godot 4.7.2 headless measurements on 2026-12-28 produced these logical rectangles
+(position followed by size):
+
+| Window | Logical viewport | Selector | Main menu |
+|---|---|---|---|
+| 1280×720 | 1280×720 | `(16, 560)` — 460×144 | 1280×720 |
+| 640×360 | 1280×720 | `(16, 560)` — 460×144 | 1280×720 |
+| 800×600 | 1280×960 | `(16, 800)` — 460×144 | 1280×960 |
+
+The selector remains inside the logical viewport and the menu fills it at all
+three sizes. These are headless layout measurements, not a graphical visual
+confirmation; checking the actual rendering in a real window remains necessary.
 
 `locations.gd`:
 
@@ -65,7 +84,7 @@ root node):
 - `Ground` is an `Area3D`, not a physics body (no collision).
 
 Scene contents: `Camera`, `WorldEnvironment`, `Map` (with 8 `map_objects`),
-a `DirectionalLight`, `UserInterface`, `Locations`.
+a `DirectionalLight`, and `UserInterface` with `Locations` nested below it.
 
 Controls: mouse click to move. `Locations` → `new_location` → `teleport` on
 the root.
@@ -107,9 +126,9 @@ nixpkgs/nixGL setup, demo launch commands, and validation notes.
 
 | Demo | Connection |
 |---|---|
-| simple | `Locations.new_location` → root `teleport` |
-| car | `Locations.new_location` → `Car.teleport` **and** root `teleport` |
-| third_person | `Locations.new_location` → `Player.teleport` **and** root `teleport` |
+| simple | `UserInterface/Locations.new_location` → root `teleport` |
+| car | `UserInterface/Locations.new_location` → `Car.teleport` **and** root `teleport` |
+| third_person | `UserInterface/Locations.new_location` → `Player.teleport` **and** root `teleport` |
 
 The car/player `teleport()` stubs only reset the actor position; recentering
 the tile grid happens as they move (or through the root script's centered

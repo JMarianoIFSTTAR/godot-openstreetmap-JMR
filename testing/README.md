@@ -73,9 +73,9 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **206/206 test cases passed, exit code 0**
-across 31 suites. No test requires external network access or a graphical
-renderer. File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
+(`4.7.2.stable.official.ed1daf0bf`): **212/212 test cases passed, exit code 0**
+across 32 suites. The Python tool suite also passes **8/8 tests**, exit code 0.
+No test requires external network access or a graphical renderer. File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
 overridden transport, so the run remains deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
 `addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove` →
@@ -85,7 +85,7 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the complete 206-test inventory and
+See [TESTS.md](TESTS.md) for the complete 212-test inventory and
 [COVERAGE.md](COVERAGE.md) for the coverage matrix, measured LCOV snapshot, and
 prioritized gaps. Highlights include:
 
@@ -117,6 +117,9 @@ prioritized gaps. Highlights include:
   wiring with and without a label, queued ground-texture generation, and the
   valid/missing-image conversion paths. User-directory settings are restored
   after every test.
+- `tests/test_demo_ui.gd` — overlay time/memory units, location JSON loading and
+  coordinate signals, CanvasLayer hosting and signal wiring, bottom-left layout
+  at multiple window sizes, and full-rect menu stretch behavior.
 - `tests/test_objects.gd` — transform reset, independent scene pools, pool
   bounds, object-type data selection, and car tree ground collisions.
 - `tests/test_http.gd` — deterministic HTTP queue, callbacks, bounded retries,
@@ -126,6 +129,8 @@ prioritized gaps. Highlights include:
   TLS bundle configuration.
 - `tests/test_purge_cache.py` — Python CLI tests for dry-run and confirmed cache
   removal, missing caches, environment selection, unsafe paths, and symlinks.
+- `tests/test_shader_organization.py` — dedicated addon/demo shader directories,
+  resolved resource references, and no unreferenced standalone shader files.
 - `tests/test_game_state.gd` — in-memory values plus isolated `write()`, `read()`,
   `reset()`, missing-file and write-failure persistence tests.
 - `tests/test_buildings.gd` — mesh helpers and flat/convex/courtyard-hole

@@ -130,11 +130,14 @@ and the current `map.gd` headless paths are already implemented.
   `project.godot`, and configured to export `testing/results/coverage.lcov`.
 - A matching `gdcov` 4.7.2 runner was installed outside the repository and its
   SHA256 checksum was verified.
-- The current post-merge 206-test run measures **2502/3566 lines (70.2%)**,
-  **554/913 branches (60.7%)**, and **200/280 functions (71.4%)** across 43
+- The current local 212-test run measures **2553/3565 lines (71.6%)**,
+  **554/913 branches (60.7%)**, and **206/281 functions (73.3%)** across 43
   first-party files. Addon-only coverage is **2390/2648 lines (90.3%)**,
   **537/693 branches (77.5%)**, and **192/205 functions (93.7%)**. See
   `testing/COVERAGE.md` for the per-file snapshot and uncovered paths.
+- The earlier post-merge 206-test run measured **2502/3566 lines (70.2%)**,
+  **554/913 branches (60.7%)**, and **200/280 functions (71.4%)**. It is retained
+  as historical context rather than as the current result.
 - Historical baselines are retained for comparison: the initial run measured
   **1446/2737 lines (52.8%)**, **259/678 branches (38.2%)**, and **123/213
   functions (57.7%)**; the earlier 127-test run measured **1536/2768 lines
@@ -143,12 +146,12 @@ and the current `map.gd` headless paths are already implemented.
 - Tests now cover isolated persistence, flat/convex/courtyard-hole buildings,
   renderer-computed collision heights, car tree ground collisions, ground
   readiness and drawing logic, deterministic HTTP retries/failures, OSM
-  relations and split rings, tile-download recovery, and current headless map
-  paths.
+  relations and split rings, tile-download recovery, current headless map paths,
+  demo overlay units, location selection/layout, and standalone shader paths.
 - `.github/workflows/coverage.yml` downloads and checksum-verifies the matching
   runner, runs the verified headless coverage command, uploads LCOV, and
-  generates a Markdown summary. Post-merge test run `52399680144` and coverage
-  run `52399680120` both passed on 2026-12-28 (UTC).
+  generates a Markdown summary. Earlier post-merge test run `52399680144` and
+  coverage run `52399680120` both passed on 2026-12-28 (UTC).
 
 ## Remaining work
 

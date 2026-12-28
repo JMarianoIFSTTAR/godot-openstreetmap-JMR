@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://0wrwc6ohme2r"]
 
-[ext_resource type="Shader" path="res://addons/openstreetmap/details_particles.gdshader" id="1_j2nt4"]
+[ext_resource type="Shader" path="res://addons/openstreetmap/shaders/details_particles.gdshader" id="1_j2nt4"]
 [ext_resource type="Script" path="res://addons/openstreetmap/details.gd" id="2"]
 
 [sub_resource type="ShaderMaterial" id="1"]

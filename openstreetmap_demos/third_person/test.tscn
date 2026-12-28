@@ -57,7 +57,7 @@ transform = Transform3D(1, 0, 0, 0, 0.971198, 0.238271, 0, -0.238271, 0.971198, 
 environment = null
 align = 0.0
 
-[node name="Locations" parent="." instance=ExtResource("15")]
+[node name="Locations" parent="UserInterface" instance=ExtResource("15")]
 
-[connection signal="new_location" from="Locations" to="." method="teleport"]
-[connection signal="new_location" from="Locations" to="Player" method="teleport"]
+[connection signal="new_location" from="UserInterface/Locations" to="." method="teleport"]
+[connection signal="new_location" from="UserInterface/Locations" to="Player" method="teleport"]

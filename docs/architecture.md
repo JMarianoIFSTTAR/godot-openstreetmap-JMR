@@ -12,12 +12,14 @@ addons/openstreetmap/        The rendering addon
   map.tscn / tile3d.tscn     The two reusable scene templates
   buildings / roads_poly / railways_poly / platforms_poly / catenary_masts / zones_poly / ground / objects / multi_mesh /
   details / collider / draw_ground        Per-tile renderer nodes (.gd + .tscn)
+  shaders/                   Addon particle and ground shaders
   materials/ textures/ objects/           Shared assets (materials, textures,
                              tree/street-lamp/fountain scenes, download sprites)
   tools/                     Debug scenes: polygon_clamp_test, skeleton_test,
                              map2polygons
 openstreetmap_demos/         Demos: menu.tscn, locations.tscn, cities.json,
                              demo_interface.tscn, and simple/ car/ third_person/
+  shaders/                   Demo-specific ground and building shaders
 ca-certificates.crt          Shipped TLS bundle for HTTPS downloads
 LICENSE                      MIT, © 2017 Rodolphe Suescun
 ```
@@ -56,8 +58,8 @@ Node3D                     scene script (simple/test.gd or equivalent)
 │       └── <renderers>          instances of the map_objects list (buildings,
 │                                ground, roads, water, grass, objects, collider…)
 ├── DirectionalLight
-├── UserInterface           demo_interface.tscn: FPS + back-to-menu button
-└── Locations               locations.tscn: country/city picker + lat/lon display
+└── UserInterface           demo_interface.tscn: CanvasLayer with FPS + buttons
+    └── Locations           locations.tscn: bottom-left country/city picker + lat/lon display
 ```
 
 The addon's own `map.tscn` contains the `Map` node (script `map.gd`), the
