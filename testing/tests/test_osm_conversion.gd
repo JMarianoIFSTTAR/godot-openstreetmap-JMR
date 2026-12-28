@@ -155,7 +155,6 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 	file.get_8()
 	file.get_8()
 	file.get_8()
-	file.get_8()
 	var road_point_count := file.get_16()
 	for j in range(road_point_count):
 		file.get_float()
