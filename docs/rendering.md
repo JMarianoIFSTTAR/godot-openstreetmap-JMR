@@ -70,10 +70,18 @@ read as near-black whatever its albedo.
 a railway class id plus a polyline. `railways_poly.gd` (scene
 `railways_poly.tscn`) renders them as flat ribbon meshes at `railway_height =
 0.06`, above roads and ground. All tracks share the black
-`materials/railway_material.tres`; classes are distinguished only by ribbon
-width (`half_width = 2.0`, with `tram` and `narrow_gauge` scaled down). The
-renderer is registered in the `map_objects` of the simple, car, and third-person
-demos.
+`materials/railway_material.tres`.
+
+Ribbon width is the physical track gauge converted from metres to Web Mercator
+tile world units at the parent tile latitude:
+
+`world_width = gauge_m / cos(latitude)`
+
+Standard-gauge classes (`rail`, `light_rail`, `subway`, `tram`) use
+`standard_gauge_m = 1.435`; `narrow_gauge` uses `narrow_gauge_m = 1.0` because
+the TWM stores only the class id and not the OSM `gauge` tag. At Valenciennes
+(~50.36° N), 1.435 m corresponds to about 2.25 world units. The renderer is
+registered in the `map_objects` of the simple, car, and third-person demos.
 
 **Railway infrastructure points** are loaded separately as
 `data.railway_stations`, `data.railway_halts`, and

@@ -31,6 +31,11 @@ const RAILWAY_SUBWAY = 3
 const RAILWAY_TRAM = 4
 const RAILWAY_NARROW_GAUGE = 5
 
+# Default physical track gauges in metres. The TWM stores only the railway
+# class id, so narrow gauge falls back to the common metric gauge.
+const STANDARD_GAUGE_M = 1.435
+const NARROW_GAUGE_M = 1.0
+
 # Minimum spacing used for point-of-interest deduplication, in world units.
 const SMALL_POINT_MIN_DIST = 0.05
 const LARGE_POINT_MIN_DIST = 0.5
@@ -476,6 +481,15 @@ static func railway_id(railway: String) -> int:
 		"narrow_gauge":
 			return RAILWAY_NARROW_GAUGE
 	return 0
+
+## Default physical track gauge in metres for a TWM railway class id.
+##
+## Most classes use the standard gauge; `narrow_gauge` falls back to 1.0 m
+## because the TWM does not store the OSM `gauge` tag.
+static func railway_gauge_m(railway_class: int) -> float:
+	if railway_class == RAILWAY_NARROW_GAUGE:
+		return NARROW_GAUGE_M
+	return STANDARD_GAUGE_M
 
 ## Resolve a building height in levels: prefer the OSM `height` tag (metres,
 ## converted with STOREY_HEIGHT_M), then `building:levels`, then a fallback

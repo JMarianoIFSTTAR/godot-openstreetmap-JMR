@@ -137,9 +137,10 @@ record. For a way tagged as both a supported railway and a highway, the
 railway classification takes precedence regardless of tag order; `building`
 classification still takes precedence over both. Linear geometry is retained
 in OSM node order when any node lies inside the tile, matching the existing
-road visibility rule. Tramway stops and electrification are not yet
-represented as dedicated point or attribute sections (see
-[`rendering.md`](rendering.md)).
+road visibility rule. The OSM `gauge` tag is not stored: rendering uses 1.435 m
+for standard-gauge classes and 1.0 m as the `narrow_gauge` fallback. Tramway
+stops and electrification are not yet represented as dedicated point or
+attribute sections (see [`rendering.md`](rendering.md)).
 
 Supporting attributes:
 

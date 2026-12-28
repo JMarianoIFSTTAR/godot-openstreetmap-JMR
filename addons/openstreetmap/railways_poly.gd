@@ -2,25 +2,18 @@
 ##
 ## Mirrors `roads_poly.gd`, but consumes `data.railways` and draws every track
 ## with one shared material (black by default) so rails are clearly visible
-## against roads and ground. Railway classes are distinguished by ribbon width
-## instead of separate materials.
+## against roads and ground. Ribbon width matches the physical track gauge in
+## metres converted to tile world units at the parent tile latitude.
 extends MeshInstance3D
 
 ## Shared material used for every railway ribbon.
 @export var material : Material
 ## Y height in world units at which railway ribbons are laid.
 @export var railway_height : float = 0.06
-## Half width of a standard-gauge railway ribbon before class scaling.
-@export var half_width : float = 2.0
-
-## Width multiplier per railway class id defined in `osm.gd`.
-const CLASS_WIDTH_SCALE = {
-	1: 1.0, # rail
-	2: 1.0, # light_rail
-	3: 1.0, # subway
-	4: 0.8, # tram
-	5: 0.7, # narrow_gauge
-}
+## Physical gauge in metres used for standard-gauge classes (`1.435` m).
+@export var standard_gauge_m : float = 1.435
+## Fallback gauge in metres used for `narrow_gauge` ways (`1.0` m).
+@export var narrow_gauge_m : float = 1.0
 
 # Subdivision iterations applied to detected closed rings.
 const CHAIKIN_ITERATIONS = 2
@@ -31,11 +24,13 @@ const CLOSE_EPSILON = 0.01
 ##
 ## `data.railways` is an array of dictionaries with `points`
 ## (PackedVector2Array in tile-local world units) and `railway_class`. Every
-## ribbon is drawn at `railway_height` using the width for its class.
+## ribbon is drawn at `railway_height` using the physical gauge for its class,
+## converted from metres to tile world units at the parent tile latitude.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var world_units_per_meter := _meters_to_world_units(1.0)
 	if data.has("railways"):
 		for railway in data.railways:
 			var points: Variant = railway.get("points", PackedVector2Array())
@@ -44,11 +39,37 @@ func update_data(data):
 			if is_closed_ring(points):
 				points = smooth_closed_ring(points)
 			var railway_class: Variant = railway.get("railway_class", 0)
-			var width_scale: float = CLASS_WIDTH_SCALE.get(int(railway_class), 1.0)
-			append_ribbon(vertices, normals, points, half_width * width_scale, railway_height)
+			var gauge_m := _gauge_m(int(railway_class))
+			var half_width_value := 0.5 * gauge_m * world_units_per_meter
+			append_ribbon(vertices, normals, points, half_width_value, railway_height)
 	if vertices.size() > 0:
 		add_ribbon_surface(generated_mesh, vertices, normals, material)
 	call_deferred("on_updated", generated_mesh)
+
+## Returns the physical gauge in metres for a TWM railway class id.
+func _gauge_m(railway_class: int) -> float:
+	if railway_class == osm.RAILWAY_NARROW_GAUGE:
+		return narrow_gauge_m
+	return standard_gauge_m
+
+## Returns the parent tile latitude in degrees, or 0 when unavailable.
+##
+## `tile3d` exposes integer tile coordinates as `x` and `y`. Standalone
+## instances (for example unit tests) fall back to the equator scale.
+func _tile_latitude_deg() -> float:
+	var parent := get_parent()
+	if parent != null and "x" in parent and "y" in parent:
+		var parent_x: Variant = parent.get("x")
+		var parent_y: Variant = parent.get("y")
+		if parent_x != null and parent_y != null:
+			var center: Vector2 = osm.tile2pos(float(parent_x) + 0.5, float(parent_y) + 0.5)
+			return center.y
+	return 0.0
+
+## Converts a ground distance in metres to Web Mercator tile world units.
+func _meters_to_world_units(meters: float) -> float:
+	var cos_latitude := cos(deg_to_rad(_tile_latitude_deg()))
+	return meters / maxf(cos_latitude, 0.0001)
 
 ## Adds accumulated ribbon vertices as a triangle-strip surface to `generated_mesh`.
 func add_ribbon_surface(generated_mesh, vertices, normals, mat):
