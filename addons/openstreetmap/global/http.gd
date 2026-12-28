@@ -59,6 +59,7 @@ func process_queue():
 ## [param object] Object on which to invoke the callback.
 ## [param method] Name of the callback method.
 ## [param args] Array of arguments passed with `callv`.
+## Traceability: HTTP-QUEUE.
 func download(url, file, object, method, args):
 	if not _is_https_url(url):
 		push_error("Rejected non-HTTPS URL " + url)

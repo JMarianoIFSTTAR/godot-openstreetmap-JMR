@@ -54,6 +54,7 @@ func _ready():
 ## (`osm.road_width_scale`); parking aisles keep `parking_aisle_width_scale`
 ## and cycleway ribbons use `cycleway_width_scale`; tagged cycle lanes
 ## are offset to both road edges.
+## Traceability: ROAD-RENDER.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var roads_vertices := PackedVector3Array()

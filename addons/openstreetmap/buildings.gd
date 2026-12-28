@@ -37,6 +37,7 @@ extends MeshInstance3D
 ## of Vector2 in tile-local world units) and `holes` (array of inner rings, may
 ## be absent). The generated ArrayMesh is assigned
 ## asynchronously via `on_updated` (deferred).
+## Traceability: BUILDING-RENDER.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var house_model: Variant = null #preload("res://addons/openstreetmap/house.tscn")

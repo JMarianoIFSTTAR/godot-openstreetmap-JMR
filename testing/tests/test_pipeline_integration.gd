@@ -1,6 +1,8 @@
 class_name TestPipelineIntegration
 extends GdUnitTestSuite
 
+## Traceability: PIPELINE-E2E.
+
 const RESULT_SUCCESS = 0
 const TILE_SCENE = preload("res://addons/openstreetmap/tile3d.tscn")
 const BUILDINGS_SCRIPT = preload("res://addons/openstreetmap/buildings.gd")

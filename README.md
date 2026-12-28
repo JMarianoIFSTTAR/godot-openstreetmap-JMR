@@ -57,7 +57,7 @@ English is the project's default language unless explicitly stated otherwise.
   scene renders the splatmap ground with its `VehicleBody3D` physics, and the
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
-- The gdUnit4 headless suite passes (181/181 test cases under Godot 4.7.2).
+- The gdUnit4 headless suite passes (188/188 test cases under Godot 4.7.2).
 - Notable leftovers: a disabled save system
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
@@ -93,8 +93,10 @@ The addon uses the following paths:
 | `user://http_download` | Temporary buffer used while a download is active. |
 
 A valid cached TWM file can be loaded without network access. To force a fresh
-download, close the project and delete `user://tiles3d/`. Clearing the cache is
-also useful after changing the zoom or TWM format version.
+download, close the project and run `python3 tools/purge_cache.py --yes` from
+the repository root. Run the same command without `--yes` to preview the
+deletion. Clearing the cache is also useful after changing the zoom or TWM
+format version.
 
 The project uses HTTPS and sets `network/tls/certificate_bundle_override` to
 `res://ca-certificates.crt`. To renew the certificate bundle:

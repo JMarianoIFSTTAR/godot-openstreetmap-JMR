@@ -28,6 +28,7 @@ func _ready():
 var pending_data: Variant = null
 var update_pending := false
 
+## Traceability: COLLISION.
 func update_data(data):
 	if walls:
 		pending_data = data

@@ -76,6 +76,7 @@ func set_tile(_x, _y):
 ## needed, and loads the tile on the main thread.
 ## [param twm_file_name] Path of the binary TWM cache file.
 ## [param osm_file_name] Path of the source OSM XML cache file.
+## Traceability: PIPELINE-E2E.
 func update_tile(twm_file_name, osm_file_name):
 	var pos1x: Variant = osm.tile2pos(osm_x, osm_y)
 	var pos2x: Variant = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
@@ -142,6 +143,7 @@ func finish_update(success: bool, twm_file_name: String, osm_file_name: String) 
 ## generation from the parent, and calls `set_state("Ready")`.
 ## [param twm_file_name] Path of the binary TWM cache file.
 ## [param osm_file_name] Path of the source OSM XML cache file.
+## Traceability: TWM-LOAD.
 func load_twm(twm_file_name, osm_file_name):
 	data = {}
 	if not _has_valid_twm(twm_file_name):

@@ -30,6 +30,7 @@ func _ready():
 ## the requested translation `(x, 0, y)` and Y rotation `(x + y) * 6.28` radians,
 ## each instance transform is reset to identity. Unused cached instances are
 ## freed after the update, bounding each pool by the current object count.
+## Traceability: OBJECT-RENDER.
 func update_data(data):
 	var choice := scenes.size()
 	for c in get_children():

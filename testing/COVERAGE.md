@@ -1,5 +1,9 @@
 # Test coverage matrix
 
+For feature-level specification → code → test links and the current gap list,
+see [docs/traceability.md](../docs/traceability.md). This file retains the
+static module inventory and historical LCOV snapshots.
+
 ## Scope and method
 
 This is a static inventory of first-party GDScript files under
@@ -13,11 +17,12 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run on 2026-12-28 (UTC) used Godot
-`4.7.2.stable.official.ed1daf0bf` and passed **148/148 test cases across 28
+`4.7.2.stable.official.ed1daf0bf` and passed **188/188 test cases across 30
 suites**, with `0 errors`, `0 failures`, and exit code `0`. Log:
-`testing/logs/tests.log`; XML reports: `testing/results/report_106/`.
-The tests do not use the network or render a scene. File-based tests use gdUnit4
-temporary fixtures; the real `user://savedata.bin` file is not touched.
+`testing/logs/tests.log`; XML reports: `testing/results/`.
+The tests do not use external network access or require a graphical renderer.
+File-based tests use gdUnit4 temporary fixtures; the real `user://savedata.bin`
+file is not touched.
 
 An earlier `gdcov` run on the same date with the then-current 127 tests produced
 this global snapshot for the 40 first-party files in scope at that time. Log:
