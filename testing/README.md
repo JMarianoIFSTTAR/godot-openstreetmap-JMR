@@ -12,11 +12,7 @@ The suite runs headless, no display needed:
 ./testing/run_tests.sh
 ```
 
-With Nix, use the Godot 4.7.2 package:
-
-```bash
-nix shell nixpkgs#godot --command bash -c 'GODOT_BIN=godot ./testing/run_tests.sh'
-```
+For the nixpkgs test command, see [Nix and nixGL](../docs/nix.md#headless-tests).
 
 If Godot is not on `PATH`, point the runner to a Godot 4.7.2 binary:
 
@@ -24,22 +20,13 @@ If Godot is not on `PATH`, point the runner to a Godot 4.7.2 binary:
 GODOT_BIN=/opt/godot4/godot4.7.2 ./testing/run_tests.sh
 ```
 
-## Interactive editor (nixGL)
+## Interactive editor
 
-On machines where the nixpkgs `godot` build cannot open a window because its
-bundled Mesa/GL stack does not match the host GPU drivers (the editor crashes
-with `fbc is null` / `EGL_EXT_platform_base not found`), run the editor through
-**nixGL**, the standard bridge between nixpkgs GUI apps and the host graphics
-stack (tested with `nixGLIntel` on an Intel UHD 630):
+For the nixpkgs/nixGL launch commands and host GPU requirements, see
+[Nix and nixGL](../docs/nix.md#graphical-applications-editor-and-demos).
 
-```bash
-GODOT_BIN=$(nix shell nixpkgs#godot --command which godot)
-nix run --impure github:guibou/nixGL#nixGLIntel -- "$GODOT_BIN" -e --path .
-```
-
-Adjust the wrapper to your GPU (`nixGLNvidia`, `nixGLDefault`, …). Opening the
-project with Godot 4.7.2 sets `config/features` to `"4.7"`, which is now the
-project target.
+Opening the project with Godot 4.7.2 sets `config/features` to `"4.7"`, which is
+now the project target.
 
 Once the editor is open and the gdUnit4 plugin is loaded (`Loading GdUnit4 Plugin
 success`):
@@ -93,6 +80,8 @@ also surfaced a genuine Godot 3 leftover in
 The project target is Godot 4.7.2.
 
 ## What is covered
+
+See [TESTS.md](TESTS.md) for the complete list of all 58 test cases.
 
 - `tests/test_geometry.gd` — polygon helpers of the `geometry` autoload:
   `polygon_area`, `reverse_polygon`, `fix_polygon`, `polygon_has_problems`,

@@ -29,12 +29,11 @@ tree (`root.get_node`) instead of the global identifier, which is not injected
 for the main script in `-s` mode. Example command line:
 
 ```sh
-M=/nix/store/<...>-mesa-26.3.2/lib
 godot --headless --path . -s res://tools/convert_twm.gd -- 33410 22127
 ```
 
-(the `-M/LD_LIBRARY_PATH` bits are only needed on the host Nix setup that
-lacks system-wide GL/EGL; on a normal desktop install plain `godot` works).
+For host-specific Mesa/EGL settings, see [Nix and nixGL](../docs/nix.md).
+On a normal desktop install, plain `godot` works.
 
 ## Tools
 

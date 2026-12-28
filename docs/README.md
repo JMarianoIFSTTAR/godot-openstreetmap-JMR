@@ -22,6 +22,7 @@ derived from the actual source code of this repository.
 | [`twm-format.md`](twm-format.md) | Binary layout of the custom `.twm` tile format. |
 | [`rendering.md`](rendering.md) | How each tile is drawn: splatmap ground, roads, buildings, water/grass, street objects, colliders. |
 | [`gdscript-linter.md`](gdscript-linter.md) | Headless GDScript Linter snapshot: reproduction command, issue counts, and critical findings. |
+| [`nix.md`](nix.md) | Nix/nixGL setup for headless tests, graphical editor and demo launches, and host Mesa/EGL notes. |
 
 ## Quick start
 

@@ -52,7 +52,7 @@ Stable numbering: identifiers are kept on edit and new items take the next free 
 - T17. Restore or delete `openstreetmap_demos/simple/objects/tri6.mtl`, which
   `tri6.obj` references but is missing (surfaced by the editor import pass).
 - T16. Done: the `testing` gdUnit4 suite passes on the Godot 4.7.2 target
-  (27/27 with the Nix binary `4.7.2.stable.nixpkgs.ed1daf0bf`).
+  (27/27; see [environment notes](docs/nix.md#validated-configurations)).
 
 ## P4 — Optional
 
