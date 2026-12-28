@@ -8,6 +8,8 @@
 ## has no Ready child, so `set_state("Ready")` hides all existing indicators.
 extends Node3D
 
+const OSM_SCRIPT = preload("res://addons/openstreetmap/global/osm.gd")
+
 var x
 var y
 var osm_x
@@ -70,7 +72,8 @@ func set_tile(_x, _y):
 ##
 ## If the TWM is missing and the OSM file is invalid, sets Downloading and
 ## requests the OSM bounding box; the HTTP callback re-enters this method with
-## the cache paths. Otherwise sets Waiting and loads or converts synchronously.
+## the cache paths. Otherwise sets Waiting, converts in the background when
+## needed, and loads the tile on the main thread.
 ## [param twm_file_name] Path of the binary TWM cache file.
 ## [param osm_file_name] Path of the source OSM XML cache file.
 func update_tile(twm_file_name, osm_file_name):
@@ -83,20 +86,43 @@ func update_tile(twm_file_name, osm_file_name):
 		http.download("https://api.openstreetmap.org/api/0.6/map?bbox="+str(pos1.x)+","+str(pos2.y)+","+str(pos2.x)+","+str(pos1.y), osm_file_name, self, "update_tile", [twm_file_name, osm_file_name])
 		return
 	set_state("Waiting")
-	#background.run(self, "do_update_tile", {twm_file_name = twm_file_name, osm_file_name = osm_file_name})
-	do_update_tile( {twm_file_name = twm_file_name, osm_file_name = osm_file_name} )
+	var request = {twm_file_name = twm_file_name, osm_file_name = osm_file_name}
+	if _has_valid_twm(twm_file_name):
+		do_update_tile(request)
+		return
+	var conversion = Callable(OSM_SCRIPT, "gen_twm").bind(osm_file_name, twm_file_name, x, y)
+	var completed = Callable(self, "finish_update").bind(twm_file_name, osm_file_name)
+	background.run(conversion, completed)
+
+func _has_valid_twm(path: String) -> bool:
+	var file = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return false
+	var valid = file.get_16() == OSM_SCRIPT.TWM_ID && file.get_8() == OSM_SCRIPT.TWM_VERSION
+	file.close()
+	return valid
 
 ## Starts TWM loading with the supplied cache paths.
 ## [param data] Dictionary containing `twm_file_name` and `osm_file_name`.
 func do_update_tile(data):
 	load_twm(data.twm_file_name, data.osm_file_name)
 
+## Completes a background conversion and loads the tile on the main thread.
+## [param success] Whether the worker produced a valid TWM file.
+func finish_update(success: bool, twm_file_name: String, osm_file_name: String) -> void:
+	if not success:
+		push_error("TWM conversion failed for tile %d_%d" % [x, y])
+		set_state("Waiting")
+		return
+	do_update_tile({twm_file_name = twm_file_name, osm_file_name = osm_file_name})
+
 ## Loads tile geometry from TWM, converting OSM XML when necessary.
 ##
 ## The header must match `osm.TWM_ID` and `osm.TWM_VERSION`. A missing or stale
-## TWM is regenerated from `osm_file_name` with `osm.gen_twm()`; conversion and
-## loading currently run synchronously. When conversion is needed, the OSM path
-## must contain valid XML.
+## TWM is regenerated from `osm_file_name` with `osm.gen_twm()` when necessary.
+## Background conversion uses a static callable; this method performs any fallback
+## conversion and all scene updates on the main thread. The OSM path must contain
+## valid XML.
 ##
 ## Binary sections are read in this order: buildings; grass, water, and parking
 ## polygons; sports polygons with inline surface IDs on disk; road polylines;
@@ -114,21 +140,19 @@ func do_update_tile(data):
 ## [param osm_file_name] Path of the source OSM XML cache file.
 func load_twm(twm_file_name, osm_file_name):
 	data = {}
-	var ground_painter
-	var file
-	var ok = false
-	while true:
-		file = FileAccess.open(twm_file_name, FileAccess.READ)
-		if file != null:
-			var id = file.get_16()
-			var version = file.get_8()
-			if id == osm.TWM_ID && version == osm.TWM_VERSION:
-				break
-			file.close()
+	if not _has_valid_twm(twm_file_name):
 		set_state("Converting")
 		var t_convert = Time.get_ticks_usec()
-		osm.gen_twm(osm_file_name, twm_file_name, x, y)
+		if not OSM_SCRIPT.gen_twm(osm_file_name, twm_file_name, x, y):
+			push_error("Unable to convert OSM file " + osm_file_name)
+			return
 		print("[osm] convert tile %d_%d in %.1f ms" % [x, y, (Time.get_ticks_usec()-t_convert)/1000.0])
+	var file = FileAccess.open(twm_file_name, FileAccess.READ)
+	if file == null:
+		push_error("Unable to open TWM file " + twm_file_name)
+		return
+	file.get_16()
+	file.get_8()
 	var t_load = Time.get_ticks_usec()
 	set_state("Loading")
 	#

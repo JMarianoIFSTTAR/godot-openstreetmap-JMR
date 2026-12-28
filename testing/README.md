@@ -80,10 +80,11 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **54/54 test cases passed, exit code 0** (test suites
-`test_geometry.gd`, `test_osm.gd` and `test_check_roof_holes.gd`). No test
-exercises network access or renders a scene. File-based tests use gdUnit4
-temporary fixtures, so the run remains deterministic. The earlier run
+(`4.7.2.stable.official.ed1daf0bf`): **56/56 test cases passed, exit code 0** (test suites
+`test_geometry.gd`, `test_osm.gd`, `test_check_roof_holes.gd` and
+`test_background.gd`). No test exercises network access or renders a scene.
+File-based tests use gdUnit4 temporary fixtures, so the run remains
+deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
 `addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove` →
 `remove_at` in `triangulate_polygon`), which was fixed so the suite passes.
@@ -103,11 +104,15 @@ The project target is Godot 4.7.2.
 - `tests/test_check_roof_holes.gd` — standalone roof-hole diagnostic: binary
   TWM parsing, sport surface filtering and containment thresholds, roof
   clipping, hole stitching and triangulation.
+- `tests/test_background.gd` — worker/main-thread integration: a pure action
+  runs on a worker and its callback is deferred to the main thread; a missing
+  TWM is converted in the background and the tile children plus ground-texture
+  request are updated on the main thread.
 
-The geometry tests use only pure functions. The OSM and roof-hole tests use
-gdUnit4 temporary files for serialization, XML validation and binary fixtures;
-no test exercises network access or renders a scene, so all suites are safe
-under `--headless`.
+The geometry tests use only pure functions. The OSM, roof-hole and background
+tests use gdUnit4 temporary files for serialization, XML validation and binary
+fixtures; no test exercises network access or renders a scene, so all suites
+are safe under `--headless`.
 
 ## Conventions
 

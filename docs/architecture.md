@@ -4,7 +4,7 @@
 
 ```
 project.godot                Godot 4 project; main scene = menu.tscn;
-                             5 autoloads (osm, geometry, meshes, http, game_state)
+                             6 autoloads (osm, geometry, meshes, http, game_state, background)
 addons/openstreetmap/        The rendering addon
   global/                    Autoload scripts (singletons, see below)
   scripts/                   map.gd (tile grid), tile3d.gd (per-tile lifecycle),
@@ -31,10 +31,11 @@ LICENSE                      MIT, © 2017 Rodolphe Suescun
 | `meshes` | `global/meshes.gd` | ArrayMesh builders used by the renderers: `BaseMesh`, `Polygons`, `Walls`, `Roofs`, `ConvexRoofs`… |
 | `http` | `global/http.gd` | Serial HTTP download queue (`download`, `cancel`, `process_queue`). |
 | `game_state` | `global/game_state.gd` | Save/load of `user://savedata.bin`. Mostly disabled (`set_var` is a no-op). |
+| `background` | `global/background.gd` | Runs pure callables on one worker thread and defers completion callbacks to the main thread. Used for TWM conversion. |
 
-Two more scripts in `global/` are **not registered** and not referenced at
-runtime: `background.gd` (a threaded task queue; its only call site in
-`tile3d.gd` is commented out) and `factory.gd` (an object pool).
+`factory.gd` is not registered and is not referenced at runtime; it is an
+object pool. `background.gd` is registered and called by `tile3d.gd` when a
+missing or stale TWM must be converted.
 
 ## Anatomy of a demo scene
 
@@ -71,11 +72,11 @@ tile3d.gd: set_tile(x, y)
   ▼
 twm cache hit ?  ──yes──▶  load_twm() → render
   │ no
-osm cache hit ?  ──yes──▶  osm.gen_twm(osm → twm) → load_twm()
+osm cache hit ?  ──yes──▶  background.run(osm.gen_twm) → deferred finish_update() → load_twm()
   │ no
 http.download(url)  ──▶  api.openstreetmap.org/api/0.6/map?bbox=…
   ▼
-OSM XML saved → validate (osm.is_valid) → gen_twm → load_twm
+OSM XML saved → validate (osm.is_valid) → background conversion → load_twm()
 ```
 
 The `.twm` binary holds all geometry for one tile; the renderer children

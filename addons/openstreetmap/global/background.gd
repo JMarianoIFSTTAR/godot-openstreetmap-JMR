@@ -1,6 +1,7 @@
-## Executes queued method calls sequentially on a single worker thread.
+## Executes pure callable actions sequentially on one worker thread.
 ##
-## Actions are added with `run()` and drained in FIFO order by `execute()`.
+## Actions must not access the active SceneTree. An optional completion
+## callable is invoked with `call_deferred()` on the main thread.
 ## A mutex protects the queue and worker lifecycle state.
 extends Node
 
@@ -13,30 +14,34 @@ var queue = []
 func _ready():
 	pass
 
-## Queues one method call for execution on the worker thread.
+## Joins the worker before the autoload is destroyed.
+func _exit_tree() -> void:
+	if finished == true || thread.is_alive():
+		thread.wait_to_finish()
+
+## Queues a pure callable action for execution on the worker thread.
 ##
-## The action is invoked as `object.call(method, data)`, so `data` is passed as
-## a single argument. If the previous worker has finished, it is joined before
-## the queue is restarted.
-## [param object] Object whose method will be called.
-## [param method] Name of the method to call.
-## [param data] Single argument passed to the method.
-func run(object, method, data):
+## The optional completion callable receives the action's return value through
+## `call_deferred()`, so it runs on the main thread. If the previous worker has
+## finished, it is joined before the queue is restarted.
+## [param action] Pure callable to execute on the worker thread.
+## [param callback] Optional callable invoked with the action result.
+func run(action: Callable, callback: Callable = Callable()) -> void:
 	mutex.lock()
 	if finished:
 		thread.wait_to_finish()
-	queue.append({ object = object, method = method, data = data})
-	if !thread.is_active():
+	queue.append({ action = action, callback = callback })
+	if !thread.is_alive():
 		finished = false
 		thread.start(execute)
 	mutex.unlock()
 
 ## Drains the action queue in FIFO order until it is empty.
 ##
-## Each action is invoked on the worker thread. When the queue is empty, marks
-## the worker as finished and returns.
-## [param data] Reserved parameter; currently unused.
-func execute(data):
+## Each pure action is invoked on the worker thread. Completion callables are
+## deferred to the main thread. When the queue is empty, marks the worker as
+## finished and returns.
+func execute() -> void:
 	while true:
 		mutex.lock()
 		if queue.is_empty():
@@ -46,6 +51,7 @@ func execute(data):
 		var action = queue.front()
 		queue.pop_front()
 		mutex.unlock()
-		#print("Running "+action.method+" on "+str(action.object))
-		action.object.call(action.method, action.data)
+		var result = action.action.call()
+		if action.callback.is_valid():
+			action.callback.call_deferred(result)
 

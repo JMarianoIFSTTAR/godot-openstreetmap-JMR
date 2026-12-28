@@ -4,6 +4,7 @@
 ## is stored in tile-local world units, with X east and Y south.
 extends Node
 
+const GEOMETRY = preload("res://addons/openstreetmap/global/geometry.gd")
 const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
@@ -24,7 +25,7 @@ const SURFACE_GRASS = 5
 ##
 ## Returns `Vector2(x, y)`, where X increases east and Y increases south at the
 ## configured `ZOOM`.
-func pos2tile(lon, lat):
+static func pos2tile(lon, lat):
 	var n = 1 << ZOOM
 	var x = n * (lon / 360.0 + 0.5)
 	var a = lat * PI / 180.0
@@ -34,7 +35,7 @@ func pos2tile(lon, lat):
 ## Converts fractional tile coordinates to longitude and latitude in degrees.
 ##
 ## This is the inverse of `pos2tile` within the Web Mercator valid range.
-func tile2pos(x, y):
+static func tile2pos(x, y):
 	var n = 1 << ZOOM
 	var lon_deg = x * 360.0 / n - 180.0
 	var lat_rad = atan(sinh(PI * (1.0 - 2.0 * y / n)))
@@ -68,9 +69,12 @@ func is_valid(f):
 ## OSM nodes are projected relative to that origin and scaled by `TILE_SIZE`.
 ## The output starts with `TWM_ID` and `TWM_VERSION`, followed by the sections
 ## described in `docs/twm-format.md`.
-func gen_twm(in_file, out_file, x, y):
+static func gen_twm(in_file, out_file, x, y):
 	var parser = XMLParser.new()
-	parser.open(in_file)
+	var open_error = parser.open(in_file)
+	if open_error != OK:
+		push_error("Cannot open OSM file " + in_file)
+		return false
 	var nodes = { }
 	var ways = { }
 	var buildings = [ ]
@@ -94,7 +98,7 @@ func gen_twm(in_file, out_file, x, y):
 	var count = 0
 	var last_node
 	var last_node2
-	var rect = Rect2(Vector2(0, 0), Vector2(osm.TILE_SIZE, osm.TILE_SIZE))
+	var rect = Rect2(Vector2(0, 0), Vector2(TILE_SIZE, TILE_SIZE))
 	while parser.read() == 0:
 		var pop_item = false
 		var type = parser.get_node_type()
@@ -107,7 +111,7 @@ func gen_twm(in_file, out_file, x, y):
 			if name == "node":
 				var pos = pos2tile(float(parser.get_named_attribute_value("lon")), float(parser.get_named_attribute_value("lat")))
 				pos -= Vector2(x, y)
-				pos *= osm.TILE_SIZE
+				pos *= TILE_SIZE
 				var id = parser.get_named_attribute_value("id")
 				if nodes.has(id):
 					push_warning("tile "+str(x)+"_"+str(y)+": duplicate node "+id)
@@ -208,26 +212,26 @@ func gen_twm(in_file, out_file, x, y):
 				if stack.back().type == "building":
 					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 				elif stack.back().type == "grassland":
-					var grassland_nodes = geometry.fix_polygon(way_nodes)
-					if geometry.polygon_has_problems(grassland_nodes) == 0:
+					var grassland_nodes = GEOMETRY.fix_polygon(way_nodes)
+					if GEOMETRY.polygon_has_problems(grassland_nodes) == 0:
 						grasslands.append(grassland_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
 				elif stack.back().type == "water":
 					var water_nodes = stack.back().nodes
 					if water_nodes.front() == water_nodes.back():
-						water_nodes = geometry.clamp_polygon(water_nodes, rect)
+						water_nodes = GEOMETRY.clamp_polygon(water_nodes, rect)
 						if water_nodes.size() > 0:
 							water.append(water_nodes)
 				elif stack.back().type == "parking":
-					var parking_nodes = geometry.fix_polygon(way_nodes)
-					if geometry.polygon_has_problems(parking_nodes) == 0:
+					var parking_nodes = GEOMETRY.fix_polygon(way_nodes)
+					if GEOMETRY.polygon_has_problems(parking_nodes) == 0:
 						parkings.append(parking_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": parking polygon has problems")
 				elif stack.back().type == "sport":
-					var sport_nodes = geometry.fix_polygon(way_nodes)
-					if geometry.polygon_has_problems(sport_nodes) == 0:
+					var sport_nodes = GEOMETRY.fix_polygon(way_nodes)
+					if GEOMETRY.polygon_has_problems(sport_nodes) == 0:
 						sports.append({
 							points = sport_nodes,
 							surface = surface_id(stack.back().get("surface", ""))
@@ -263,7 +267,10 @@ func gen_twm(in_file, out_file, x, y):
 						add_building(buildings, rect, way_points[m.ref].duplicate(),
 							stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 			stack.pop_back()
-	var out = FileAccess.open(out_file,FileAccess.WRITE)
+	var out = FileAccess.open(out_file, FileAccess.WRITE)
+	if out == null:
+		push_error("Cannot write TWM file " + out_file)
+		return false
 	out.store_16(TWM_ID)
 	out.store_8(TWM_VERSION)
 	out.store_16(buildings.size())
@@ -314,10 +321,11 @@ func gen_twm(in_file, out_file, x, y):
 	store_list(out, street_lamps)
 	store_list(out, benches)
 	out.close()
+	return true
 
 ## Resolve a `surface` tag (of a sport way) to a TWM surface id.
 ## 0 = unknown/none (rendered with the default sport material).
-func surface_id(surface: String) -> int:
+static func surface_id(surface: String) -> int:
 	match surface:
 		"clay":
 			return SURFACE_CLAY
@@ -335,7 +343,7 @@ func surface_id(surface: String) -> int:
 ## converted with STOREY_HEIGHT_M), then `building:levels`, then a fallback
 ## derived from the footprint area. The fallback may return 0 for tiny
 ## footprints; callers skip those buildings (unchanged behaviour).
-func building_levels(levels: int, height_m: float, area: float) -> int:
+static func building_levels(levels: int, height_m: float, area: float) -> int:
 	if height_m > 0.0:
 		return int(round(height_m / STOREY_HEIGHT_M))
 	if levels >= 1:
@@ -345,7 +353,7 @@ func building_levels(levels: int, height_m: float, area: float) -> int:
 ## Returns the vertex-average center of a non-empty sequence of points.
 ##
 ## This is the arithmetic mean of the vertices, not an area centroid.
-func way_center(points):
+static func way_center(points):
 	var c = Vector2(0, 0)
 	for p in points:
 		c += p
@@ -362,24 +370,24 @@ func way_center(points):
 ## `fixed_nodes` copy; the last `fixed_nodes` is appended regardless of the
 ## retry outcome. The input ring can be modified. Mesh extrusion is performed
 ## by the renderer.
-func add_building(buildings, rect, ring, height_storeys, height_m):
-	var building_nodes = geometry.fix_polygon(ring)
+static func add_building(buildings, rect, ring, height_storeys, height_m):
+	var building_nodes = GEOMETRY.fix_polygon(ring)
 	if !rect.has_point(way_center(building_nodes)):
 		return
-	var area = geometry.polygon_area(ring)
+	var area = GEOMETRY.polygon_area(ring)
 	if area < 0:
 		area = -area
 	else:
-		geometry.reverse_polygon(ring)
+		GEOMETRY.reverse_polygon(ring)
 	var height = building_levels(height_storeys, height_m, area)
-	if height > 0 && geometry.polygon_has_problems(building_nodes) == 0:
+	if height > 0 && GEOMETRY.polygon_has_problems(building_nodes) == 0:
 		var fixed_nodes
 		for i in range(10):
 			var retry = false
 			fixed_nodes = [ ]
 			for n in building_nodes:
 				fixed_nodes.append(n+0.1*Vector2(randf(), randf()))
-			var skeleton = geometry.create_straight_skeleton(building_nodes)
+			var skeleton = GEOMETRY.create_straight_skeleton(building_nodes)
 			for p in skeleton:
 				if Geometry2D.triangulate_polygon(p).size() == 0:
 					retry = true
@@ -390,7 +398,7 @@ func add_building(buildings, rect, ring, height_storeys, height_m):
 ## Appends `item` to `list` unless an existing point is closer than `min_dist`.
 ##
 ## The list is modified in place. A point exactly `min_dist` away is kept.
-func add_item(list, item, min_dist):
+static func add_item(list, item, min_dist):
 	for i in list:
 		if (i - item).length() < min_dist:
 			return
@@ -399,7 +407,7 @@ func add_item(list, item, min_dist):
 ## Writes a point list to an open binary `FileAccess`.
 ##
 ## Writes a 16-bit count followed by each point's X and Y as 32-bit floats.
-func store_list(out, l):
+static func store_list(out, l):
 	out.store_16(l.size())
 	for t in l:
 		out.store_float(t.x)

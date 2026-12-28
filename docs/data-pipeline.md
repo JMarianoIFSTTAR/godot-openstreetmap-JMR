@@ -187,6 +187,7 @@ mismatch the file is deleted and the download re-run), exposes it as the
 3. kicks off ground-texture generation through `map.generate_ground_texture(self)`;
 4. sets state `Ready`.
 
-> Note: the conversion is currently run **synchronously**, on the calling
-> thread. The `background.run(…)` worker call in `update_tile` is commented
-> out, so a large tile briefly stalls the main loop.
+> `update_tile()` sends `osm.gen_twm` to the `background` worker when the TWM
+> is missing or stale. Its completion callback, `finish_update()`, is deferred
+> to the main thread before `load_twm()` updates scene nodes. A direct call to
+> `load_twm()` with an invalid TWM retains a synchronous fallback conversion.

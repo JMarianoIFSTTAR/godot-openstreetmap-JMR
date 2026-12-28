@@ -17,11 +17,12 @@
 ## Structure
 
 - `project.godot` — Godot 4.7.2 project (main scene `openstreetmap_demos/menu.tscn`;
-  5 autoloads: `osm`, `geometry`, `meshes`, `game_state`, `http`).
+  6 autoloads: `osm`, `geometry`, `meshes`, `game_state`, `http`, `background`).
 - `addons/openstreetmap/` — the rendering engine / addon:
   - `global/` — autoload scripts: `osm.gd` (OSM XML → `.twm`), `geometry.gd`
     (polygon fixing, straight skeleton, triangulation), `meshes.gd` (ArrayMesh
-    builders), `http.gd` (HTTP download queue), `game_state.gd` (save/state).
+    builders), `http.gd` (HTTP download queue), `game_state.gd` (save/state),
+    `background.gd` (worker conversion with main-thread callbacks).
   - `scripts/` — `tile3d.gd` (per-tile fetch/load), `map.gd` (tile grid,
     ground-texture generation), `render_ground.gd`.
   - root scenes/scripts (`.gd` + `.tscn`): `buildings`, `ground`, `objects`,
@@ -52,7 +53,7 @@
   scene renders the splatmap ground with its `VehicleBody3D` physics, and the
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
-- The gdUnit4 headless suite passes (54/54 test cases under Godot 4.7.2).
+- The gdUnit4 headless suite passes (56/56 test cases under Godot 4.7.2).
 - Notable leftovers: plain-HTTP OSM download, a disabled save system
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
