@@ -12,6 +12,8 @@ derived from the actual source code of this repository.
   data flow between OSM data and the rendered tiles.
 - [`customization.md`](customization.md) — how to change the start location,
   add cities, adjust the map size or swap rendering scenes.
+- [`addon user guide`](../addons/openstreetmap/README.md) — installation,
+  autoloads, map scene setup, renderer configuration, cache and troubleshooting.
 
 ## Reference
 

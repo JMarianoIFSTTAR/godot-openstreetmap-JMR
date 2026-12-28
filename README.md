@@ -67,6 +67,9 @@ The `docs/` folder holds the technical documentation:
 coordinate math, the OSM → `.twm` → 3D pipeline, the binary `.twm` format,
 per-tile rendering, the demos, and customization recipes.
 
+For a user-focused installation and scene-setup guide, see
+[`addons/openstreetmap/README.md`](addons/openstreetmap/README.md).
+
 ## Usage
 
 1. Open the project with **Godot 4.7.2** and run the main scene (F5).

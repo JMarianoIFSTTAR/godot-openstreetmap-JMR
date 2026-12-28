@@ -1,0 +1,256 @@
+# OpenStreetMap addon for Godot
+
+This folder contains a runtime OpenStreetMap renderer for Godot 4. It downloads
+OSM data tile by tile, converts it to a local binary cache, and builds 3D ground,
+roads, buildings, zones, points of interest, and optional collision shapes.
+
+The project is tested with **Godot 4.7.2**. It is a scene/script addon, not an
+editor plugin: there is no `plugin.cfg` to enable in the Godot editor.
+
+## Quick start with the bundled demos
+
+The easiest way to try the addon is to use this repository's existing scenes:
+
+1. Open the project with Godot 4.7.2.
+2. Press **F5** to open `openstreetmap_demos/menu.tscn`.
+3. Choose **simple**, **car**, or **third_person**.
+4. Use the **Locations** panel to choose a country and city. The first visit to
+   an area requires an internet connection; subsequent visits can use the local
+   cache.
+5. Wait for the tile indicators to disappear. The indicators show downloading,
+   conversion, waiting, and loading states while a tile is prepared.
+
+The simple demo also supports clicking the ground to move the camera. The car
+and third-person demos provide their own movement controls; see the
+[demo guide](../../docs/demos.md) for the exact controls and scene wiring.
+
+No editor-plugin activation is needed in the bundled project. Its
+`project.godot` already declares the required autoloads.
+
+## Install in another Godot project
+
+### 1. Copy the addon
+
+Copy this directory to:
+
+```text
+<your-project>/addons/openstreetmap/
+```
+
+Keep that path: the scenes and scripts use `res://addons/openstreetmap/...`
+resource paths.
+
+The core `map.tscn` and `tile3d.tscn` scenes do not need the demo folder. Some
+optional resources do, however, reference `res://openstreetmap_demos/...`:
+
+- `house.tscn`
+- `materials/mat_house_wall.tres`
+- `materials/shader_ground_splat_nm.tres`
+
+For a fully self-contained installation, either copy the whole repository,
+including `openstreetmap_demos/`, or replace those external resource references
+with your own materials and textures. The basic map and renderer scenes can be
+used with your own assets without those optional files.
+
+### 2. Add the autoloads
+
+Add the following entries to `project.godot`. `game_state` is optional for
+rendering alone, but is included here to match the bundled project.
+
+```ini
+[autoload]
+
+osm="*res://addons/openstreetmap/global/osm.gd"
+geometry="*res://addons/openstreetmap/global/geometry.gd"
+game_state="*res://addons/openstreetmap/global/game_state.gd"
+http="*res://addons/openstreetmap/global/http.gd"
+meshes="*res://addons/openstreetmap/global/meshes.gd"
+background="*res://addons/openstreetmap/global/background.gd"
+```
+
+| Autoload | Purpose |
+|---|---|
+| `osm` | Latitude/longitude conversion and OSM XML to TWM conversion. |
+| `geometry` | Polygon and roof geometry helpers. |
+| `http` | Serial HTTPS download queue. |
+| `meshes` | ArrayMesh builders used by the renderers. |
+| `background` | Runs TWM conversion on a worker thread. |
+| `game_state` | Optional dictionary persistence in `user://savedata.bin`. |
+
+The current tile downloader uses **HTTPS**. If certificate errors occur,
+configure a current CA bundle. The bundled project includes
+`ca-certificates.crt` and the corresponding
+`network/tls/certificate_bundle_override` setting as a starting point.
+
+### 3. Create a map scene
+
+A minimal scene has a camera, light, and an instance of the addon's map scene:
+
+```text
+Node3D (root script)
+├── Camera3D
+├── DirectionalLight3D
+├── WorldEnvironment (optional)
+└── Map (instance of res://addons/openstreetmap/map.tscn)
+    └── GroundTextureGenerator
+        └── DrawGround
+```
+
+`GroundTextureGenerator` and `DrawGround` are already part of `map.tscn`; do
+not add them a second time. Tiles are created dynamically below `Map`.
+
+Select **Map** and configure:
+
+| Property | What to do |
+|---|---|
+| `size` | Grid radius from 0 to 4. The grid contains `(2 × size + 1)²` tiles; the default `1` creates a 3×3 grid. |
+| `tile_model` | Keep `res://addons/openstreetmap/tile3d.tscn`, or provide a compatible custom tile scene. |
+| `map_objects` | Add the renderer scenes you want inside every tile. This list is empty by default. |
+
+Set `map_objects` before running the scene. Existing tiles are reused when the
+map moves; adding new renderer entries later does not rebuild those tiles.
+
+### 4. Choose a geographic position
+
+Attach a script to the scene root. This example centers the map on Paris:
+
+```gdscript
+extends Node3D
+
+@onready var map = $Map
+
+func _ready() -> void:
+    go_to_lat_lon(48.8566, 2.3522) # latitude, longitude
+
+func go_to_lat_lon(lat: float, lon: float) -> void:
+    # pos2tile expects longitude first, then latitude.
+    map.reference_position = osm.pos2tile(lon, lat)
+    map.set_center(Vector2.ZERO)
+```
+
+`map.set_center()` takes a **world-space X/Z offset**, not latitude and
+longitude. Use `go_to_lat_lon()` when you have geographic coordinates. The map
+creates the cache directories and starts loading the required tiles.
+
+## Renderer scenes
+
+Add configured renderer scenes to **Map → map_objects**. The base scenes are
+building blocks; several need materials, meshes, or item scenes assigned before
+they produce the intended result.
+
+| Scene | Purpose | Important settings |
+|---|---|---|
+| `buildings.tscn` | Building walls and flat or sloped roofs. | Assign wall/roof materials and adjust level heights and roof angle. |
+| `ground.tscn` | Tile-sized ground plane and generated splatmap. | Assign a surface material. `use_splatmap` must be enabled to receive the generated texture. |
+| `roads_poly.tscn` | Road ribbons and optional parking aisles. | Assign `material`; configure lane width, border, height, and optional aisle material/scale. |
+| `zones_poly.tscn` | Grass, water, parking, and sports polygons. | Use one configured instance per zone; assign material and height. Sport surfaces can use `surface_materials`. |
+| `objects.tscn` | Instances complete scenes at POI positions. | Set `object_type` and a non-empty `scenes` array. The base scene has no item scenes by default. |
+| `multi_mesh.tscn` | Repeated mesh instances for POIs such as trees. | Set `object_type`, assign `mesh`, and adjust `size`. |
+| `collider.tscn` | Ground and building-wall physics shapes. | Add it to `map_objects` when a character or vehicle needs collision; `ground` and `walls` default to true. |
+| `details.tscn` | Experimental GPU particle details. | Assign a mesh and configure the particle material. The current shader has some transform assignments commented out, so validate the result visually. |
+
+`draw_ground.gd` is used internally by `Map` to generate the ground texture.
+`render_ground.gd` is a legacy painter and is not needed for the standard map
+pipeline. The scenes in `tools/` are editor diagnostics, not required runtime
+renderers.
+
+### Custom renderer scenes
+
+A custom scene added to `map_objects` can implement these methods:
+
+```gdscript
+extends Node3D
+
+func update_data(data: Dictionary) -> void:
+    # Required to receive the loaded tile data.
+    pass
+
+func set_ground_texture(texture: Texture2D) -> void:
+    # Optional: called when the map generates a ground texture.
+    pass
+
+func set_center(offset: Vector2) -> void:
+    # Optional: called with a tile-local view offset.
+    pass
+```
+
+The data dictionary contains `buildings`, `grass`, `water`, `parking`, `sport`,
+`sport_surface`, `roads`, `trees`, `traffic_lights`, `postboxes`, `fountains`,
+`bus_stops`, `street_lamps`, and `benches`. Polygon and point coordinates are
+`Vector2` values in tile-local units: X points east and Y points south. The
+3D renderers map that second coordinate to world Z.
+
+See [Rendering](../../docs/rendering.md) for renderer-specific materials and
+settings, and [Data pipeline](../../docs/data-pipeline.md) for the OSM tag
+mapping.
+
+## Cache and offline use
+
+The addon uses the following user-data paths:
+
+| Path | Contents |
+|---|---|
+| `user://tiles3d/osm/` | Downloaded OSM XML files. |
+| `user://tiles3d/twm/` | Converted binary tile data used by the renderers. |
+| `user://http_download` | Temporary download buffer while a request is active. |
+| `user://savedata.bin` | Optional `game_state` dictionary; separate from the tile cache. |
+
+A valid cached TWM file can be loaded without network access. To force a fresh
+download, close the project and delete `user://tiles3d/`. Clearing the cache is
+also a good first step after changing the zoom or TWM format version.
+
+Downloads are processed serially. The addon does not set a custom
+`User-Agent`; review the [OSM API usage policy](https://operations.osmfoundation.org/policies/api/)
+before using it for heavier or automated workloads.
+
+## Optional save data
+
+`game_state` is not required for map rendering. When it is enabled, values can
+be changed in memory and explicitly written:
+
+```gdscript
+game_state.set_var("Player/Position/X", 1.0)
+game_state.write()
+
+var saved_x = game_state.get_var("Player/Position/X", 0.0)
+```
+
+`read()` runs automatically when the autoload is ready. `reset()` clears the
+dictionary and writes it back to disk.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Tiles remain in **Downloading** | Check the Godot Output panel for HTTP, certificate, or OSM API errors. Invalid downloaded HTML/XML may be removed. Correct the network or cache issue and retry. |
+| No buildings, roads, or objects appear | Confirm that `Map → map_objects` is populated and that each renderer has its required materials, meshes, or item scenes. |
+| The ground has no generated texture | Keep `GroundTextureGenerator/DrawGround` in `map.tscn`, assign a ground surface material, and leave `use_splatmap` enabled. A custom tile scene must forward `set_ground_texture()`. |
+| A character or vehicle falls through the ground | Add `collider.tscn` to `map_objects` and check its `ground` and `walls` settings and your physics layers. |
+| HTTPS certificate errors | Configure a current CA bundle or adjust the project's TLS certificate setting. |
+| Tiles look stale after code or format changes | Close the project and clear `user://tiles3d/` to rebuild the cache. |
+
+## Known limitations
+
+- The ground is flat; there is no elevation or DEM input.
+- OSM coverage is not exhaustive. Street labels are not rendered, and
+  `highway=footway` and `highway=path` ways are skipped.
+- Complex multipolygon holes and general relation handling are limited. Some
+  building outer ways from relations are supported, but not every OSM relation
+  shape is represented.
+- Particle details are experimental and should be checked in a graphical
+  renderer-capable environment.
+- First-time downloads require network access and can take time because the
+  HTTP queue processes one request at a time.
+
+## More documentation
+
+- [Demos and controls](../../docs/demos.md)
+- [Customization recipes](../../docs/customization.md)
+- [Data pipeline and OSM tag coverage](../../docs/data-pipeline.md)
+- [Rendering details](../../docs/rendering.md)
+- [Tile coordinates](../../docs/tiles-and-coordinates.md)
+- [Unit test inventory](../../testing/TESTS.md)
+
+## License
+
+MIT License; see [LICENSE](../../LICENSE).
