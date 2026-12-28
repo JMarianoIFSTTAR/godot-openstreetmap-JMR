@@ -35,11 +35,31 @@ godot --headless --path . -s res://tools/convert_twm.gd -- 33410 22127
 For host-specific Mesa/EGL settings, see [Nix and nixGL](../docs/nix.md).
 On a normal desktop install, plain `godot` works.
 
+## Purge the tile cache
+
+Close Godot before purging the cache. Preview the default action without
+changing any files:
+
+```sh
+python3 tools/purge_cache.py
+```
+
+Remove the default cache after reviewing the preview:
+
+```sh
+python3 tools/purge_cache.py --yes
+```
+
+Select another cache with `--tiles <dir>` or `OSM_TILES3D`. The final path
+component must be `tiles3d`; filesystem roots, home directories, non-directory
+paths, and symbolic links are rejected. A missing cache is a no-op.
+
 ## Tools
 
 | Tool | Kind | Purpose |
 |------|------|---------|
 | `convert_twm.gd` | GDScript | Regenerate TWM tiles from the cached OSM files with the current `osm.TWM_VERSION`. No args = every cached tile; `-- x y` = a single tile. |
+| `purge_cache.py` | Python | Preview or remove the OSM/TWM tile cache. Dry-run by default; `--yes` confirms deletion. Accepts `--tiles <dir>` and `OSM_TILES3D`. |
 | `lint_gdscript.sh` | Shell | Run GDScript Linter headlessly with `--clickable` by default. Requires `addons/gdscript-linter`; set `GODOT_BIN` if needed. Pass `--json`, `--html -o report.html`, or other CLI options. |
 | `capture_city.gd` | GDScript | Headless-ish offscreen screenshot of the demo: instances `simple/test.tscn`, waits for tiles, snaps a bird's-eye view, saves the PNG (arg or default path). |
 | `twm_inspect.py` | Python | Binary TWM reader: prints layout/section counts and, in table mode, per-tile statistics (version, buildings, roads, sports, railways, platforms, railway points, max polygon size). |

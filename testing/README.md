@@ -12,6 +12,12 @@ The suite runs headless, no display needed:
 ./testing/run_tests.sh
 ```
 
+Run the Python tool tests separately:
+
+```bash
+python3 -m unittest discover -s testing/tests -p 'test_*.py'
+```
+
 For the nixpkgs test command, see [Nix and nixGL](../docs/nix.md#headless-tests).
 
 If Godot is not on `PATH`, point the runner to a Godot 4.7.2 binary:
@@ -108,6 +114,8 @@ for the coverage matrix, measured LCOV snapshot, and prioritized gaps.
   cancellation and download-buffer tests using an overridden transport and
   temporary files, plus HTTPS-only URL enforcement, redirect rejection and TLS
   bundle configuration.
+- `tests/test_purge_cache.py` — Python CLI tests for dry-run and confirmed cache
+  removal, missing caches, environment selection, unsafe paths, and symlinks.
 - `tests/test_game_state.gd` — in-memory values plus isolated `write()`, `read()`,
   `reset()`, missing-file and write-failure persistence tests.
 - `tests/test_buildings.gd` — mesh helpers and flat/convex `update_data()` building

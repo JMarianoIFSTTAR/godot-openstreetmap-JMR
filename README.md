@@ -93,8 +93,10 @@ The addon uses the following paths:
 | `user://http_download` | Temporary buffer used while a download is active. |
 
 A valid cached TWM file can be loaded without network access. To force a fresh
-download, close the project and delete `user://tiles3d/`. Clearing the cache is
-also useful after changing the zoom or TWM format version.
+download, close the project and run `python3 tools/purge_cache.py --yes` from
+the repository root. Run the same command without `--yes` to preview the
+deletion. Clearing the cache is also useful after changing the zoom or TWM
+format version.
 
 The project uses HTTPS and sets `network/tls/certificate_bundle_override` to
 `res://ca-certificates.crt`. To renew the certificate bundle:
