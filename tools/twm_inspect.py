@@ -13,6 +13,7 @@ Reads either a single .twm file (verbose layout) or a whole tile directory
     u16 roads          | per road: u8 lanes, u8 parking_aisle, u8 road_type,
                        |           u16 n, n x (f32,f32)
     u16 railways       | per railway: u8 class, u16 n, n x (f32,f32)
+    3 x (u16 count, count x (f32,f32))   # railway stations, halts, tram stops
     7 x (u16 count, count x (f32,f32))   # trees, rocks, post boxes, fountains,
                                          # bus stops, street lamps, benches
 
@@ -93,13 +94,17 @@ def read_twm(path):
     for _ in range(u16()):
         railway_class = u8()
         railways.append((railway_class, [(f32(), f32()) for _ in range(u16())]))
+    railway_points = []
+    for _ in range(3):
+        railway_points.append([(f32(), f32()) for _ in range(u16())])
     lists = []
     for _ in range(7):
         lists.append([(f32(), f32()) for _ in range(u16())])
     return {
         "id": ident, "version": version, "buildings": buildings,
         "grasslands": grasslands, "water": water, "parkings": parkings,
-        "sports": sports, "roads": roads, "railways": railways, "lists": lists,
+        "sports": sports, "roads": roads, "railways": railways,
+        "railway_points": railway_points, "lists": lists,
     }
 
 
@@ -109,7 +114,8 @@ def summary(d, zoom=16.0):
     n_roads = len(d["roads"])
     n_sport = len(d["sports"])
     n_railways = len(d["railways"])
-    return n_bld, n_roads, n_sport, n_railways, big, d["version"]
+    n_railway_points = [len(p) for p in d["railway_points"]]
+    return n_bld, n_roads, n_sport, n_railways, n_railway_points, big, d["version"]
 
 
 def main():
@@ -120,10 +126,11 @@ def main():
             d = read_twm(f)
             print("=== %s" % f)
             print("  id=%d version=%d" % (d["id"], d["version"]))
-            print("  buildings=%d grasslands=%d water=%d parkings=%d sports=%d roads=%d railways=%d lists=%s" % (
+            print("  buildings=%d grasslands=%d water=%d parkings=%d sports=%d roads=%d railways=%d railway_points=%s lists=%s" % (
                 len(d["buildings"]), len(d["grasslands"]), len(d["water"]),
                 len(d["parkings"]), len(d["sports"]), len(d["roads"]),
                 len(d["railways"]),
+                [len(x) for x in d["railway_points"]],
                 [len(x) for x in d["lists"]]))
             for h, pts in sorted(d["buildings"], key=lambda b: -len(b[1]))[:5]:
                 print("    bld h=%d npts=%d" % (h, len(pts)))
@@ -136,11 +143,11 @@ def main():
         d = read_twm(f)
         name = os.path.basename(f).replace(".twm", "")
         rows.append((name,) + summary(d))
-    print("tile            ver  bld  roads sports railways maxPts")
+    print("tile            ver  bld  roads sports railways railwayPts(max) maxPts")
     for r in rows:
-        name, n_bld, n_roads, n_sport, n_railways, big, ver = r
-        print("%-15s %4d %4d %5d %6d %8d %6d" % (
-            name, ver, n_bld, n_roads, n_sport, n_railways, big))
+        name, n_bld, n_roads, n_sport, n_railways, n_railway_points, big, ver = r
+        print("%-15s %4d %4d %5d %6d %8d %17d %6d" % (
+            name, ver, n_bld, n_roads, n_sport, n_railways, max(n_railway_points, default=0), big))
     print("\n%d tiles (dir %s)" % (len(rows), twd))
 
 

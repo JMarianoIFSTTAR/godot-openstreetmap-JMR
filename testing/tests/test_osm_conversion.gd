@@ -39,6 +39,9 @@ const RAILWAY_FIXTURE = """
   <node id='50' lon='-0.0001' lat='-0.0001'/>
   <node id='51' lon='0.0001' lat='-0.0002'/>
   <node id='52' lon='0.0003' lat='-0.0001'/>
+  <node id='60' lon='0.00015' lat='-0.00015'><tag k='railway' v='station'/></node>
+  <node id='61' lon='0.00016' lat='-0.00016'><tag k='railway' v='halt'/></node>
+  <node id='62' lon='0.00017' lat='-0.00017'><tag k='railway' v='tram_stop'/></node>
   <way id='30'>
     <nd ref='20'/><nd ref='21'/><nd ref='22'/>
     <tag k='railway' v='rail'/>
@@ -152,6 +155,7 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 	file.get_8()
 	file.get_8()
 	file.get_8()
+	file.get_8()
 	var road_point_count := file.get_16()
 	for j in range(road_point_count):
 		file.get_float()
@@ -178,4 +182,14 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 		assert_bool(boundary_points[0].x < 0.0).is_true()
 		assert_bool(boundary_points[0].x < boundary_points[1].x).is_true()
 		assert_bool(boundary_points[1].x < boundary_points[2].x).is_true()
+
+	assert_int(file.get_16()).is_equal(1)
+	file.get_float()
+	file.get_float()
+	assert_int(file.get_16()).is_equal(1)
+	file.get_float()
+	file.get_float()
+	assert_int(file.get_16()).is_equal(1)
+	file.get_float()
+	file.get_float()
 	file.close()

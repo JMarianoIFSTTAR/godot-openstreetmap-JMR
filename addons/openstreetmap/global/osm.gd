@@ -10,7 +10,6 @@ const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
 const TWM_VERSION = 16
-
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -146,6 +145,9 @@ static func gen_twm(in_file, out_file, x, y):
 	var sports := [ ]
 	var roads := [ ]
 	var railways := [ ]
+	var railway_stations := [ ]
+	var railway_halts := [ ]
+	var railway_tram_stops := [ ]
 	var trees := [ ]
 	var rocks := [ ]
 	var post_boxes := [ ]
@@ -160,6 +162,9 @@ static func gen_twm(in_file, out_file, x, y):
 	var bus_stops_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	var street_lamps_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	var benches_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var railway_stations_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var railway_halts_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var railway_tram_stops_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	# Way geometry kept by id so that multipolygon relations (which come after
 	# the ways and reference them) can assemble their outer rings.
 	var way_points := { }
@@ -242,6 +247,13 @@ static func gen_twm(in_file, out_file, x, y):
 								add_item(bus_stops, pos, LARGE_POINT_MIN_DIST, bus_stops_grid)
 							elif v == "street_lamp":
 								add_item(street_lamps, pos, LARGE_POINT_MIN_DIST, street_lamps_grid)
+						elif k == "railway":
+							if v == "station":
+								add_item(railway_stations, pos, LARGE_POINT_MIN_DIST, railway_stations_grid)
+							elif v == "halt":
+								add_item(railway_halts, pos, LARGE_POINT_MIN_DIST, railway_halts_grid)
+							elif v == "tram_stop":
+								add_item(railway_tram_stops, pos, LARGE_POINT_MIN_DIST, railway_tram_stops_grid)
 				if k == "building":
 					stack[stack.size()-2].type = "building"
 				elif (k == "landuse" && v == "grass") || (k == "natural" && v == "grassland"):
@@ -420,6 +432,9 @@ static func gen_twm(in_file, out_file, x, y):
 		for v in r.nodes:
 			out.store_float(v.x)
 			out.store_float(v.y)
+	store_list(out, railway_stations)
+	store_list(out, railway_halts)
+	store_list(out, railway_tram_stops)
 	store_list(out, trees)
 	store_list(out, rocks)
 	store_list(out, post_boxes)

@@ -83,6 +83,9 @@ def twm_rail(path):
         m = u16()
         pts = [(f(), f()) for _ in range(m)]
         railways.append((railway_class, pts))
+    for _ in range(3):  # railway stations, halts, tram stops
+        for _ in range(u16()):
+            f(); f()
     return ver, roads, railways
 
 
@@ -110,7 +113,7 @@ def main():
         i = args.index("--tiles")
         root = args[i + 1]
         del args[i:i + 2]
-    expected = 15
+    expected = 16
     if "--version" in args:
         i = args.index("--version")
         expected = int(args[i + 1])

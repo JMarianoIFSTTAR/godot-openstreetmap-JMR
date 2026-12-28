@@ -71,6 +71,11 @@ a railway class id plus a polyline. A dedicated railway scene or material is
 not yet mounted, so the initial implementation preserves the data format
 without changing the visual road rendering.
 
+**Railway infrastructure points** are loaded separately as
+`data.railway_stations`, `data.railway_halts`, and
+`data.railway_tram_stops`. They are available to demo scenes but do not
+instantiate dedicated station or stop meshes yet.
+
 ## Buildings and roofs
 
 `buildings.gd` (MeshInstance3D) builds one mesh per tile:

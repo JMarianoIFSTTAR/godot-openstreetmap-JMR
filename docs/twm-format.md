@@ -17,7 +17,9 @@ but revalidates caches after `building` was made to win over
 `type = "building"` no matter the tag order).
 v15 added a dedicated railway section after roads and separated supported
 `railway=*` ways from the road section. v16 adds a per-road type byte to
-distinguish ordinary roads, standalone cycleways, and roads with cycle lanes.
+distinguish ordinary roads, standalone cycleways, and roads with cycle lanes,
+plus railway infrastructure point sections for stations, halts, and tram
+stops after railway polylines.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -56,6 +58,12 @@ u16  railway_count
                                      4 tram, 5 narrow_gauge)
     u16  node_count
     f32  node_count × (x, y)
+u16  railway_station_count
+  then count × (x, y)
+u16  railway_halt_count
+  then count × (x, y)
+u16  railway_tram_stop_count
+  then count × (x, y)
 u16  trees_count
   then count × (x, y)
 u16  traffic_lights_count          (listed "rocks" in osm.gd)
@@ -92,6 +100,8 @@ data.roads           # [ { width: float, points: PackedVector2Array,
 data.railways        # [ { railway_class: int, points: PackedVector2Array } ]
                      #   1 rail, 2 light_rail, 3 subway, 4 tram,
                      #   5 narrow_gauge
+data.railway_stations / data.railway_halts / data.railway_tram_stops
+                     # PackedVector2Array of positions
 data.trees / data.traffic_lights / data.postboxes / data.fountains /
 data.bus_stops / data.street_lamps / data.benches
                      # PackedVector2Array of positions

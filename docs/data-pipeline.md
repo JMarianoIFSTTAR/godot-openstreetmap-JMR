@@ -102,6 +102,9 @@ when they intersect the tile (per-feature rules below).
 | `highway=bus_stop` | `bus_stops` | bus stops |
 | `highway=street_lamp` | `street_lamps` | street lamps |
 | `amenity=bench` | `benches` | benches |
+| `railway=station` | `railway_stations` | railway stations |
+| `railway=halt` | `railway_halts` | railway halts |
+| `railway=tram_stop` | `railway_tram_stops` | tram stops |
 
 A point is kept only if it lies inside the tile rect, and `add_item` drops
 points closer than a minimum distance: `0.05` tile units for trees and
@@ -190,6 +193,7 @@ mismatch the file is deleted and the download re-run), exposes it as the
 `data` dictionary and:
 
 1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`, `data.railways`,
+   `data.railway_stations`, `data.railway_halts`, `data.railway_tram_stops`,
    `data.trees`, `data.traffic_lights`, `data.postboxes`, `data.fountains`,
    `data.bus_stops`, `data.street_lamps`, `data.benches`;
 2. calls `update_data(data)` on every child that has the method (the

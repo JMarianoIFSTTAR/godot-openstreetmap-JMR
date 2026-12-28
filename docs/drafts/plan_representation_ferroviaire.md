@@ -8,11 +8,12 @@ conversion or rendering costs.
 
 ## Current state
 
-The dedicated railway TWM section described in this proposal is implemented:
-supported `railway=*` ways are stored in `data.railways`, separate from roads.
-The TWM format is now version 16, which also adds a road-type byte for
-cycleway classification. `tools/twm_inspect.py` and `tools/check_tram.py`
-understand the current format.
+The dedicated railway TWM sections described in this proposal are implemented:
+supported `railway=*` ways are stored in `data.railways`, separate from roads,
+and `railway=station`, `railway=halt`, and `railway=tram_stop` nodes are
+stored in dedicated point sections. The TWM format is now version 16,
+including a road-type byte for cycleway classification.
+`tools/twm_inspect.py` and `tools/check_tram.py` understand the current format.
 
 ## Design principles
 
