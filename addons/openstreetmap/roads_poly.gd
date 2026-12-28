@@ -46,10 +46,13 @@ func _ready():
 ## `data.roads` is an array of Dictionaries with `width` (the numeric
 ## producer/consumer width value; `scripts/tile3d.gd` stores
 ## `SPLAT_SIZE * lanes / 128`), `points` (PackedVector2Array polyline in
-## tile-local world units), `parking_aisle` (bool), and `road_type` (normal,
-## standalone cycleway, or cycle lane). This script uses `width` as the
+## tile-local world units), `parking_aisle` (bool), `road_type` (normal,
+## standalone cycleway, or cycle lane), and `road_class` (width class id
+## from `osm.road_class_id`). This script uses `width` as the
 ## multiplier in `lane_width * width + border_width`, not as a simple integer
-## lane count. Cycleway ribbons use `cycleway_width_scale`; tagged cycle lanes
+## lane count. The road class scales the half-width of regular roads
+## (`osm.road_width_scale`); parking aisles keep `parking_aisle_width_scale`
+## and cycleway ribbons use `cycleway_width_scale`; tagged cycle lanes
 ## are offset to both road edges.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
@@ -64,7 +67,8 @@ func update_data(data):
 		var points: Variant = road.points
 		var is_aisle: Variant = road.get("parking_aisle", false)
 		var road_type: Variant = road.get("road_type", osm.ROAD_TYPE_NORMAL)
-		var half_width: Variant = (lane_width*lanes+border_width) * (parking_aisle_width_scale if is_aisle else 1.0)
+		var class_scale: Variant = osm.road_width_scale(road.get("road_class", osm.ROAD_CLASS_NORMAL))
+		var half_width: Variant = (lane_width*lanes+border_width) * (parking_aisle_width_scale if is_aisle else class_scale)
 		if is_closed_ring(points):
 			points = smooth_closed_ring(points)
 		if road_type == osm.ROAD_TYPE_CYCLEWAY:

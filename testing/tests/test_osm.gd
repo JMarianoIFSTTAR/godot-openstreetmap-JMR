@@ -15,9 +15,9 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21, then 21→22).
+	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21, then 21→22, then 22→23).
 	# Keep in sync with every TWM_VERSION bump in global/osm.gd.
-	assert_int(osm.TWM_VERSION).is_equal(22)
+	assert_int(osm.TWM_VERSION).is_equal(23)
 
 
 func test_tile_size_is_about_611_meters() -> void:
@@ -142,6 +142,25 @@ func test_railway_id_maps_supported_classes() -> void:
 
 func test_railway_id_returns_zero_for_unsupported_value() -> void:
 	assert_int(osm.railway_id("construction")).is_equal(0)
+
+
+func test_road_class_id_maps_highway_values() -> void:
+	assert_int(osm.road_class_id("motorway")).is_equal(osm.ROAD_CLASS_MAJOR)
+	assert_int(osm.road_class_id("trunk")).is_equal(osm.ROAD_CLASS_MAJOR)
+	assert_int(osm.road_class_id("primary")).is_equal(osm.ROAD_CLASS_PRIMARY)
+	assert_int(osm.road_class_id("service")).is_equal(osm.ROAD_CLASS_MINOR)
+	assert_int(osm.road_class_id("living_street")).is_equal(osm.ROAD_CLASS_MINOR)
+	assert_int(osm.road_class_id("pedestrian")).is_equal(osm.ROAD_CLASS_MINOR)
+	for normal in ["secondary", "tertiary", "residential", "unclassified", "cycleway", "unknown"]:
+		assert_int(osm.road_class_id(normal)).is_equal(osm.ROAD_CLASS_NORMAL)
+
+
+func test_road_width_scale_per_class() -> void:
+	assert_float(osm.road_width_scale(osm.ROAD_CLASS_NORMAL)).is_equal_approx(1.0, 1e-6)
+	assert_float(osm.road_width_scale(osm.ROAD_CLASS_MAJOR)).is_equal_approx(1.5, 1e-6)
+	assert_float(osm.road_width_scale(osm.ROAD_CLASS_PRIMARY)).is_equal_approx(1.25, 1e-6)
+	assert_float(osm.road_width_scale(osm.ROAD_CLASS_MINOR)).is_equal_approx(0.5, 1e-6)
+	assert_float(osm.road_width_scale(99)).is_equal_approx(1.0, 1e-6)
 
 
 func test_building_levels_rounds_height_to_nearest_storey() -> void:

@@ -120,3 +120,48 @@ func _z_bounds(vertices: PackedVector3Array) -> Vector2:
 		min_z = minf(min_z, vertex.z)
 		max_z = maxf(max_z, vertex.z)
 	return Vector2(min_z, max_z)
+
+
+func test_road_class_scales_regular_road_width() -> void:
+	var roads = ROADS_SCRIPT.new()
+	add_child(roads)
+	roads.material = StandardMaterial3D.new()
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
+	var widths := {}
+	for entry in [[osm.ROAD_CLASS_NORMAL, "normal"], [osm.ROAD_CLASS_MINOR, "minor"],
+			[osm.ROAD_CLASS_MAJOR, "major"], [osm.ROAD_CLASS_PRIMARY, "primary"]]:
+		roads.update_data({"roads": [{
+			"width": 1.0, "points": line,
+			"road_type": osm.ROAD_TYPE_NORMAL, "road_class": entry[0],
+		}]})
+		await get_tree().process_frame
+		var vertices: PackedVector3Array = roads.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		widths[entry[1]] = _z_width(vertices)
+	assert_float(widths["minor"] / widths["normal"]).is_equal_approx(0.5, 1e-6)
+	assert_float(widths["major"] / widths["normal"]).is_equal_approx(1.5, 1e-6)
+	assert_float(widths["primary"] / widths["normal"]).is_equal_approx(1.25, 1e-6)
+	roads.free()
+
+
+func test_parking_aisle_keeps_its_scale_regardless_of_road_class() -> void:
+	var roads = ROADS_SCRIPT.new()
+	add_child(roads)
+	roads.material = StandardMaterial3D.new()
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
+	# Aisle with MINOR class: only the aisle scale (0.5) applies, not class*aisle.
+	roads.update_data({"roads": [{
+		"width": 1.0, "points": line, "parking_aisle": true,
+		"road_type": osm.ROAD_TYPE_NORMAL, "road_class": osm.ROAD_CLASS_MINOR,
+	}]})
+	await get_tree().process_frame
+	var aisle_vertices: PackedVector3Array = roads.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var aisle_width := _z_width(aisle_vertices)
+	roads.update_data({"roads": [{
+		"width": 1.0, "points": line,
+		"road_type": osm.ROAD_TYPE_NORMAL, "road_class": osm.ROAD_CLASS_NORMAL,
+	}]})
+	await get_tree().process_frame
+	var road_vertices: PackedVector3Array = roads.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var road_width := _z_width(road_vertices)
+	assert_float(aisle_width / road_width).is_equal_approx(0.5, 1e-6)
+	roads.free()

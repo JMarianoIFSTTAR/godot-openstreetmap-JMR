@@ -9,10 +9,17 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 22
+const TWM_VERSION = 23
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
+
+# Road width classes carried per road in the TWM, derived from the OSM
+# `highway` value. The renderer maps each class to a width multiplier.
+const ROAD_CLASS_NORMAL = 0  # secondary, tertiary, residential, unclassified, unknown
+const ROAD_CLASS_MAJOR = 1   # motorway, trunk
+const ROAD_CLASS_PRIMARY = 2 # primary
+const ROAD_CLASS_MINOR = 3   # service, living_street, pedestrian
 
 # Storey height used to convert the OSM `height` tag (in metres) to levels.
 const STOREY_HEIGHT_M = 3.0
@@ -386,7 +393,8 @@ static func gen_twm(in_file, out_file, x, y):
 							nodes = road_nodes,
 							lanes = lanes,
 							parking_aisle = aisle,
-							road_type = road_type
+							road_type = road_type,
+							road_class = road_class_id(stack.back().get("highway", ""))
 						})
 				elif stack.back().type == "railway":
 					var railway_nodes := way_nodes
@@ -487,6 +495,7 @@ static func gen_twm(in_file, out_file, x, y):
 		out.store_8(r.lanes)
 		out.store_8(1 if r.parking_aisle else 0)
 		out.store_8(r.road_type)
+		out.store_8(r.road_class)
 		out.store_16(r.nodes.size())
 		for v in r.nodes:
 			out.store_float(v.x)
@@ -549,6 +558,31 @@ static func railway_id(railway: String) -> int:
 		"narrow_gauge":
 			return RAILWAY_NARROW_GAUGE
 	return 0
+
+## Resolve an OSM `highway` way value to a TWM road width class id.
+## Values not listed above fall back to ROAD_CLASS_NORMAL.
+static func road_class_id(highway: String) -> int:
+	match highway:
+		"motorway", "trunk":
+			return ROAD_CLASS_MAJOR
+		"primary":
+			return ROAD_CLASS_PRIMARY
+		"service", "living_street", "pedestrian":
+			return ROAD_CLASS_MINOR
+	return ROAD_CLASS_NORMAL
+
+## Width multiplier applied to a road of the given class at render time,
+## after the regular lane-based width calculation. Parking aisles and
+## cycleways keep their own scales and do not use this multiplier.
+static func road_width_scale(road_class: int) -> float:
+	match road_class:
+		ROAD_CLASS_MAJOR:
+			return 1.5
+		ROAD_CLASS_PRIMARY:
+			return 1.25
+		ROAD_CLASS_MINOR:
+			return 0.5
+	return 1.0
 
 ## Default physical track gauge in metres for a TWM railway class id.
 ##
