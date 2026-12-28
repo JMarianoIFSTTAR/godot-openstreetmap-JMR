@@ -13,7 +13,7 @@ extends Node3D
 ## by `int(x + y) % scenes.size()` rather than round-robin.
 @export var scenes : Array = []
 
-var objects = []
+var objects := []
 
 const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches" ]
 
@@ -31,17 +31,17 @@ func _ready():
 ## each instance transform is reset to identity. Unused cached instances are
 ## freed after the update, bounding each pool by the current object count.
 func update_data(data):
-	var choice = scenes.size()
+	var choice := scenes.size()
 	for c in get_children():
 		remove_child(c)
-	var object_count = PackedInt32Array()
+	var object_count := PackedInt32Array()
 	for i in range(choice):
 		object_count.append(0)
 	for p in data[OBJECT_NAMES[object_type]]:
-		var object_index = int(p.x+p.y) % choice
+		var object_index := int(p.x+p.y) % choice
 		if object_count[object_index] == objects[object_index].size():
 			objects[object_index].append(scenes[object_index].instantiate()) #TODO
-		var object = objects[object_index][object_count[object_index]]
+		var object: Variant = objects[object_index][object_count[object_index]]
 		object_count[object_index] += 1
 		object.transform = Transform3D.IDENTITY
 		object.translate(Vector3(p.x, 0, p.y))
@@ -49,5 +49,5 @@ func update_data(data):
 		add_child(object)
 	for i in range(choice):
 		while objects[i].size() > object_count[i]:
-			var unused = objects[i].pop_back()
+			var unused: Variant = objects[i].pop_back()
 			unused.free()

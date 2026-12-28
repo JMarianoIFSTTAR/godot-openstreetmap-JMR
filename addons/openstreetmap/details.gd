@@ -45,10 +45,10 @@ func set_ground_texture(t):
 ## fully outside the tile, this sets `amount = 1` (one particle), rather than
 ## disabling emission.
 func set_center(p):
-	var x1 = p.x-distance
-	var x2 = p.x+distance
-	var y1 = p.y-distance
-	var y2 = p.y+distance
+	var x1: Variant = p.x-distance
+	var x2: Variant = p.x+distance
+	var y1: Variant = p.y-distance
+	var y2: Variant = p.y+distance
 	if x2 < 0.0 or x1 > osm.TILE_SIZE or y2 < 0.0 or y1 > osm.TILE_SIZE:
 		amount = 1
 	else:
@@ -57,6 +57,6 @@ func set_center(p):
 		if y1 < 0: y1 = 0
 		if y2 > osm.TILE_SIZE: y2 = osm.TILE_SIZE
 		process_material.set_shader_parameter("start", Vector2(floor(x1/spacing), floor(y1/spacing)))
-		var rows = floor((x2-x1)/spacing)+1
+		var rows: Variant = floor((x2-x1)/spacing)+1
 		process_material.set_shader_parameter("rows", rows)
 		amount = rows*(floor((y2-y1)/spacing)+1)

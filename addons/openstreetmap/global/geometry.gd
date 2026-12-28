@@ -18,13 +18,13 @@ static func fix_polygon(polygon):
 ## Adjacent edges are skipped. The return value is the number of intersecting
 ## edge pairs; zero indicates a simple polygon according to this check.
 static func polygon_has_problems(polygon):
-	var problems = 0
-	var s = polygon.size()
+	var problems := 0
+	var s: Variant = polygon.size()
 	for i in range(s):
 		for j in range(i+2, polygon.size()):
 			if (j+1) % s == i:
 				continue
-			var p = Geometry2D.segment_intersects_segment(polygon[i], polygon[(i+1) % s], polygon[j], polygon[(j+1) % s])
+			var p := Geometry2D.segment_intersects_segment(polygon[i], polygon[(i+1) % s], polygon[j], polygon[(j+1) % s])
 			if p != null:
 				problems += 1
 	return problems
@@ -34,12 +34,12 @@ static func polygon_has_problems(polygon):
 ## The winding matters: clockwise input is reported as non-convex. Self-
 ## intersections are not repaired by this check.
 static func polygon_is_convex(polygon):
-	var s = polygon.size()
+	var s: Variant = polygon.size()
 	for i in range(s):
-		var p1 = polygon[(i+s-1) % s]
-		var p2 = polygon[i]
-		var p3 = polygon[(i+1) % s]
-		var angle = (p3-p2).angle_to(p1-p2)
+		var p1: Variant = polygon[(i+s-1) % s]
+		var p2: Variant = polygon[i]
+		var p3: Variant = polygon[(i+1) % s]
+		var angle: Variant = (p3-p2).angle_to(p1-p2)
 		if sin(angle) < 0:
 			return false
 	return true
@@ -49,10 +49,10 @@ static func polygon_is_convex(polygon):
 ## The result is positive for counter-clockwise input and negative for
 ## clockwise input in the project's 2D coordinate convention.
 static func polygon_area(polygon):
-	var area = 0.0
+	var area := 0.0
 	for i in range(polygon.size()):
-		var p1 = polygon[(i-1) if (i > 0) else (polygon.size()-1)]
-		var p2 = polygon[i]
+		var p1: Variant = polygon[(i-1) if (i > 0) else (polygon.size()-1)]
+		var p2: Variant = polygon[i]
 		area += p1.x*p2.y
 		area -= p1.y*p2.x
 	return 0.5*area
@@ -62,9 +62,9 @@ static func polygon_area(polygon):
 ## A duplicated closing vertex, if present, is reversed along with the other
 ## points rather than treated specially.
 static func reverse_polygon(polygon):
-	var size = polygon.size()
+	var size: Variant = polygon.size()
 	for i in range(size/2):
-		var tmp = polygon[i]
+		var tmp: Variant = polygon[i]
 		polygon[i] = polygon[size-i-1]
 		polygon[size-i-1] = tmp
 
@@ -73,11 +73,11 @@ static func reverse_polygon(polygon):
 ## `indexes` contains three vertex indices per triangle. Triangle winding does
 ## not affect the returned area, and the input vertices are not modified.
 static func triangles_area(vectices, indexes):
-	var area = 0
+	var area: float = 0
 	for i in range(indexes.size()/3):
-		var a = vectices[indexes[3*i]]
-		var b = vectices[indexes[3*i+1]]
-		var c = vectices[indexes[3*i+2]]
+		var a: Variant = vectices[indexes[3*i]]
+		var b: Variant = vectices[indexes[3*i+1]]
+		var c: Variant = vectices[indexes[3*i+2]]
 		area += 0.5*abs(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y))
 	return area
 
@@ -89,27 +89,27 @@ static func triangles_area(vectices, indexes):
 ## complete triangulation. The input polygon is not modified; holes and
 ## self-intersections are not supported.
 func triangulate_polygon(polygon):
-	var triangles = PackedInt32Array()
-	var s = polygon.size()
-	var expected_size = (s-2)*3
-	var vertices = PackedInt32Array()
+	var triangles := PackedInt32Array()
+	var s: Variant = polygon.size()
+	var expected_size: Variant = (s-2)*3
+	var vertices := PackedInt32Array()
 	for i in range(s):
 		vertices.append(i)
 	while vertices.size() > 2:
-		var ears = []
+		var ears := []
 		s = vertices.size()
-		var p1
-		var p2
-		var p3
+		var p1: Variant
+		var p2: Variant
+		var p3: Variant
 		for i in range(s-1, -1, -1):
 			p1 = polygon[vertices[(i+s-1) % s]]
 			p2 = polygon[vertices[i]]
 			p3 = polygon[vertices[(i+1) % s]]
-			var angle = (p3-p2).angle_to(p1-p2)
+			var angle: Variant = (p3-p2).angle_to(p1-p2)
 			if sin(angle) >= 0:
 				ears.append(i)
 		for i in ears:
-			var new_s = vertices.size()
+			var new_s := vertices.size()
 			triangles.append(vertices[i])
 			triangles.append(vertices[(i+new_s-1) % new_s])
 			triangles.append(vertices[(i+1) % new_s])
@@ -122,16 +122,16 @@ func triangulate_polygon(polygon):
 
 ## Circular doubly linked list used internally by the straight-skeleton algorithm.
 class PointList:
-	var p = null
-	var prev = null
-	var next = null
+	var p: Variant = null
+	var prev: Variant = null
+	var next: Variant = null
 
 	func _init():
 		pass
 
 	## Inserts a new node after this node and returns it.
 	func add(p):
-		var l = get_script().new()
+		var l: Variant = get_script().new()
 		l.p = p
 		l.prev = self
 		l.next = self.next
@@ -141,7 +141,7 @@ class PointList:
 
 	## Removes this node and returns the next node, or null for a singleton.
 	func remove():
-		var rv
+		var rv: Variant
 		if next == self:
 			rv = null
 		else:
@@ -156,7 +156,7 @@ class PointList:
 ##
 ## `c` is the node script or class used to instantiate each list element.
 static func pl_create(c, l):
-	var rv = null
+	var rv: Variant = null
 	for p in l:
 		if rv == null:
 			rv = c.new()
@@ -172,7 +172,7 @@ static func pl_create(c, l):
 ## When `update_location` is true, the location is advanced to the inserted
 ## node. The inserted node is returned.
 static func add_face_point(location, point, update_location = true):
-	var new_point
+	var new_point: Variant
 	if location.after:
 		new_point = location.point.add(point)
 	else:
@@ -188,69 +188,69 @@ static func add_face_point(location, point, update_location = true):
 ## drawing; `epsilon` controls the merging of nearby vertices. Holes are not
 ## supported.
 static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01):
-	var s
-	var points = [ ]
-	var faces = [ ]
-	var queue = [ ]
+	var s: Variant
+	var points: Variant = [ ]
+	var faces := [ ]
+	var queue := [ ]
 	s = polygon.size()
 	for i in range(s):
-		var p1 = polygon[i]
-		var p2 = polygon[(i + 1) if (i != s - 1) else 0]
+		var p1: Variant = polygon[i]
+		var p2: Variant = polygon[(i + 1) if (i != s - 1) else 0]
 		points.append( { p = p1 } )
 		faces.append(pl_create(PointList, [ p1, p2 ]))
-	var first_pass = true
+	var first_pass := true
 	while true:
 		s = points.size()
 		for i2 in range(s):
-			var i1 = (i2 - 1) if (i2 != 0) else (s - 1)
-			var i3 = (i2 + 1) if (i2 != s - 1) else 0
-			var p1 = points[i1].p
-			var p2 = points[i2].p
-			var p3 = points[i3].p
+			var i1: Variant = (i2 - 1) if (i2 != 0) else (s - 1)
+			var i3 := (i2 + 1) if (i2 != s - 1) else 0
+			var p1: Variant = points[i1].p
+			var p2: Variant = points[i2].p
+			var p3: Variant = points[i3].p
 			if canvas_item != null: canvas_item.draw_line(p1, p2, Color(1, 0, 0))
-			var b = (p1-p2).normalized()+(p3-p2).normalized()
-			var angle = 0.5*(p1-p2).angle_to(p3-p2)
+			var b: Variant = (p1-p2).normalized()+(p3-p2).normalized()
+			var angle: Variant = 0.5*(p1-p2).angle_to(p3-p2)
 			b = b.normalized() / sin(angle)
 			points[i2].b = b
 			points[i2].is_reflex = (sin(angle) < 0)
 			if first_pass:
 				points[i2].left_face = { point = faces[i1].next, after = true }
 				points[i2].right_face = { point = faces[i2], after = false }
-		var min_t = -1
+		var min_t: Variant = -1
 		for i in range(s):
-			var p1 = points[i]
-			var p2 = points[(i + 1) if (i != s - 1) else 0]
-			var a = p1.b-p2.b
-			var b = p1.p-p2.p
+			var p1: Variant = points[i]
+			var p2: Variant = points[(i + 1) if (i != s - 1) else 0]
+			var a: Variant = p1.b-p2.b
+			var b: Variant = p1.p-p2.p
 			if a != Vector2(0, 0):
-				var t
+				var t: Variant
 				if abs(a.y) > abs(a.x):
 					t = -b.y/a.y
 				else:
 					t = -b.x/a.x
 				if t > 0 && (min_t < 0 || t < min_t):
 					min_t = t
-		var split = null
+		var split: Variant = null
 		for i in range(s):
-			var p = points[i]
+			var p: Variant = points[i]
 			if !p.is_reflex:
 				continue
 			for j1 in range(s):
-				var j2 = (j1 + 1) if (j1 != s - 1) else 0
+				var j2 := (j1 + 1) if (j1 != s - 1) else 0
 				if i == j1 || i == j2:
 					continue
-				var p1 = points[j1]
-				var p2 = points[j2]
-				var u = (p2.p - p1.p).normalized()
-				var normal = Vector2(u.y, -u.x)
-				var speed = p.b.dot(normal)
+				var p1: Variant = points[j1]
+				var p2: Variant = points[j2]
+				var u: Variant = (p2.p - p1.p).normalized()
+				var normal := Vector2(u.y, -u.x)
+				var speed: Variant = p.b.dot(normal)
 				if speed > 0:
 					continue
-				var d = ((p1.p - p.p) - (p1.p - p.p).dot(u) * u).length()
-				var t = d / (1-speed)
-				var pi = p.p + t*p.b
-				var pj1 = p1.p + t*p1.b
-				var pj2 = p2.p + t*p2.b
+				var d: Variant = ((p1.p - p.p) - (p1.p - p.p).dot(u) * u).length()
+				var t: Variant = d / (1-speed)
+				var pi: Variant = p.p + t*p.b
+				var pj1: Variant = p1.p + t*p1.b
+				var pj2: Variant = p2.p + t*p2.b
 				if (pj1 - pj2).length() == 0 || (pi - pj1).length() > (pj2 - pj1).length() || (pi - pj2).length() > (pj2 - pj1).length():
 					continue
 				if t >= 0 && (min_t < 0 || t < min_t):
@@ -270,10 +270,10 @@ static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01
 			if canvas_item != null:
 				canvas_item.draw_circle(points[split.i].p, 10, Color(0, 1, 0))
 				canvas_item.draw_line(points[split.j1].p, points[split.j2].p, Color(0, 1, 0), 10)
-			var p = points[split.i].p
+			var p: Variant = points[split.i].p
 			add_face_point(points[split.i].left_face, p)
 			add_face_point(points[split.i].right_face, p)
-			var new_point = add_face_point(points[split.j1].right_face, p, false)
+			var new_point: Variant = add_face_point(points[split.j1].right_face, p, false)
 			for i in range(split.i):
 				points.append(points[0])
 				points.pop_front()
@@ -283,7 +283,7 @@ static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01
 			if split.j2 < 0: split.j2 += s
 			split.i = 0
 			p = points[0]
-			var new_points = [ { p = p.p, left_face = p.left_face, right_face = p.right_face } ]
+			var new_points := [ { p = p.p, left_face = p.left_face, right_face = p.right_face } ]
 			for i in range(s-split.j2):
 				new_points.insert(1, points.back())
 				points.pop_back()
@@ -292,9 +292,9 @@ static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01
 			queue.append(new_points)
 			s = points.size()
 		for i in range(s-1, -1, -1):
-			var p1 = points[i].p
-			var i2 = (i + 1) if (i != points.size() - 1) else 0
-			var p2 = points[i2].p
+			var p1: Variant = points[i].p
+			var i2 := (i + 1) if (i != points.size() - 1) else 0
+			var p2: Variant = points[i2].p
 			if (p1-p2).length() < epsilon:
 				add_face_point(points[i].right_face, p1)
 				add_face_point(points[i].left_face, p1)
@@ -303,9 +303,9 @@ static func create_straight_skeleton(polygon, canvas_item = null, epsilon = 0.01
 				points.remove_at(i)
 		first_pass = false
 	for f in range(faces.size()):
-		var pl = faces[f]
+		var pl: Variant = faces[f]
 		points = []
-		var last_point = null
+		var last_point: Variant = null
 		while pl != null:
 			if last_point == null || (pl.p-last_point).length() > epsilon:
 				points.append(pl.p)
@@ -327,8 +327,8 @@ static func is_inside_edge(p, e):
 ## The edge uses the same `a*x + b*y + c` representation as
 ## `is_inside_edge`. The intersection is not clamped to the segment.
 static func intersect_line_with_edge(p1, p2, e):
-	var r1 = e.a*p1.x+e.b*p1.y+e.c
-	var r2 = e.a*p2.x+e.b*p2.y+e.c
+	var r1: Variant = e.a*p1.x+e.b*p1.y+e.c
+	var r2: Variant = e.a*p2.x+e.b*p2.y+e.c
 	return (r2*p1-r1*p2)/(r2-r1)
 
 ## Clips a non-empty polygon to an axis-aligned `Rect2`.
@@ -338,11 +338,11 @@ static func intersect_line_with_edge(p1, p2, e):
 ## access. Uses Sutherland-Hodgman clipping against the four rectangle edges
 ## and returns a `PackedVector2Array`. The input polygon is not modified.
 static func clamp_polygon(polygon, rect):
-	var output = polygon
+	var output: Variant = polygon
 	for l in [ { a=1, b=0, c=-rect.position.x }, { a=0, b=1, c=-rect.position.y }, { a=-1, b=0, c=rect.end.x }, { a=0, b=-1, c=rect.end.y } ]:
-		var input = output
+		var input := output
 		output = PackedVector2Array()
-		var s = input[input.size()-1]
+		var s: Variant = input[input.size()-1]
 		for e in input:
 			if is_inside_edge(e, l):
 				if !is_inside_edge(s, l):

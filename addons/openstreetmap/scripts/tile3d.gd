@@ -10,16 +10,16 @@ extends Node3D
 
 const OSM_SCRIPT = preload("res://addons/openstreetmap/global/osm.gd")
 
-var x
-var y
-var osm_x
-var osm_y
+var x: Variant
+var y: Variant
+var osm_x: Variant
+var osm_y: Variant
 
-var data = {}
+var data: Variant = {}
 
-var render_to_texture
+var render_to_texture: Variant
 
-var trees_positions = []
+var trees_positions := []
 
 const WATER_HEIGHT  = 0.02
 const ROAD_HEIGHT  = 0.04
@@ -61,11 +61,11 @@ func set_tile(_x, _y):
 	y = _y
 	osm_x = int(x/OSM_SIZE)*OSM_SIZE
 	osm_y = int(y/OSM_SIZE)*OSM_SIZE
-	var rp = get_parent().reference_position
+	var rp: Variant = get_parent().reference_position
 	set_position(osm.TILE_SIZE*Vector3(x-rp.x, 0, y-rp.y))
 	set_name("tile_3d_"+str(x)+"_"+str(y))
-	var twm_file_name = "user://tiles3d/twm/"+"tile_"+str(osm.ZOOM)+"_"+str(x)+"_"+str(y)+".twm"
-	var osm_file_name = "user://tiles3d/osm/"+"tile_"+str(osm.ZOOM)+"_"+str(osm_x)+"_"+str(osm_y)+".osm"
+	var twm_file_name := "user://tiles3d/twm/"+"tile_"+str(osm.ZOOM)+"_"+str(x)+"_"+str(y)+".twm"
+	var osm_file_name := "user://tiles3d/osm/"+"tile_"+str(osm.ZOOM)+"_"+str(osm_x)+"_"+str(osm_y)+".osm"
 	update_tile(twm_file_name, osm_file_name)
 
 ## Ensures cached OSM XML and TWM data exist, then loads the tile.
@@ -77,28 +77,28 @@ func set_tile(_x, _y):
 ## [param twm_file_name] Path of the binary TWM cache file.
 ## [param osm_file_name] Path of the source OSM XML cache file.
 func update_tile(twm_file_name, osm_file_name):
-	var pos1x = osm.tile2pos(osm_x, osm_y)
-	var pos2x = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
+	var pos1x: Variant = osm.tile2pos(osm_x, osm_y)
+	var pos2x: Variant = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
 	if !FileAccess.file_exists(twm_file_name) && !osm.is_valid(osm_file_name):
-		var pos1 = osm.tile2pos(osm_x, osm_y)
-		var pos2 = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
+		var pos1: Variant = osm.tile2pos(osm_x, osm_y)
+		var pos2: Variant = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
 		set_state("Downloading")
 		http.download("https://api.openstreetmap.org/api/0.6/map?bbox="+str(pos1.x)+","+str(pos2.y)+","+str(pos2.x)+","+str(pos1.y), osm_file_name, self, "update_tile", [twm_file_name, osm_file_name])
 		return
 	set_state("Waiting")
-	var request = {twm_file_name = twm_file_name, osm_file_name = osm_file_name}
+	var request := {twm_file_name = twm_file_name, osm_file_name = osm_file_name}
 	if _has_valid_twm(twm_file_name):
 		do_update_tile(request)
 		return
-	var conversion = Callable(OSM_SCRIPT, "gen_twm").bind(osm_file_name, twm_file_name, x, y)
-	var completed = Callable(self, "finish_update").bind(twm_file_name, osm_file_name)
+	var conversion := Callable(OSM_SCRIPT, "gen_twm").bind(osm_file_name, twm_file_name, x, y)
+	var completed := Callable(self, "finish_update").bind(twm_file_name, osm_file_name)
 	background.run(conversion, completed)
 
 func _has_valid_twm(path: String) -> bool:
-	var file = FileAccess.open(path, FileAccess.READ)
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return false
-	var valid = file.get_16() == OSM_SCRIPT.TWM_ID && file.get_8() == OSM_SCRIPT.TWM_VERSION
+	var valid := file.get_16() == OSM_SCRIPT.TWM_ID && file.get_8() == OSM_SCRIPT.TWM_VERSION
 	file.close()
 	return valid
 
@@ -142,33 +142,33 @@ func load_twm(twm_file_name, osm_file_name):
 	data = {}
 	if not _has_valid_twm(twm_file_name):
 		set_state("Converting")
-		var t_convert = Time.get_ticks_usec()
+		var t_convert := Time.get_ticks_usec()
 		if not OSM_SCRIPT.gen_twm(osm_file_name, twm_file_name, x, y):
 			push_error("Unable to convert OSM file " + osm_file_name)
 			return
 		print("[osm] convert tile %d_%d in %.1f ms" % [x, y, (Time.get_ticks_usec()-t_convert)/1000.0])
-	var file = FileAccess.open(twm_file_name, FileAccess.READ)
+	var file := FileAccess.open(twm_file_name, FileAccess.READ)
 	if file == null:
 		push_error("Unable to open TWM file " + twm_file_name)
 		return
 	file.get_16()
 	file.get_8()
-	var t_load = Time.get_ticks_usec()
+	var t_load := Time.get_ticks_usec()
 	set_state("Loading")
 	#
 	# Read buildings
 	#
 	data.buildings = []
-	var building_count = file.get_16()
+	var building_count := file.get_16()
 	for i in range(building_count):
-		var height = file.get_8()
-		var point_count = file.get_16()
-		var polygon = PackedVector2Array()
-		var c = Vector2(0, 0)
+		var height := file.get_8()
+		var point_count := file.get_16()
+		var polygon := PackedVector2Array()
+		var c := Vector2(0, 0)
 		for j in range(point_count):
-			var x = file.get_float()
-			var y = file.get_float()
-			var p = Vector2(x, y)
+			var x: Variant = file.get_float()
+			var y: Variant = file.get_float()
+			var p := Vector2(x, y)
 			polygon.append(p)
 		data.buildings.append({ height=height, points=polygon })
 	#
@@ -176,13 +176,13 @@ func load_twm(twm_file_name, osm_file_name):
 	#
 	for area in [ "grass", "water", "parking" ]:
 		data[area] = []
-		var count = file.get_16()
+		var count := file.get_16()
 		for i in range(count):
-			var polygon = PackedVector2Array()
-			var point_count = file.get_16()
+			var polygon := PackedVector2Array()
+			var point_count := file.get_16()
 			for j in range(point_count):
-				var x = file.get_float()
-				var y = file.get_float()
+				var x: Variant = file.get_float()
+				var y: Variant = file.get_float()
 				polygon.append(Vector2(x, y))
 			if polygon.size() > 2:
 				data[area].append(polygon)
@@ -191,14 +191,14 @@ func load_twm(twm_file_name, osm_file_name):
 	#
 	data.sport = []
 	data.sport_surface = []
-	var sport_count = file.get_16()
+	var sport_count := file.get_16()
 	for i in range(sport_count):
-		var surf = file.get_8()
-		var polygon = PackedVector2Array()
-		var point_count = file.get_16()
+		var surf := file.get_8()
+		var polygon := PackedVector2Array()
+		var point_count := file.get_16()
 		for j in range(point_count):
-			var x = file.get_float()
-			var y = file.get_float()
+			var x: Variant = file.get_float()
+			var y: Variant = file.get_float()
 			polygon.append(Vector2(x, y))
 		if polygon.size() > 2:
 			data.sport.append(polygon)
@@ -207,29 +207,29 @@ func load_twm(twm_file_name, osm_file_name):
 	# Read and create roads
 	#
 	data.roads = []
-	var roads_count = file.get_16()
-	var roads_vertices = []
-	var roads_normals = []
+	var roads_count := file.get_16()
+	var roads_vertices := []
+	var roads_normals := []
 	for i in range(roads_count):
-		var lanes = file.get_8()
-		var is_parking_aisle = file.get_8() != 0
-		var line = PackedVector2Array()
-		var point_count = file.get_16()
+		var lanes := file.get_8()
+		var is_parking_aisle := file.get_8() != 0
+		var line := PackedVector2Array()
+		var point_count := file.get_16()
 		for j in range(point_count):
-			var x = file.get_float()
-			var y = file.get_float()
-			var point = Vector2(x, y)
+			var x: Variant = file.get_float()
+			var y: Variant = file.get_float()
+			var point := Vector2(x, y)
 			line.append(point)
 		data.roads.append( { width = SPLAT_SIZE*lanes/128, points = line, parking_aisle = is_parking_aisle } )
 	#
 	# Read and create trees, traffic_lights, postboxes and fountains
 	#
 	for object_type in [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches" ]:
-		var object_count = file.get_16()
-		var positions_list = PackedVector2Array()
+		var object_count := file.get_16()
+		var positions_list := PackedVector2Array()
 		for i in range(object_count):
-			var ox = file.get_float()
-			var oy = file.get_float()
+			var ox := file.get_float()
+			var oy := file.get_float()
 			positions_list.append(Vector2(ox, oy))
 		data[object_type] = positions_list
 	for c in get_children():
@@ -262,14 +262,14 @@ func set_center(p):
 ## [param parent] Node that will receive the new MultiMeshInstance3D.
 ## [param mesh] Mesh assigned to every instance.
 func fill_multimesh(array, parent, mesh):
-	var multimesh_instance = MultiMeshInstance3D.new()
+	var multimesh_instance := MultiMeshInstance3D.new()
 	parent.add_child(multimesh_instance)
-	var identity = Transform3D(Quaternion(Vector3(0, 1, 0), 0))
-	var multimesh = MultiMesh.new()
+	var identity := Transform3D(Quaternion(Vector3(0, 1, 0), 0))
+	var multimesh := MultiMesh.new()
 	multimesh.set_mesh(mesh)
 	multimesh.set_instance_count(array.size())
 	for i in range(array.size()):
-		var instance_transform = identity.translated(array[i]).rotated(Vector3(0, 1, 0), i)
+		var instance_transform := identity.translated(array[i]).rotated(Vector3(0, 1, 0), i)
 		multimesh.set_instance_transform(i, instance_transform)
 	multimesh.set_aabb(AABB(Vector3(0, 0, 0), Vector3(osm.TILE_SIZE, 1, osm.TILE_SIZE)))
 	multimesh_instance.set_multimesh(multimesh)

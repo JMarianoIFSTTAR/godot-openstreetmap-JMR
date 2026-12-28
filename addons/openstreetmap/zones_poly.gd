@@ -30,26 +30,26 @@ const ZONE_NAMES = [ "grass", "water", "parking", "sport" ]
 ## per-surface materials. The generated ArrayMesh is assigned asynchronously via
 ## `on_updated` (deferred).
 func update_data(data):
-	var generated_mesh = ArrayMesh.new()
+	var generated_mesh := ArrayMesh.new()
 	if zone == 3 && data.has("sport_surface"):
 		# Group sport polygons by surface id, one surface per distinct id
-		var groups = { }
+		var groups := { }
 		for i in range(data.sport.size()):
-			var sid = data.sport_surface[i]
+			var sid: Variant = data.sport_surface[i]
 			if !groups.has(sid):
 				groups[sid] = [ ]
 			groups[sid].append(data.sport[i])
 		for sid in groups.keys():
-			var generator = meshes.Polygons.new()
+			var generator := meshes.Polygons.new()
 			for poly in groups[sid]:
 				generator.add(poly, height)
-			var mat = material
+			var mat: Variant = material
 			if sid > 0 && sid-1 < surface_materials.size() && surface_materials[sid-1] != null:
 				mat = surface_materials[sid-1]
 			generator.add_to_mesh(generated_mesh, mat)
 		call_deferred("on_updated", generated_mesh)
 		return
-	var generator = meshes.Polygons.new()
+	var generator := meshes.Polygons.new()
 	for grass in data[ZONE_NAMES[zone]]:
 		generator.add(grass, height)
 	generator.add_to_mesh(generated_mesh, material)

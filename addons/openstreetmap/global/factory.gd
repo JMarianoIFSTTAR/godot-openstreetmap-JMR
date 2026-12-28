@@ -4,7 +4,7 @@
 ## to reuse objects instead of instantiating them again.
 extends Node
 
-var pool = {}
+var pool := {}
 
 func _ready():
 	# Called every time the node is added to the scene.
@@ -19,9 +19,9 @@ func _ready():
 ## [return] The reused or newly instantiated object.
 func new(object):
 	if pool.has(object):
-		var p = pool[object]
+		var p: Variant = pool[object]
 		if !p.is_empty():
-			var x = p.back()
+			var x: Variant = p.back()
 			p.pop_back()
 			return x
 	return object.instantiate()
@@ -41,16 +41,16 @@ func new(object):
 func newnew(object, count = 0):
 	if count == 0:
 		if pool.has(object):
-			var p = pool[object]
+			var p: Variant = pool[object]
 			if !p.is_empty():
-				var x = p.back()
+				var x: Variant = p.back()
 				p.pop_back()
 				return x
 		return object.instantiate()
 	else:
-		var a = []
+		var a: Variant = []
 		if pool.has(object):
-			var p = pool[object]
+			var p: Variant = pool[object]
 			if p.size() > 0:
 				if p.size() <= count:
 					a = p

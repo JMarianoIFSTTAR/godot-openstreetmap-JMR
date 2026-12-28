@@ -9,7 +9,7 @@
 extends Node2D
 
 ## Tile data dictionary to draw. Setting triggers a redraw.
-var data = null : set = set_data
+var data: Variant = null : set = set_data
 
 func _ready():
 	queue_redraw()
@@ -24,8 +24,8 @@ func set_data(d):
 ## turf and grass green), buildings (filled black polygons), and roads (red
 ## ribbon segments with circular caps at both endpoints).
 func _draw():
-	var empty_vec2_array = PackedVector2Array()
-	var viewport_size = get_parent().size
+	var empty_vec2_array := PackedVector2Array()
+	var viewport_size: Variant = get_parent().size
 	scale = Vector2(viewport_size.x/osm.TILE_SIZE, viewport_size.y/osm.TILE_SIZE)
 	draw_rect(Rect2(0, 0, osm.TILE_SIZE, osm.TILE_SIZE), Color(0, 0, 0))
 	if data == null:
@@ -41,8 +41,8 @@ func _draw():
 			draw_colored_polygon(p, Color(0.72, 0.72, 0.74), empty_vec2_array, null) # Careful: antialiasing
 	if data.has("sport"):
 		for i in range(data.sport.size()):
-			var s = data.sport[i]
-			var col = Color(0.3, 0.62, 0.31)
+			var s: Variant = data.sport[i]
+			var col := Color(0.3, 0.62, 0.31)
 			if data.has("sport_surface"):
 				match data.sport_surface[i]:
 					osm.SURFACE_CLAY:
@@ -61,21 +61,21 @@ func _draw():
 			draw_colored_polygon(g.points, Color(0, 0, 0), empty_vec2_array, null) # Careful: antialiasing 
 	if data.has("roads"):
 		for r in data.roads:
-			var width = max(1, r.width) * 0.5 + 1
-			var point_count = r.points.size()
-			var normals = PackedVector2Array()
+			var width: Variant = max(1, r.width) * 0.5 + 1
+			var point_count: Variant = r.points.size()
+			var normals := PackedVector2Array()
 			for j in range(point_count):
 				normals.append(Vector2(0, 0))
 			for j in range(point_count-1):
-				var n = (r.points[j+1]-r.points[j]).rotated(0.5*PI).normalized()
+				var n: Variant = (r.points[j+1]-r.points[j]).rotated(0.5*PI).normalized()
 				normals[j] += n 
 				normals[j+1] += n
-			var a2
-			var n2
+			var a2: Variant
+			var n2: Variant
 			for j in range(point_count):
-				var polygon = PackedVector2Array()
-				var a1 = r.points[j]
-				var n1 = normals[j].normalized()*width
+				var polygon := PackedVector2Array()
+				var a1: Variant = r.points[j]
+				var n1: Variant = normals[j].normalized()*width
 				if j != 0:
 					polygon.append(a1-n1)
 					polygon.append(a1+n1)

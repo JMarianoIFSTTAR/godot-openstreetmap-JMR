@@ -14,10 +14,10 @@ extends Node3D
 
 @onready var tile_class = load(tile_model)
 ## Slippy-map tile coordinate corresponding to the map's local origin.
-var reference_position = Vector2(0, 0)
-var x = null
-var y = null
-var tiles = []
+var reference_position := Vector2(0, 0)
+var x: Variant = null
+var y: Variant = null
+var tiles := []
 
 func _ready():
 	for d in [ "user://tiles3d", "user://tiles3d/osm", "user://tiles3d/twm" ]:
@@ -51,31 +51,31 @@ func tile_order(t1, t2):
 ## [param p] World-unit X/Z offset from the map origin, as
 ## `Vector2(world_x, world_z)`.
 func set_center(p):
-	var map_pos = reference_position + p/osm.TILE_SIZE
-	var _x = int(map_pos.x)
-	var _y = int(map_pos.y)
+	var map_pos: Variant = reference_position + p/osm.TILE_SIZE
+	var _x := int(map_pos.x)
+	var _y := int(map_pos.y)
 	if x != _x or y != _y:
 		x = _x
 		y = _y
 		http.cancel()
 		for t in tiles:
 			t.hide()
-		var needed_tiles = []
+		var needed_tiles := []
 		for __x in range(2*size+1):
 			for __y in range(2*size+1):
-				var t = { x=int(x+__x-size), y=int(y+__y-size) }
-				var name = "tile_3d_"+str(t.x)+"_"+str(t.y)
+				var t := { x=int(x+__x-size), y=int(y+__y-size) }
+				var name := "tile_3d_"+str(t.x)+"_"+str(t.y)
 				if has_node(name):
 					get_node(name).show()
 				else:
 					needed_tiles.append(t)
-		var free_tiles = []
+		var free_tiles := []
 		for t in tiles:
 			if !t.is_visible():
 				free_tiles.append(t)
 		needed_tiles.sort_custom(tile_order)
 		for t in needed_tiles:
-			var tile
+			var tile: Variant
 			if free_tiles.is_empty():
 				tile = tile_class.instantiate()
 				add_child(tile)
@@ -90,7 +90,7 @@ func set_center(p):
 	for t in tiles:
 		t.set_center(p-Vector2(t.position.x, t.position.z))
 
-var ground_texture_queue = []
+var ground_texture_queue := []
 
 ## Queues a tile for offscreen ground-texture generation.
 ##
@@ -104,15 +104,15 @@ func generate_ground_texture(o):
 	ground_texture_queue.append(o)
 	if ground_texture_queue.size() == 1:
 		while !ground_texture_queue.is_empty():
-			var object = ground_texture_queue.front()
-			var t_texture = Time.get_ticks_usec()
+			var object := ground_texture_queue.front()
+			var t_texture := Time.get_ticks_usec()
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			$GroundTextureGenerator/DrawGround.data = object.data
 			await get_tree().process_frame # await get_tree().idle_frame
 			await get_tree().process_frame
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_DISABLED
-			var viewport_texture = $GroundTextureGenerator.get_texture()
-			var target_texture = ImageTexture.create_from_image(viewport_texture.get_image())
+			var viewport_texture: Variant = $GroundTextureGenerator.get_texture()
+			var target_texture := ImageTexture.create_from_image(viewport_texture.get_image())
 			# target_texture.flags = Texture.FLAG_MIPMAPS | Texture.FLAG_FILTER
 			object.set_ground_texture(target_texture)
 			print("[osm] ground texture tile %d_%d in %.1f ms" % [object.x, object.y, (Time.get_ticks_usec()-t_texture)/1000.0])

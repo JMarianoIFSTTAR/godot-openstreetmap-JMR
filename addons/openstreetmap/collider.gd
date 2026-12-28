@@ -13,7 +13,7 @@ extends StaticBody3D
 
 func _ready():
 	if ground:
-		var ground_shape = BoxShape3D.new()
+		var ground_shape := BoxShape3D.new()
 		ground_shape.size = Vector3(osm.TILE_SIZE, 2.0, osm.TILE_SIZE)
 		$Ground.shape = ground_shape
 		$Ground.position = Vector3(0.5*osm.TILE_SIZE, -1.0, 0.5*osm.TILE_SIZE)
@@ -25,8 +25,8 @@ func _ready():
 ## computed by `buildings.gd`. Updates are deferred so a sibling renderer can
 ## provide the final value before the collision shape is built. The fallback
 ## converts storeys with `osm.STOREY_HEIGHT_M`.
-var pending_data = null
-var update_pending = false
+var pending_data: Variant = null
+var update_pending := false
 
 func update_data(data):
 	if walls:
@@ -42,24 +42,24 @@ func _update_pending_faces():
 	_update_faces(pending_data)
 
 func _update_faces(data):
-	var faces = PackedVector3Array()
+	var faces := PackedVector3Array()
 	for b in data.buildings:
-		var polygon = b.points
-		var height
+		var polygon: Variant = b.points
+		var height: Variant
 		if b.has("collision_height"):
 			height = b.collision_height
 		else:
 			height = b.height * osm.STOREY_HEIGHT_M
-		var point_count = polygon.size()
+		var point_count: Variant = polygon.size()
 		for j in range(point_count):
-			var p1 = polygon[point_count-1 if j == 0 else j-1]
-			var p2 = polygon[j]
+			var p1: Variant = polygon[point_count-1 if j == 0 else j-1]
+			var p2: Variant = polygon[j]
 			faces.append(Vector3(p1.x, 0, p1.y))
 			faces.append(Vector3(p1.x, height, p1.y))
 			faces.append(Vector3(p2.x, 0, p2.y))
 			faces.append(Vector3(p1.x, height, p1.y))
 			faces.append(Vector3(p2.x, height, p2.y))
 			faces.append(Vector3(p2.x, 0, p2.y))
-	var shape = ConcavePolygonShape3D.new()
+	var shape := ConcavePolygonShape3D.new()
 	shape.set_faces(faces)
 	$Walls.shape = shape

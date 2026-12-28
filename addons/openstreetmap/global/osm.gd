@@ -26,20 +26,20 @@ const SURFACE_GRASS = 5
 ## Returns `Vector2(x, y)`, where X increases east and Y increases south at the
 ## configured `ZOOM`.
 static func pos2tile(lon, lat):
-	var n = 1 << ZOOM
-	var x = n * (lon / 360.0 + 0.5)
-	var a = lat * PI / 180.0
-	var y = n * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
+	var n := 1 << ZOOM
+	var x: Variant = n * (lon / 360.0 + 0.5)
+	var a: Variant = lat * PI / 180.0
+	var y := n * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
 	return Vector2(x, y)
 
 ## Converts fractional tile coordinates to longitude and latitude in degrees.
 ##
 ## This is the inverse of `pos2tile` within the Web Mercator valid range.
 static func tile2pos(x, y):
-	var n = 1 << ZOOM
-	var lon_deg = x * 360.0 / n - 180.0
-	var lat_rad = atan(sinh(PI * (1.0 - 2.0 * y / n)))
-	var lat_deg = lat_rad * 180.0 / PI
+	var n := 1 << ZOOM
+	var lon_deg: Variant = x * 360.0 / n - 180.0
+	var lat_rad := atan(sinh(PI * (1.0 - 2.0 * y / n)))
+	var lat_deg := lat_rad * 180.0 / PI
 	return Vector2(lon_deg, lat_deg)
 
 ## Checks whether an OSM XML file exists and contains an `<osm>` element.
@@ -49,12 +49,12 @@ static func tile2pos(x, y):
 func is_valid(f):
 	if !FileAccess.file_exists(f):
 		return false
-	var parser = XMLParser.new()
+	var parser := XMLParser.new()
 	parser.open(f)
 	while parser.read() == 0:
-		var type = parser.get_node_type()
+		var type: Variant = parser.get_node_type()
 		if type == XMLParser.NODE_ELEMENT:
-			var name = parser.get_node_name()
+			var name := parser.get_node_name()
 			if name == "html":
 				break
 			elif name == "osm":
@@ -70,49 +70,52 @@ func is_valid(f):
 ## The output starts with `TWM_ID` and `TWM_VERSION`, followed by the sections
 ## described in `docs/twm-format.md`.
 static func gen_twm(in_file, out_file, x, y):
-	var parser = XMLParser.new()
-	var open_error = parser.open(in_file)
+	var parser := XMLParser.new()
+	var open_error := parser.open(in_file)
 	if open_error != OK:
 		push_error("Cannot open OSM file " + in_file)
 		return false
-	var nodes = { }
-	var ways = { }
-	var buildings = [ ]
-	var houses = [ ]
-	var grasslands = [ ]
-	var water = [ ]
-	var parkings = [ ]
-	var sports = [ ]
-	var roads = [ ]
-	var trees = [ ]
-	var rocks = [ ]
-	var post_boxes = [ ]
-	var fountains = [ ]
-	var bus_stops = [ ]
-	var street_lamps = [ ]
-	var benches = [ ]
+	var nodes := { }
+	var ways := { }
+	var buildings := [ ]
+	var houses := [ ]
+	var grasslands := [ ]
+	var water := [ ]
+	var parkings := [ ]
+	var sports := [ ]
+	var roads := [ ]
+	var trees := [ ]
+	var rocks := [ ]
+	var post_boxes := [ ]
+	var fountains := [ ]
+	var bus_stops := [ ]
+	var street_lamps := [ ]
+	var benches := [ ]
 	# Way geometry kept by id so that multipolygon relations (which come after
 	# the ways and reference them) can assemble their outer rings.
-	var way_points = { }
-	var stack = [ ]
-	var count = 0
-	var last_node
-	var last_node2
-	var rect = Rect2(Vector2(0, 0), Vector2(TILE_SIZE, TILE_SIZE))
+	var way_points := { }
+	var stack := [ ]
+	var count := 0
+	var last_node: Variant
+	var last_node2: Variant
+	var rect := Rect2(Vector2(0, 0), Vector2(TILE_SIZE, TILE_SIZE))
 	while parser.read() == 0:
-		var pop_item = false
-		var type = parser.get_node_type()
+		var pop_item := false
+		var type: Variant = parser.get_node_type()
 		if type == XMLParser.NODE_ELEMENT:
 			if parser.is_empty():
 				pop_item = true
-			var name = parser.get_node_name()
+			var name := parser.get_node_name()
 			stack.append( { name = name } )
 			# Operations that must be executed when entering an XML node
 			if name == "node":
-				var pos = pos2tile(float(parser.get_named_attribute_value("lon")), float(parser.get_named_attribute_value("lat")))
+				var pos: Vector2 = pos2tile(
+					float(parser.get_named_attribute_value("lon")),
+					float(parser.get_named_attribute_value("lat"))
+				)
 				pos -= Vector2(x, y)
 				pos *= TILE_SIZE
-				var id = parser.get_named_attribute_value("id")
+				var id := parser.get_named_attribute_value("id")
 				if nodes.has(id):
 					push_warning("tile "+str(x)+"_"+str(y)+": duplicate node "+id)
 				nodes[id] = pos
@@ -137,9 +140,9 @@ static func gen_twm(in_file, out_file, x, y):
 					role = parser.get_named_attribute_value("role")
 				})
 			elif name == "nd":
-				var ref = parser.get_named_attribute_value("ref")
+				var ref: Variant = parser.get_named_attribute_value("ref")
 				if nodes.has(ref):
-					var node = nodes[ref]
+					var node: Variant = nodes[ref]
 					if last_node == null || (node-last_node).length() > 2:
 						if last_node2 != null && abs((last_node - last_node2).angle_to(node-last_node)) < 0.1:
 							stack[stack.size()-2].nodes.pop_back()
@@ -148,11 +151,11 @@ static func gen_twm(in_file, out_file, x, y):
 						last_node = node
 						stack[stack.size()-2].nodes.append(node)
 			elif name == "tag":
-				var stack_size = stack.size()
-				var k = parser.get_named_attribute_value("k")
-				var v = parser.get_named_attribute_value("v")
+				var stack_size := stack.size()
+				var k := parser.get_named_attribute_value("k")
+				var v := parser.get_named_attribute_value("v")
 				if stack[stack_size-2].has("pos"):
-					var pos = stack[stack_size-2].pos
+					var pos: Variant = stack[stack_size-2].pos
 					if rect.has_point(pos):
 						if k == "natural" && v == "tree":
 							add_item(trees, pos, 0.05)
@@ -208,31 +211,31 @@ static func gen_twm(in_file, out_file, x, y):
 		if pop_item:
 			# Operations that must be executed when exiting an XML node
 			if stack.back().name == "way":
-				var way_nodes = stack.back().nodes
+				var way_nodes: Variant = stack.back().nodes
 				# Keep the (processed) geometry for multipolygon relations.
 				way_points[stack.back().id] = way_nodes
 				if stack.back().type == "building":
 					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 				elif stack.back().type == "grassland":
-					var grassland_nodes = GEOMETRY.fix_polygon(way_nodes)
+					var grassland_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(grassland_nodes) == 0:
 						grasslands.append(grassland_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
 				elif stack.back().type == "water":
-					var water_nodes = stack.back().nodes
+					var water_nodes: Variant = stack.back().nodes
 					if water_nodes.front() == water_nodes.back():
 						water_nodes = GEOMETRY.clamp_polygon(water_nodes, rect)
 						if water_nodes.size() > 0:
 							water.append(water_nodes)
 				elif stack.back().type == "parking":
-					var parking_nodes = GEOMETRY.fix_polygon(way_nodes)
+					var parking_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(parking_nodes) == 0:
 						parkings.append(parking_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": parking polygon has problems")
 				elif stack.back().type == "sport":
-					var sport_nodes = GEOMETRY.fix_polygon(way_nodes)
+					var sport_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(sport_nodes) == 0:
 						sports.append({
 							points = sport_nodes,
@@ -241,17 +244,17 @@ static func gen_twm(in_file, out_file, x, y):
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": sport polygon has problems")
 				elif stack.back().type == "road":
-					var road_nodes = way_nodes
-					var visible = false
+					var road_nodes := way_nodes
+					var visible := false
 					for n in road_nodes:
 						if rect.has_point(n):
 							visible = true
 							break
 					if visible:
-						var lanes = 1
+						var lanes: Variant = 1
 						if stack.back().has("lanes"):
 							lanes = stack.back().lanes
-						var aisle = stack.back().get("service", "") == "parking_aisle"
+						var aisle: Variant = stack.back().get("service", "") == "parking_aisle"
 						roads.append( { nodes = road_nodes, lanes = lanes, parking_aisle = aisle } )
 			elif stack.back().name == "relation":
 				# Multipolygon relations with a `building` tag: extrude each
@@ -269,7 +272,7 @@ static func gen_twm(in_file, out_file, x, y):
 						add_building(buildings, rect, way_points[m.ref].duplicate(),
 							stack.back().get("height", 0), stack.back().get("height_m", 0.0))
 			stack.pop_back()
-	var out = FileAccess.open(out_file, FileAccess.WRITE)
+	var out := FileAccess.open(out_file, FileAccess.WRITE)
 	if out == null:
 		push_error("Cannot write TWM file " + out_file)
 		return false
@@ -356,7 +359,7 @@ static func building_levels(levels: int, height_m: float, area: float) -> int:
 ##
 ## This is the arithmetic mean of the vertices, not an area centroid.
 static func way_center(points):
-	var c = Vector2(0, 0)
+	var c := Vector2(0, 0)
 	for p in points:
 		c += p
 	return c / points.size()
@@ -373,23 +376,23 @@ static func way_center(points):
 ## retry outcome. The input ring can be modified. Mesh extrusion is performed
 ## by the renderer.
 static func add_building(buildings, rect, ring, height_storeys, height_m):
-	var building_nodes = GEOMETRY.fix_polygon(ring)
+	var building_nodes: Variant = GEOMETRY.fix_polygon(ring)
 	if !rect.has_point(way_center(building_nodes)):
 		return
-	var area = GEOMETRY.polygon_area(ring)
+	var area: Variant = GEOMETRY.polygon_area(ring)
 	if area < 0:
 		area = -area
 	else:
 		GEOMETRY.reverse_polygon(ring)
-	var height = building_levels(height_storeys, height_m, area)
+	var height := building_levels(height_storeys, height_m, area)
 	if height > 0 && GEOMETRY.polygon_has_problems(building_nodes) == 0:
-		var fixed_nodes
+		var fixed_nodes: Variant
 		for i in range(10):
-			var retry = false
+			var retry := false
 			fixed_nodes = [ ]
 			for n in building_nodes:
 				fixed_nodes.append(n+0.1*Vector2(randf(), randf()))
-			var skeleton = GEOMETRY.create_straight_skeleton(building_nodes)
+			var skeleton: Variant = GEOMETRY.create_straight_skeleton(building_nodes)
 			for p in skeleton:
 				if Geometry2D.triangulate_polygon(p).size() == 0:
 					retry = true

@@ -5,9 +5,9 @@
 ## `user://http_download`).
 extends HTTPRequest
 
-var queue = []
-var downloading = false
-var download_buffer_path = "user://http_download"
+var queue := []
+var downloading := false
+var download_buffer_path := "user://http_download"
 
 func _ready():
 	request_completed.connect(_on_HTTPRequest_completed)
@@ -28,7 +28,7 @@ func _cancel_request() -> void:
 func process_queue():
 	if !downloading:
 		while !queue.is_empty():
-			var request = queue.front()
+			var request := queue.front()
 			set_download_file(download_buffer_path)
 			if _request(request.url) == RESULT_SUCCESS:
 				downloading = true
@@ -49,7 +49,7 @@ func process_queue():
 ## [param method] Name of the callback method.
 ## [param args] Array of arguments passed with `callv`.
 func download(url, file, object, method, args):
-	var found = false
+	var found := false
 	for e in queue:
 		if e.url == url && e.file == file:
 			e.actions.append( { object=object, method = method, args = args } )
@@ -80,15 +80,15 @@ func _buffer_is_complete(headers) -> bool:
 		normalized_headers = headers
 	else:
 		for header in headers:
-			var parts = str(header).split(":", true, 1)
+			var parts := str(header).split(":", true, 1)
 			if parts.size() == 2:
 				normalized_headers[parts[0].strip_edges()] = parts[1].strip_edges()
 	for key in normalized_headers:
 		if str(key).to_lower() == "content-length":
-			var file = FileAccess.open(download_buffer_path, FileAccess.READ)
+			var file := FileAccess.open(download_buffer_path, FileAccess.READ)
 			if file == null:
 				return false
-			var actual_size = file.get_length()
+			var actual_size := file.get_length()
 			file.close()
 			return actual_size == int(normalized_headers[key])
 	return true
@@ -108,12 +108,12 @@ func _on_HTTPRequest_completed(result, response_code, headers, body):
 	downloading = false
 	if queue.is_empty():
 		return
-	var request = queue.front()
+	var request := queue.front()
 	if result == RESULT_SUCCESS:
 		if not _buffer_is_complete(headers):
 			push_error("Invalid download buffer for " + request.url)
 		else:
-			var rename_result = DirAccess.rename_absolute(download_buffer_path, request.file)
+			var rename_result := DirAccess.rename_absolute(download_buffer_path, request.file)
 			if rename_result != OK:
 				push_error("Cannot rename download buffer for " + request.url)
 			else:

@@ -34,37 +34,37 @@ extends MeshInstance3D
 ## of Vector2 in tile-local world units). The generated ArrayMesh is assigned
 ## asynchronously via `on_updated` (deferred).
 func update_data(data):
-	var generated_mesh = ArrayMesh.new()
-	var house_model = null #preload("res://addons/openstreetmap/house.tscn")
-	var house_walls = meshes.Walls.new()
-	var flat_roofs = meshes.Polygons.new()
-	var house_roofs = meshes.Roofs.new()
-	var house_convex_roofs = meshes.ConvexRoofs.new()
-	var building_walls = meshes.Walls.new()
-	var static_bodies = []
+	var generated_mesh := ArrayMesh.new()
+	var house_model: Variant = null #preload("res://addons/openstreetmap/house.tscn")
+	var house_walls := meshes.Walls.new()
+	var flat_roofs := meshes.Polygons.new()
+	var house_roofs := meshes.Roofs.new()
+	var house_convex_roofs := meshes.ConvexRoofs.new()
+	var building_walls := meshes.Walls.new()
+	var static_bodies := []
 	#
 	# Create buildings
 	#
 	for b in data.buildings:
-		var height = b.height
-		var polygon = b.points
-		var point_count = polygon.size()
-		var c = Vector2(0, 0)
+		var height: Variant = b.height
+		var polygon: Variant = b.points
+		var point_count: Variant = polygon.size()
+		var c := Vector2(0, 0)
 		for p in polygon:
 			c += p
 		c /= point_count
-		var hue = 10*(polygon[0].x+polygon[0].y)/osm.TILE_SIZE
+		var hue: Variant = 10*(polygon[0].x+polygon[0].y)/osm.TILE_SIZE
 		hue = 6*(hue - floor(hue))
-		var color = hsv2rgb(hue, 0.1, 1)
-		var roofs = null
-		var flat_roof = true
-		var wall_height
-		var is_convex = geometry.polygon_is_convex(polygon)
+		var color: Variant = hsv2rgb(hue, 0.1, 1)
+		var roofs: Variant = null
+		var flat_roof := true
+		var wall_height: Variant
+		var is_convex: Variant = geometry.polygon_is_convex(polygon)
 		if height < 4:
 			if false:
 				for j in range(point_count):
 					polygon[j] -= c
-				var house = house_model.instantiate()
+				var house: Variant = house_model.instantiate()
 				house.polygon = polygon
 				house.height = height
 				house.roof_angle = house_roof_angle
@@ -73,7 +73,7 @@ func update_data(data):
 				add_child(house)
 				flat_roof = false
 			else:
-				var roof_type = house_roofs
+				var roof_type: Variant = house_roofs
 				if is_convex:
 					roof_type = house_convex_roofs
 				wall_height = house_level_height * height
@@ -109,13 +109,13 @@ func hsv2rgb(h, s, v):
 ## null. No-op when `vertices` is empty.
 func add_horizontal_triangles(mesh, vertices, colors, material):
 	if vertices.size() > 0:
-		var normals = PackedVector3Array()
-		var uvs = PackedVector2Array()
+		var normals := PackedVector3Array()
+		var uvs := PackedVector2Array()
 		for v in vertices:
 			normals.append(Vector3(0, 1, 0))
 			uvs.append(Vector2(v.x, v.z))
 		if colors != null: colors = PackedColorArray(colors)
-		var surface = []
+		var surface := []
 		surface.resize(Mesh.ARRAY_MAX)
 		surface[Mesh.ARRAY_VERTEX] = PackedVector3Array(vertices)
 		surface[Mesh.ARRAY_NORMAL] = normals
@@ -135,7 +135,7 @@ func add_primitive(mesh, primitive, vertices, normals, colors, uvs, uv2s, materi
 		if colors != null: colors = PackedColorArray(colors)
 		if uvs != null: uvs = PackedVector2Array(uvs)
 		if uv2s != null: uv2s = PackedVector2Array(uv2s)
-		var surface = []
+		var surface := []
 		surface.resize(Mesh.ARRAY_MAX)
 		surface[Mesh.ARRAY_VERTEX] = vertices
 		surface[Mesh.ARRAY_NORMAL] = normals

@@ -73,7 +73,7 @@ func set_roof_angle(a):
 func editor_update():
 	if Engine.is_editor_hint():
 		if has_node("Polygon2D"):
-			var poly = get_node("Polygon2D").get_polygon()
+			var poly: Variant = get_node("Polygon2D").get_polygon()
 			if poly != polygon:
 				polygon = poly
 				return
@@ -88,12 +88,12 @@ func editor_update():
 ## flat), not on the shape enum alone. `Walls.add()` closes a local copy of the
 ## polygon without modifying the supplied footprint.
 func force_update():
-	var meshes = load("res://addons/openstreetmap/global/meshes.gd")
+	var meshes := load("res://addons/openstreetmap/global/meshes.gd")
 	mesh = ArrayMesh.new()
-	var walls = meshes.Walls.new(false, true)
+	var walls: Variant = meshes.Walls.new(false, true)
 	walls.add(polygon, null, level_height*height, 0.5, height, 1/window_width)
 	walls.add_to_mesh(mesh, wall_material)
-	var roof
+	var roof: Variant
 	if roof_shape == 1:
 		roof = meshes.ConvexRoofs.new()
 	else:

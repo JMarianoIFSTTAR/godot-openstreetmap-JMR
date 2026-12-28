@@ -5,14 +5,14 @@
 ## with Vector2 X mapped to image X and Vector2 Y mapped to image Y.
 extends Node2D
 
-var roads = []
-var buildings = []
-var grass = []
-var water = []
+var roads: Variant = []
+var buildings: Variant = []
+var grass: Variant = []
+var water: Variant = []
 
 ## Generated packed terrain image, or null before generation and after
 ## `free_image()`.
-var terrain_map = null
+var terrain_map: Variant = null
 ## Terrain value for default dirt ground.
 const TERRAIN_DIRT     = 0
 ## Terrain value for grass polygons.
@@ -30,13 +30,13 @@ const TERRAIN_STREET   = 3
 ## `256 * 32` integers, and reads outside the grid return `TERRAIN_NONE`.
 class TerrainMap:
 	## Packed terrain values using the layout described above.
-	var image
+	var image: Variant
 	## Width and height of the terrain grid in texels.
 	const IMAGE_SIZE = 256
 	
 	## Allocates and zero-fills the packed image; zero is `TERRAIN_DIRT`.
 	func _init():
-		var image_size = IMAGE_SIZE*(IMAGE_SIZE >> 3)
+		var image_size := IMAGE_SIZE*(IMAGE_SIZE >> 3)
 		image = PackedInt32Array()
 		image.resize(image_size)
 		for i in range(image_size):
@@ -74,8 +74,8 @@ class TerrainMap:
 	## [param c] Two-bit `TERRAIN_*` value.
 	func _set_terrain(x, y, c):
 		if x >= 0 && x < IMAGE_SIZE && y >= 0 && y < IMAGE_SIZE:
-			var i = y*(IMAGE_SIZE >> 3)+(x>>3)
-			var d = (x&7)*2
+			var i: Variant = y*(IMAGE_SIZE >> 3)+(x>>3)
+			var d: Variant = (x&7)*2
 			image[i] = (image[i] & ~(3 << d)) | (c << d)
 	
 	## Draws a clipped horizontal line of terrain values.
@@ -90,7 +90,7 @@ class TerrainMap:
 		if y < 0 || y >= IMAGE_SIZE:
 			return
 		if x1 > x2:
-			var tmp = x1
+			var tmp: Variant = x1
 			x1 = x2
 			x2 = tmp
 		if x1 < 0:
@@ -113,18 +113,18 @@ class TerrainMap:
 	## [param yb] Bottom pixel Y.
 	## [param color] Two-bit terrain value.
 	func _trapezoid(xa1, xa2, ya, xb1, xb2, yb, color):
-		var dy = yb - ya
+		var dy: Variant = yb - ya
 		if dy == 0:
 			pass
 			#_hline(int(min(min(xa1, xa2), min(xb1, xb2))), int(max(max(xa1, xa2), max(xb1, xb2))), ya, color)
 		elif dy < 0:
 			print("error")
 		else:
-			var dx1 = xb1 - xa1
-			var dx2 = xb2 - xa2
+			var dx1: Variant = xb1 - xa1
+			var dx2: Variant = xb2 - xa2
 			for y in range(ya, yb+1):
-				var x1 = int(xa1 + dx1 * (y - ya) / dy)
-				var x2 = int(xa2 + dx2 * (y - ya) / dy)
+				var x1: Variant = int(xa1 + dx1 * (y - ya) / dy)
+				var x2: Variant = int(xa2 + dx2 * (y - ya) / dy)
 				_hline(x1, x2, y, color)
 	
 	## Rasterizes a triangle after sorting its vertices by Y.
@@ -133,7 +133,7 @@ class TerrainMap:
 	## [param p3] Third integer-pixel vertex.
 	## [param color] Two-bit terrain value.
 	func _draw_triangle(p1, p2, p3, color):
-		var tmp
+		var tmp: Variant
 		if p1.y > p2.y:
 			tmp = p1
 			p1 = p2
@@ -146,7 +146,7 @@ class TerrainMap:
 			tmp = p1
 			p1 = p2
 			p2 = tmp
-		var xmid
+		var xmid: Variant
 		if p1.y == p2.y:
 			xmid = p1.x
 		else:
@@ -160,16 +160,16 @@ class TerrainMap:
 	## [param p3] Third vertex in tile-local world units.
 	## [param color] Two-bit `TERRAIN_*` value.
 	func draw_triangle(p1, p2, p3, color):
-		var ip1 = { x= int(p1.x * IMAGE_SIZE / osm.TILE_SIZE), y= int(p1.y * IMAGE_SIZE / osm.TILE_SIZE) }
-		var ip2 = { x= int(p2.x * IMAGE_SIZE / osm.TILE_SIZE), y= int(p2.y * IMAGE_SIZE / osm.TILE_SIZE) }
-		var ip3 = { x= int(p3.x * IMAGE_SIZE / osm.TILE_SIZE), y= int(p3.y * IMAGE_SIZE / osm.TILE_SIZE) }
+		var ip1 := { x= int(p1.x * IMAGE_SIZE / osm.TILE_SIZE), y= int(p1.y * IMAGE_SIZE / osm.TILE_SIZE) }
+		var ip2 := { x= int(p2.x * IMAGE_SIZE / osm.TILE_SIZE), y= int(p2.y * IMAGE_SIZE / osm.TILE_SIZE) }
+		var ip3 := { x= int(p3.x * IMAGE_SIZE / osm.TILE_SIZE), y= int(p3.y * IMAGE_SIZE / osm.TILE_SIZE) }
 		_draw_triangle(ip1, ip2, ip3, color)
 	
 	## Triangulates and rasterizes a polygon into the terrain map.
 	## [param polygon] Polygon vertices in tile-local world units.
 	## [param color] Two-bit `TERRAIN_*` value.
 	func draw_polygon(polygon, color):
-		var indices = Geometry2D.triangulate_polygon(polygon)
+		var indices := Geometry2D.triangulate_polygon(polygon)
 		for i in range(0, indices.size(), 3):
 			draw_triangle(polygon[indices[i]], polygon[indices[i+1]], polygon[indices[i+2]], color)
 
@@ -207,23 +207,23 @@ func do_draw(tmap = false):
 		for g in grass:
 			draw_colored_polygon(g, Color(0, 1, 0))
 	for r in roads:
-		var width = max(1, r.width) * 0.5
+		var width: Variant = max(1, r.width) * 0.5
 		if tmap:
 			width += 1
-		var point_count = r.points.size()
-		var normals = PackedVector2Array()
+		var point_count: Variant = r.points.size()
+		var normals := PackedVector2Array()
 		for j in range(point_count):
 			normals.append(Vector2(0, 0))
 		for j in range(point_count-1):
-			var n = (r.points[j+1]-r.points[j]).rotated(0.5*PI).normalized()
+			var n: Variant = (r.points[j+1]-r.points[j]).rotated(0.5*PI).normalized()
 			normals[j] += n 
 			normals[j+1] += n
-		var a2
-		var n2
+		var a2: Variant
+		var n2: Variant
 		for j in range(point_count):
-			var polygon = PackedVector2Array()
-			var a1 = r.points[j]
-			var n1 = normals[j].normalized()*width
+			var polygon := PackedVector2Array()
+			var a1: Variant = r.points[j]
+			var n1: Variant = normals[j].normalized()*width
 			if j != 0:
 				polygon.append(a1-n1)
 				polygon.append(a1+n1)

@@ -30,8 +30,8 @@ func is_inside_edge(p, e):
 ##
 ## `e` is a Dictionary with `a`, `b`, `c` coefficients. Returns a Vector2.
 func intersect_line_with_edge(p1, p2, e):
-	var r1 = e.a*p1.x+e.b*p1.y+e.c
-	var r2 = e.a*p2.x+e.b*p2.y+e.c
+	var r1: Variant = e.a*p1.x+e.b*p1.y+e.c
+	var r2: Variant = e.a*p2.x+e.b*p2.y+e.c
 	return (r2*p1-r1*p2)/(r2-r1)
 
 ## Attempts to draw the clamped result in red with green vertex markers and edges.
@@ -39,15 +39,15 @@ func intersect_line_with_edge(p1, p2, e):
 ## `clamp_polygon` as though each item were a polygon, and does not check
 ## `show_polygons`.
 func _draw():
-	var geometry = preload("res://addons/openstreetmap/global/geometry.gd")
-	var rect_node = get_node("rect")
-	var half = rect_node.get_shape().size * 0.5
-	var rect = rect_node.get_transform() * Rect2(-half, 2*half)
-	var output = geometry.clamp_polygon(get_polygon(), rect)
+	var geometry := preload("res://addons/openstreetmap/global/geometry.gd")
+	var rect_node := get_node("rect")
+	var half: Variant = rect_node.get_shape().size * 0.5
+	var rect: Variant = rect_node.get_transform() * Rect2(-half, 2*half)
+	var output: Variant = geometry.clamp_polygon(get_polygon(), rect)
 	if output != null:
 		for p in output:
 			draw_colored_polygon(p, Color(1, 0, 0))
-			var s = p.size()
+			var s: Variant = p.size()
 			for i in range(p.size()):
 				draw_circle(p[i], 3, Color(0, 1, 0))
 				draw_line(p[i], p[(i+1)%s], Color(0, 1, 0), 3)

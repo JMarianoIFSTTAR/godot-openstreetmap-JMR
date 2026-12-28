@@ -12,15 +12,17 @@ inventory records whether a module has a dedicated test suite, is exercised only
 indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
-The last verified full run used Godot `4.7.2.stable.official.ed1daf0bf` and
-passed **127/127 test cases across 25 suites**, with `0 errors`, `0 failures`,
-and exit code `0`. Log: `testing/logs/tests.log`; XML reports:
-`testing/results/` (latest run). The tests do not use the network or render a
-scene. File-based tests use gdUnit4 temporary fixtures; the real
-`user://savedata.bin` file is not touched.
+The last verified full run on 2026-12-28 (UTC) used Godot
+`4.7.2.stable.official.ed1daf0bf` and passed **127/127 test cases across 25
+suites**, with `0 errors`, `0 failures`, and exit code `0`. Log:
+`testing/logs/tests.log`; XML reports: `testing/results/report_87/`.
+The tests do not use the network or render a scene. File-based tests use gdUnit4
+temporary fixtures; the real `user://savedata.bin` file is not touched.
 
-A separate `gdcov` run with the same 127 tests produced this global snapshot for the 40
-first-party files in scope:
+A separate `gdcov` run on the same date with the same 127 tests produced this
+global snapshot for the 40 first-party files in scope. Log:
+`testing/logs/gdunit4-coverage-after-type-hints.log`; XML/HTML reports:
+`testing/results/report_88/`:
 
 | Metric | Covered / total | Percent |
 |---|---:|---:|

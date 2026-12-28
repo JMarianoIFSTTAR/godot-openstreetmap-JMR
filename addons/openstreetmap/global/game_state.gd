@@ -5,9 +5,9 @@
 extends Node
 
 ## Configurable to allow isolated test fixtures; defaults to the real save path.
-var variables_file_name = "user://savedata.bin"
+var variables_file_name := "user://savedata.bin"
 @onready var savegame_key = null#"TW"+OS.get_unique_ID()
-var variables = { "Player/Position/X": 0.0, "Player/Position/Y": 0.0 }
+var variables: Variant = { "Player/Position/X": 0.0, "Player/Position/Y": 0.0 }
 
 func _ready():
 	read()
@@ -43,7 +43,7 @@ func read():
 #	if not FileAccess.file_exists(variables_file_name):
 #		return # Read-Error, no save file detected
 
-	var file = FileAccess.open(variables_file_name, FileAccess.READ)
+	var file := FileAccess.open(variables_file_name, FileAccess.READ)
 	if file != null:
 		variables = file.get_var()
 		file.close()
@@ -56,7 +56,7 @@ func write():
 #	if not FileAccess.file_exists(variables_file_name):
 #		return # Write-Error, no save file detected
 
-	var file = FileAccess.open(variables_file_name, FileAccess.WRITE)
+	var file := FileAccess.open(variables_file_name, FileAccess.WRITE)
 	if file != null:
 		file.store_var(variables)
 		file.close()

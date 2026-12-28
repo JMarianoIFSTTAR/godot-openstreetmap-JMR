@@ -27,12 +27,12 @@ func _ready():
 ## instances are placed at `(x, 0, y)` in 3D with a deterministic scale factor
 ## of `size * (0.8..1.2)`.
 func update_data(data):
-	var positions = data[OBJECT_NAMES[object_type]]
+	var positions: Variant = data[OBJECT_NAMES[object_type]]
 	multimesh.instance_count = positions.size()
 	for i in range(positions.size()):
-		var p = positions[i]
+		var p: Variant = positions[i]
 		# Deterministic per-instance size: ±20% around the exported size,
 		# derived from the position so the same tree keeps its size on reload.
-		var s = size * (0.8 + 0.4 * fposmod(p.x * 3.1 + p.y * 7.7, 1.0))
+		var s := size * (0.8 + 0.4 * fposmod(p.x * 3.1 + p.y * 7.7, 1.0))
 		multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * s), Vector3(p.x, 0, p.y)))
 

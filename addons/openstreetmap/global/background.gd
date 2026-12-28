@@ -5,11 +5,11 @@
 ## A mutex protects the queue and worker lifecycle state.
 extends Node
 
-var thread = Thread.new()
-var mutex = Mutex.new()
-var finished
+var thread := Thread.new()
+var mutex := Mutex.new()
+var finished: Variant
 
-var queue = []
+var queue := []
 
 func _ready():
 	pass
@@ -48,10 +48,10 @@ func execute() -> void:
 			finished = true
 			mutex.unlock()
 			return
-		var action = queue.front()
+		var action := queue.front()
 		queue.pop_front()
 		mutex.unlock()
-		var result = action.action.call()
+		var result: Variant = action.action.call()
 		if action.callback.is_valid():
 			action.callback.call_deferred(result)
 

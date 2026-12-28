@@ -10,18 +10,18 @@ extends Node3D
 ## Number of grid divisions along each tile axis.
 @export_range(1, 8) var subdivide : int  = 4
 
-var count = 0
-var instances = []
-var subdivisions = []
+var count := 0
+var instances := []
+var subdivisions := []
 
 func _ready():
-	var subdivision_length = osm.TILE_SIZE / subdivide
+	var subdivision_length := osm.TILE_SIZE / subdivide
 	instances.resize(subdivide*subdivide)
 	subdivisions.resize(subdivide*subdivide)
 	for x in range(subdivide):
 		for y in range(subdivide):
-			var multimesh_instance = MultiMeshInstance3D.new()
-			var multimesh = MultiMesh.new()
+			var multimesh_instance := MultiMeshInstance3D.new()
+			var multimesh := MultiMesh.new()
 			multimesh.set_mesh(mesh)
 			#multimesh.set_aabb(Rect3(Vector3(-subdivision_length*0.5, 0, -subdivision_length*0.5), Vector3(subdivision_length, 100, subdivision_length)))
 			multimesh_instance.set_multimesh(multimesh)
@@ -37,9 +37,9 @@ func _ready():
 ## Call `update()` to upload queued positions and clear the queues.
 ## [param pos] Tile-local position in world units to queue.
 func add(pos):
-	var subdivision_length = osm.TILE_SIZE / subdivide
-	var x = int(pos.x / subdivision_length)
-	var y = int(pos.z / subdivision_length)
+	var subdivision_length := osm.TILE_SIZE / subdivide
+	var x := int(pos.x / subdivision_length)
+	var y := int(pos.z / subdivision_length)
 	instances[x+y*subdivide].append(pos-Vector3())
 	count += 1
 
@@ -50,12 +50,12 @@ func add(pos):
 ## origin and rotated around Y by its index in radians. Prior instances are not
 ## accumulated; `count` is reset to zero.
 func update():
-	var identity = Transform3D(Quaternion(Vector3(0, 1, 0), 0))
-	var subdivision_length = osm.TILE_SIZE / subdivide
+	var identity := Transform3D(Quaternion(Vector3(0, 1, 0), 0))
+	var subdivision_length := osm.TILE_SIZE / subdivide
 	for i in range(subdivide*subdivide):
-		var instance_count = instances[i].size()
-		var multimesh = subdivisions[i].get_multimesh()
-		var center = subdivisions[i].position
+		var instance_count: Variant = instances[i].size()
+		var multimesh: Variant = subdivisions[i].get_multimesh()
+		var center: Variant = subdivisions[i].position
 		multimesh.set_instance_count(instance_count)
 		for j in range(instance_count):
 			multimesh.set_instance_transform(j, identity.translated(instances[i][j]-center).rotated(Vector3(0, 1, 0), j))

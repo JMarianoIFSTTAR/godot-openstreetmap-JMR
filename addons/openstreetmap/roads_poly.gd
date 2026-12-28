@@ -45,16 +45,16 @@ func _ready():
 ## are submitted. The generated ArrayMesh is assigned asynchronously via
 ## `on_updated` (deferred).
 func update_data(data):
-	var generated_mesh = ArrayMesh.new()
-	var roads_vertices = PackedVector3Array()
-	var roads_normals = PackedVector3Array()
-	var aisle_vertices = PackedVector3Array()
-	var aisle_normals = PackedVector3Array()
+	var generated_mesh := ArrayMesh.new()
+	var roads_vertices := PackedVector3Array()
+	var roads_normals := PackedVector3Array()
+	var aisle_vertices := PackedVector3Array()
+	var aisle_normals := PackedVector3Array()
 	for road in data.roads:
-		var lanes = road.width
-		var points = road.points
-		var is_aisle = road.get("parking_aisle", false)
-		var half_width = (lane_width*lanes+border_width) * (parking_aisle_width_scale if is_aisle else 1.0)
+		var lanes: Variant = road.width
+		var points: Variant = road.points
+		var is_aisle: Variant = road.get("parking_aisle", false)
+		var half_width: Variant = (lane_width*lanes+border_width) * (parking_aisle_width_scale if is_aisle else 1.0)
 		if is_closed_ring(points):
 			points = smooth_closed_ring(points)
 		if is_aisle:
@@ -63,7 +63,7 @@ func update_data(data):
 			append_ribbon(roads_vertices, roads_normals, points, half_width, road_height)
 	add_ribbon_surface(generated_mesh, roads_vertices, roads_normals, material)
 	if aisle_vertices.size() > 0:
-		var aisle_mat = parking_aisle_material if parking_aisle_material != null else material
+		var aisle_mat := parking_aisle_material if parking_aisle_material != null else material
 		add_ribbon_surface(generated_mesh, aisle_vertices, aisle_normals, aisle_mat)
 	call_deferred("on_updated", generated_mesh)
 
@@ -73,7 +73,7 @@ func update_data(data):
 ## here: the regular-road path calls this unconditionally, while the aisle path
 ## checks for vertices first.
 func add_ribbon_surface(generated_mesh, vertices, normals, mat):
-	var surface_array = []
+	var surface_array := []
 	surface_array.resize(Mesh.ARRAY_MAX)
 	surface_array[Mesh.ARRAY_VERTEX] = vertices
 	surface_array[Mesh.ARRAY_NORMAL] = normals
@@ -84,17 +84,17 @@ func add_ribbon_surface(generated_mesh, vertices, normals, mat):
 ## `2*point_count + 2` vertices, half_width to each side of the polyline,
 ## laying flat at `height`. Normals from adjacent segments give miter joins.
 func append_ribbon(vertices, normals, points, half_width, height):
-	var segment_normals = PackedVector2Array()
-	var point_count = points.size()
+	var segment_normals := PackedVector2Array()
+	var point_count: Variant = points.size()
 	for j in range(point_count):
 		segment_normals.append(Vector2(0, 0))
 	for j in range(point_count-1):
-		var n = (points[j+1]-points[j]).rotated(0.5*PI).normalized()
+		var n: Variant = (points[j+1]-points[j]).rotated(0.5*PI).normalized()
 		segment_normals[j] += n
 		segment_normals[j+1] += n
 	for j in range(point_count):
-		var a = points[j]
-		var n = segment_normals[j].normalized()*half_width
+		var a: Variant = points[j]
+		var n: Variant = segment_normals[j].normalized()*half_width
 		if j == 0:
 			vertices.append(Vector3(a.x+n.x, height, a.y+n.y))
 			normals.append(Vector3(0, 1, 0))
@@ -119,13 +119,13 @@ func is_closed_ring(points) -> bool:
 ## ring. Each remaining segment is cut at 1/4 and 3/4 for `CHAIKIN_ITERATIONS`,
 ## then the first point is appended to close the resulting ring.
 func smooth_closed_ring(points):
-	var ring = points.slice(0, points.size()-2)
+	var ring: Variant = points.slice(0, points.size()-2)
 	for i in range(CHAIKIN_ITERATIONS):
-		var out = []
-		var m = ring.size()
+		var out := []
+		var m: Variant = ring.size()
 		for j in range(m):
-			var a = ring[j]
-			var b = ring[(j+1) % m]
+			var a: Variant = ring[j]
+			var b: Variant = ring[(j+1) % m]
 			out.append(a.lerp(b, 0.25))
 			out.append(a.lerp(b, 0.75))
 		ring = out
