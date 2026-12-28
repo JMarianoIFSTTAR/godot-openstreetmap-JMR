@@ -21,3 +21,7 @@ func _physics_process(_delta):
 ## Returns to the main menu scene.
 func _on_BackToMenu_pressed():
 	get_tree().change_scene_to_file("res://openstreetmap_demos/menu.tscn")
+
+## Restarts the current demo scene.
+func _on_restart_pressed():
+	get_tree().reload_current_scene()

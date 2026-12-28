@@ -12,6 +12,13 @@ offset_right = 176.0
 offset_bottom = 48.0
 text = "Back to menu"
 
+[node name="Restart" type="Button" parent="."]
+offset_left = 184.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 48.0
+text = "Restart"
+
 [node name="FPS" type="Label" parent="."]
 offset_left = 16.0
 offset_top = 56.0
@@ -20,3 +27,4 @@ offset_bottom = 80.0
 text = "xxxx FPS"
 
 [connection signal="pressed" from="BackToMenu" to="." method="_on_BackToMenu_pressed"]
+[connection signal="pressed" from="Restart" to="." method="_on_restart_pressed"]
