@@ -346,29 +346,37 @@ static func gen_twm(in_file, out_file, x, y):
 			# Operations that must be executed when exiting an XML node
 			if stack.back().name == "way":
 				var way_nodes: Variant = stack.back().nodes
+				var way_type: String = stack.back().type
 				# Keep the (processed) geometry for multipolygon relations.
-				way_points[stack.back().id] = way_nodes
-				if stack.back().type == "building":
+				if way_nodes.size() >= 2:
+					way_points[stack.back().id] = way_nodes
+				var valid_geometry: bool = way_nodes.size() >= 2
+				if way_type in ["building", "grassland", "water", "parking", "sport", "platform"]:
+					valid_geometry = way_nodes.size() >= 4 && way_nodes.front() == way_nodes.back()
+				if not valid_geometry:
+					stack.pop_back()
+					continue
+				if way_type == "building":
 					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0), [ ], stack.back().id)
-				elif stack.back().type == "grassland":
+				elif way_type == "grassland":
 					var grassland_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(grassland_nodes) == 0:
 						grasslands.append(grassland_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
-				elif stack.back().type == "water":
+				elif way_type == "water":
 					var water_nodes: Variant = stack.back().nodes
 					if water_nodes.front() == water_nodes.back():
 						water_nodes = GEOMETRY.clamp_polygon(water_nodes, rect)
 						if water_nodes.size() > 0:
 							water.append(water_nodes)
-				elif stack.back().type == "parking":
+				elif way_type == "parking":
 					var parking_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(parking_nodes) == 0:
 						parkings.append(parking_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": parking polygon has problems")
-				elif stack.back().type == "sport":
+				elif way_type == "sport":
 					var sport_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(sport_nodes) == 0:
 						sports.append({
@@ -377,7 +385,7 @@ static func gen_twm(in_file, out_file, x, y):
 						})
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": sport polygon has problems")
-				elif stack.back().type == "road":
+				elif way_type == "road":
 					var road_nodes := way_nodes
 					if polyline_crosses_rect(road_nodes, rect):
 						var lanes: Variant = 1
@@ -396,14 +404,14 @@ static func gen_twm(in_file, out_file, x, y):
 							road_type = road_type,
 							road_class = road_class_id(stack.back().get("highway", ""))
 						})
-				elif stack.back().type == "railway":
+				elif way_type == "railway":
 					var railway_nodes := way_nodes
 					if polyline_crosses_rect(railway_nodes, rect):
 						railways.append({
 							nodes = railway_nodes,
 							railway_class = stack.back().get("railway_class", RAILWAY_RAIL)
 						})
-				elif stack.back().type == "platform":
+				elif way_type == "platform":
 					if way_nodes.size() >= 4 && way_nodes.front() == way_nodes.back():
 						var platform_nodes: Variant = GEOMETRY.fix_polygon(way_nodes.duplicate())
 						if platform_nodes.size() >= 3 && rect.has_point(way_center(platform_nodes)):
