@@ -15,9 +15,9 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21).
+	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21, then 21→22).
 	# Keep in sync with every TWM_VERSION bump in global/osm.gd.
-	assert_int(osm.TWM_VERSION).is_equal(21)
+	assert_int(osm.TWM_VERSION).is_equal(22)
 
 
 func test_tile_size_is_about_611_meters() -> void:
@@ -45,6 +45,39 @@ func test_pos2tile_roundtrip() -> void:
 		var back: Vector2 = osm.tile2pos(tile.x, tile.y)
 		assert_float(back.x).is_equal_approx(lon_lat[0], 1e-3)
 		assert_float(back.y).is_equal_approx(lon_lat[1], 1e-3)
+
+
+func test_pos2local_matches_double_precision_projection() -> void:
+	# Storing the absolute fractional tile coordinate (~33408) in a Vector2
+	# would quantize it to float32 steps of ~0.004 tiles (~2.4 m); pos2local
+	# must match the double-precision projection within a milli-unit.
+	var lon := 3.5179988
+	var lat := 50.3506426
+	var local: Vector2 = osm.pos2local(lon, lat, 33409, 22123)
+	var fx: Variant = N * (lon / 360.0 + 0.5)
+	var a: Variant = lat * PI / 180.0
+	var fy: Variant = N * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
+	var expected_x: Variant = (fx - 33409) * osm.TILE_SIZE
+	var expected_y: Variant = (fy - 22123) * osm.TILE_SIZE
+	assert_float(local.x).is_equal_approx(expected_x, 0.001)
+	assert_float(local.y).is_equal_approx(expected_y, 0.001)
+
+
+func test_segment_intersects_rect_crossing_with_endpoints_outside() -> void:
+	var rect := Rect2(Vector2(0, 0), Vector2(osm.TILE_SIZE, osm.TILE_SIZE))
+	assert_bool(osm.segment_intersects_rect(Vector2(-100, 100), Vector2(800, 100), rect)).is_true()
+	assert_bool(osm.segment_intersects_rect(Vector2(-100, -100), Vector2(800, 800), rect)).is_true()
+	assert_bool(osm.segment_intersects_rect(Vector2(-100, 100), Vector2(-50, 100), rect)).is_false()
+	assert_bool(osm.segment_intersects_rect(Vector2(100, 100), Vector2(200, 200), rect)).is_true()
+
+
+func test_polyline_crosses_rect_keeps_simplified_line_crossing_tile() -> void:
+	# Both kept vertices are outside the tile but the segment crosses it.
+	var rect := Rect2(Vector2(0, 0), Vector2(osm.TILE_SIZE, osm.TILE_SIZE))
+	var line := [Vector2(-222, 11), Vector2(727, 11)]
+	assert_bool(osm.polyline_crosses_rect(line, rect)).is_true()
+	assert_bool(osm.polyline_crosses_rect([Vector2(-222, 11), Vector2(-50, 11)], rect)).is_false()
+	assert_bool(osm.polyline_crosses_rect([Vector2(100, 100)], rect)).is_true()
 
 
 func test_way_center_is_average() -> void:

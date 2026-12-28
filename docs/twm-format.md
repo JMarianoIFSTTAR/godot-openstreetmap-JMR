@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 21          (TWM_VERSION)
+version u8  = 22          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -30,7 +30,12 @@ produced one bogus building per segment). v21 revalidates caches without
 changing the layout: way thinning never drops a ring's closing node,
 `add_building()` no longer mutates the shared member-way geometry, and ways
 that are members of a building multipolygon relation are no longer extruded as
-standalone buildings (they would fill their courtyard twice).
+standalone buildings (they would fill their courtyard twice). v22 revalidates
+caches without changing the layout: node positions are projected in double
+precision before being stored (the absolute fractional tile coordinate was
+quantized to float32 steps of ~2.4 m in `Vector2`, shifting nodes by up to ~1 m),
+and road/railway visibility is tested by segment-rectangle intersection so a line
+crossing a tile is converted even when every simplified vertex lies outside it.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,

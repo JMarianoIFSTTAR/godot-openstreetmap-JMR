@@ -433,3 +433,117 @@ func test_gen_twm_tagged_member_way_keeps_relation_hole_and_is_not_duplicated() 
 		file.get_float()
 	assert_int(file.get_16()).is_equal(0)
 	file.close()
+
+
+## Straight road crossing the whole tile at a constant latitude. The middle
+## vertex lies inside the tile but collinear simplification removes it, so
+## every kept vertex is outside: the road must still be converted because
+## its polyline crosses the tile.
+const CROSSING_ROAD_FIXTURE = """
+<osm>
+  <node id='1' lon='-0.002' lat='-0.0001'/>
+  <node id='2' lon='0.0016' lat='-0.0001'/>
+  <node id='3' lon='0.0065' lat='-0.0001'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='2'/><nd ref='3'/>
+    <tag k='highway' v='residential'/>
+  </way>
+</osm>
+"""
+
+
+func test_gen_twm_keeps_road_crossing_tile_without_vertex_inside() -> void:
+	var input = _write_fixture("crossing-road.osm", CROSSING_ROAD_FIXTURE)
+	var output = input.get_base_dir() + "/crossing-road.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.get_16()
+	file.get_8()
+	# No building, grassland, water, parking or sport record in this fixture.
+	for i in range(5):
+		assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_16()).is_equal(1)
+	file.get_8()
+	file.get_8()
+	file.get_8()
+	# Collinear simplification keeps only the two endpoints, both outside.
+	var point_count := file.get_16()
+	assert_int(point_count).is_equal(2)
+	var first := Vector2(file.get_float(), file.get_float())
+	var last := Vector2(file.get_float(), file.get_float())
+	assert_bool(first.x < 0.0).is_true()
+	assert_bool(last.x > osm.TILE_SIZE).is_true()
+	file.close()
+
+
+## Road whose polyline stays entirely west of the tile: must stay dropped.
+const OUTSIDE_ROAD_FIXTURE = """
+<osm>
+  <node id='1' lon='-0.002' lat='-0.0001'/>
+  <node id='2' lon='-0.001' lat='-0.0001'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='highway' v='residential'/>
+  </way>
+</osm>
+"""
+
+
+func test_gen_twm_drops_road_fully_outside_tile() -> void:
+	var input = _write_fixture("outside-road.osm", OUTSIDE_ROAD_FIXTURE)
+	var output = input.get_base_dir() + "/outside-road.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.get_16()
+	file.get_8()
+	for i in range(5):
+		assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_16()).is_equal(0)
+	file.close()
+
+
+## A tree node whose absolute fractional tile coordinate is not representable
+## in float32: the converted position must match the double-precision
+## projection instead of the quantized one (off by ~0.6 m with the old code).
+const PRECISION_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001234' lat='-0.0001234'><tag k='natural' v='tree'/></node>
+</osm>
+"""
+
+
+func test_gen_twm_node_positions_are_not_quantized() -> void:
+	var input = _write_fixture("precision.osm", PRECISION_FIXTURE)
+	var output = input.get_base_dir() + "/precision.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.get_16()
+	file.get_8()
+	# 12 empty sections precede the trees section: buildings, grassland,
+	# water, parking, sport, roads, railways, platforms, stations, halts,
+	# tram stops, catenary masts.
+	for i in range(12):
+		assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_16()).is_equal(1)
+	var tree_x := file.get_float()
+	var tree_y := file.get_float()
+	file.close()
+	var fx: Variant = 65536.0 * (0.0001234 / 360.0 + 0.5)
+	var a: Variant = -0.0001234 * PI / 180.0
+	var fy: Variant = 65536.0 * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
+	var expected_x: Variant = (fx - TILE_X) * osm.TILE_SIZE
+	var expected_y: Variant = (fy - TILE_Y) * osm.TILE_SIZE
+	assert_float(tree_x).is_equal_approx(expected_x, 0.01)
+	assert_float(tree_y).is_equal_approx(expected_y, 0.01)
