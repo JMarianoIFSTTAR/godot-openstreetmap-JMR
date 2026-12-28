@@ -1,0 +1,79 @@
+extends GdUnitTestSuite
+
+## Integration tests for osm.gen_twm() using temporary OSM XML fixtures.
+
+const TILE_X = 32768
+const TILE_Y = 32768
+
+const BUILDING_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001' lat='-0.0001'/>
+  <node id='2' lon='0.0002' lat='-0.0001'/>
+  <node id='3' lon='0.0002' lat='-0.0002'/>
+  <node id='4' lon='0.0001' lat='-0.0002'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='2'/><nd ref='3'/><nd ref='4'/><nd ref='1'/>
+    <tag k='building' v='yes'/><tag k='building:levels' v='2'/>
+  </way>
+  <way id='11'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='highway' v='residential'/><tag k='lanes' v='2'/>
+  </way>
+</osm>
+"""
+
+const MISSING_NODE_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001' lat='-0.0001'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='999'/>
+  </way>
+</osm>
+"""
+
+
+func _write_fixture(name: String, content: String) -> String:
+	var path = create_temp_dir("osm_conversion") + "/" + name
+	var file = FileAccess.open(path, FileAccess.WRITE)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return path
+	file.store_string(content)
+	file.close()
+	return path
+
+
+func _convert(input_path: String, output_path: String):
+	return osm.gen_twm(input_path, output_path, TILE_X, TILE_Y)
+
+
+func test_gen_twm_converts_building_fixture() -> void:
+	var input = _write_fixture("building.osm", BUILDING_FIXTURE)
+	var output = input.get_base_dir() + "/building.twm"
+	assert_bool(_convert(input, output)).is_true()
+	assert_bool(FileAccess.file_exists(output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	assert_int(file.get_16()).is_equal(osm.TWM_ID)
+	assert_int(file.get_8()).is_equal(osm.TWM_VERSION)
+	assert_int(file.get_16()).is_equal(1)
+	file.close()
+
+
+func test_gen_twm_skips_missing_node_references() -> void:
+	var input = _write_fixture("missing-node.osm", MISSING_NODE_FIXTURE)
+	var output = input.get_base_dir() + "/missing-node.twm"
+	assert_bool(_convert(input, output)).is_true()
+	assert_bool(FileAccess.file_exists(output)).is_true()
+
+
+func test_gen_twm_missing_input_reports_error() -> void:
+	var input = create_temp_dir("osm_conversion") + "/does-not-exist.osm"
+	var output = input.get_base_dir() + "/does-not-exist.twm"
+	await assert_error(
+		func(): _convert(input, output)
+	).is_push_error("Cannot open OSM file " + input)
+	assert_bool(not FileAccess.file_exists(output)).is_true()

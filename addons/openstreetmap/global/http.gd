@@ -1,14 +1,24 @@
 ## Serializes HTTP downloads through one `HTTPRequest` and invokes callbacks.
 ##
 ## Queue entries group a URL and destination with one or more callback actions.
-## Downloaded data is first written to `user://http_download`.
+## Downloaded data is first written to `download_buffer_path` (by default
+## `user://http_download`).
 extends HTTPRequest
 
 var queue = []
 var downloading = false
+var download_buffer_path = "user://http_download"
 
 func _ready():
 	request_completed.connect(_on_HTTPRequest_completed)
+
+
+func _request(url: String) -> Error:
+	return request(url)
+
+
+func _cancel_request() -> void:
+	cancel_request()
 
 ## Starts the next queued request when no download is active.
 ##
@@ -19,8 +29,8 @@ func process_queue():
 	if !downloading:
 		while !queue.is_empty():
 			var request = queue.front()
-			set_download_file("user://http_download")
-			if request(request.url) == RESULT_SUCCESS:
+			set_download_file(download_buffer_path)
+			if _request(request.url) == RESULT_SUCCESS:
 				downloading = true
 				print("Downloading "+request.file+" from "+request.url)
 				break
@@ -50,34 +60,58 @@ func download(url, file, object, method, args):
 
 ## Clears the entire queue and cancels the active request, if any.
 ##
-## Callback actions belonging to cleared queue entries are discarded. The
-## completion handler expects a nonempty queue, so a later completion can find
-## no entry to process.
+## Callback actions belonging to cleared queue entries are discarded. A late
+## completion is ignored when cancellation has already emptied the queue.
 func cancel():
 	queue.clear()
 	if downloading:
 		downloading = false
-		cancel_request()
+		_cancel_request()
+
+## Returns whether the temporary buffer exists and matches Content-Length when
+## that header is supplied. This detects missing and truncated downloads before
+## they can replace a destination file.
+func _buffer_is_complete(headers: Dictionary) -> bool:
+	if !FileAccess.file_exists(download_buffer_path):
+		return false
+	for key in headers:
+		if str(key).to_lower() == "content-length":
+			var file = FileAccess.open(download_buffer_path, FileAccess.READ)
+			if file == null:
+				return false
+			var actual_size = file.get_length()
+			file.close()
+			return actual_size == int(headers[key])
+	return true
+
 
 ## Completes the active queue entry and starts the next request.
 ##
-## The completed request is expected at the front of a nonempty queue. On a
-## successful HTTP result, attempts `DirAccess.rename_absolute()` and invokes
-## every registered action regardless of the rename result. On HTTP failure,
-## reports an error and skips the actions. The completed entry is then removed.
+## Completions received with an empty queue are ignored. On a successful HTTP
+## result, the buffer is validated and renamed before any callback is invoked.
+## HTTP, buffer and rename failures skip the actions. The completed entry is
+## then removed, unless the queue was already empty.
 ## [param result] HTTPRequest result code.
 ## [param response_code] HTTP response code; currently unused.
-## [param headers] Response headers; currently unused.
+## [param headers] Response headers; Content-Length is used for validation.
 ## [param body] Response body; unused because output is written to a file.
 func _on_HTTPRequest_completed(result, response_code, headers, body):
 	downloading = false
+	if queue.is_empty():
+		return
 	var request = queue.front()
 	if result == RESULT_SUCCESS:
-		DirAccess.rename_absolute("user://http_download", request.file)
-		print("Downloaded "+request.url)
-		for a in request.actions:
-			a.object.callv(a.method, a.args)
+		if not _buffer_is_complete(headers):
+			push_error("Invalid download buffer for " + request.url)
+		else:
+			var rename_result = DirAccess.rename_absolute(download_buffer_path, request.file)
+			if rename_result != OK:
+				push_error("Cannot rename download buffer for " + request.url)
+			else:
+				print("Downloaded " + request.url)
+				for a in request.actions:
+					a.object.callv(a.method, a.args)
 	else:
-		push_error("HTTP request for "+request.url+" failed")
+		push_error("HTTP request for " + request.url + " failed")
 	queue.pop_front()
 	process_queue()

@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## Headless tests for ground.gd material handling.
 
 const GROUND_SCRIPT = preload("res://addons/openstreetmap/ground.gd")
+const GROUND_SCENE = preload("res://addons/openstreetmap/ground.tscn")
 
 
 func _make_ground(material: Material):
@@ -39,4 +40,17 @@ func test_disabled_splatmap_leaves_material_unchanged() -> void:
 	ground.use_splatmap = false
 	ground.set_ground_texture(PlaceholderTexture2D.new())
 	assert_bool(material.albedo_texture == null).is_true()
+	ground.free()
+
+
+func test_ready_configures_plane_and_duplicates_material() -> void:
+	var ground = GROUND_SCENE.instantiate()
+	var material = StandardMaterial3D.new()
+	ground.set_surface_override_material(0, material)
+	add_child(ground)
+	await get_tree().process_frame
+
+	assert_float(ground.mesh.size.x).is_equal_approx(osm.TILE_SIZE + 0.1, 1e-3)
+	assert_float(ground.mesh.size.y).is_equal_approx(osm.TILE_SIZE + 0.1, 1e-3)
+	assert_bool(ground.get_surface_override_material(0) != material).is_true()
 	ground.free()

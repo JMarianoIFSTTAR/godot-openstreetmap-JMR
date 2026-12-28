@@ -70,3 +70,47 @@ func test_on_updated_assigns_generated_mesh() -> void:
 	buildings.on_updated(generated)
 	assert_bool(buildings.mesh == generated).is_true()
 	buildings.free()
+
+
+func _square() -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2),
+	])
+
+
+func _make_building():
+	var buildings = BUILDINGS_SCRIPT.new()
+	add_child(buildings)
+	await get_tree().process_frame
+	return buildings
+
+
+func test_update_data_builds_flat_building_without_mutating_polygon() -> void:
+	var buildings = await _make_building()
+	var polygon = _square()
+	buildings.building_wall_material = StandardMaterial3D.new()
+	buildings.building_roof_material = StandardMaterial3D.new()
+	buildings.update_data({"buildings": [{"height": 5, "points": polygon}]})
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool(buildings.mesh is ArrayMesh).is_true()
+	assert_int(buildings.mesh.get_surface_count()).is_equal(2)
+	assert_int(polygon.size()).is_equal(4)
+	buildings.free()
+
+
+func test_update_data_builds_convex_house_and_preserves_input() -> void:
+	var buildings = await _make_building()
+	var polygon = _square()
+	buildings.house_wall_material = StandardMaterial3D.new()
+	buildings.house_roof_material = StandardMaterial3D.new()
+	buildings.house_roof_angle = 45
+	buildings.update_data({"buildings": [{"height": 2, "points": polygon}]})
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool(buildings.mesh is ArrayMesh).is_true()
+	assert_int(buildings.mesh.get_surface_count()).is_equal(2)
+	assert_int(polygon.size()).is_equal(4)
+	buildings.free()

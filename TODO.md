@@ -5,10 +5,8 @@ Stable numbering: identifiers are kept on edit and new items take the next free 
 
 ## P1 — Runtime correctness
 
-- T2. Guard `_on_HTTPRequest_completed` against an empty queue in
-  `addons/openstreetmap/global/http.gd` (it dereferences `queue.front()`
-  unconditionally; `map.set_center`'s `http.cancel()` already reaches this
-  path when a download is in flight).
+- T2. Done: `_on_HTTPRequest_completed` ignores an empty queue;
+  `test_http.gd` covers cancellation followed by a late completion.
 - T5. Switch the tile download URL in `addons/openstreetmap/scripts/tile3d.gd`
   from `http://api.openstreetmap.org/api/0.6/map` to an HTTPS endpoint.
 - T6. Fix or remove the disabled save/`set_var` system in
@@ -31,18 +29,16 @@ Stable numbering: identifiers are kept on edit and new items take the next free 
 - T22. Restrict the worker thread in `addons/openstreetmap/global/background.gd`
   to CPU-only work and marshal tree-touching calls (`load_twm`) back to the
   scene thread before re-enabling `background.run` in `scripts/map.gd`.
-- T23. Skip `nd` references to nodes missing from the extract in `gen_twm`
-  (`addons/openstreetmap/global/osm.gd`) instead of indexing `nodes[ref]`
-  directly.
+- T23. Done: `gen_twm()` now skips `nd` references whose nodes are missing
+  from the extract (`addons/openstreetmap/global/osm.gd`) and has a regression
+  test in `testing/tests/test_osm_conversion.gd`.
 - T24. Parenthesize the combined `&&`/`||` tag conditions and drop the dead
   `if true || …` guards in `gen_twm` (`addons/openstreetmap/global/osm.gd`).
 - T25. Make `add_item()` (`addons/openstreetmap/global/osm.gd`) and
   `polygon_has_problems()` (`addons/openstreetmap/global/geometry.gd`)
   sub-quadratic (grid bucketing / AABB early exit).
-- T26. Harden the download-buffer rename in
-  `addons/openstreetmap/global/http.gd`
-  (`DirAccess.rename_absolute("user://http_download", …)`) against partial or
-  failed downloads.
+- T26. Done: `http.gd` validates buffer existence and `Content-Length`, checks
+  the rename result, and skips callbacks on invalid downloads.
 
 ## P3 — Broken assets and cleanup
 

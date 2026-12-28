@@ -67,12 +67,10 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **64/64 test cases passed, exit code 0** (test suites
-`test_geometry.gd`, `test_osm.gd`, `test_check_roof_holes.gd`,
-`test_background.gd`, `test_map.gd` and `test_objects.gd`). No test exercises
-network access or renders a scene.
-File-based tests use gdUnit4 temporary fixtures, so the run remains
-deterministic. The earlier run
+(`4.7.2.stable.official.ed1daf0bf`): **123/123 test cases passed, exit code 0**
+across 25 suites. No test requires external network access or renders a scene.
+File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
+overridden transport, so the run remains deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
 `addons/openstreetmap/global/geometry.gd` (`PackedInt32Array.remove` →
 `remove_at` in `triangulate_polygon`), which was fixed so the suite passes.
@@ -81,8 +79,9 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the complete list of all 107 test cases and
-[COVERAGE.md](COVERAGE.md) for the coverage matrix and prioritized gaps.
+See [TESTS.md](TESTS.md) for the complete list of all 123 test cases and
+[COVERAGE.md](COVERAGE.md) for the coverage matrix, measured LCOV snapshot, and
+prioritized gaps.
 
 - `tests/test_geometry.gd` — polygon helpers of the `geometry` autoload:
   `polygon_area`, `reverse_polygon`, `fix_polygon`, `polygon_has_problems`,
@@ -103,16 +102,50 @@ See [TESTS.md](TESTS.md) for the complete list of all 107 test cases and
   ordering, local-center forwarding, and hidden-tile grid reuse.
 - `tests/test_objects.gd` — transform reset, independent scene pools, pool
   bounds, and object-type data selection.
+- `tests/test_http.gd` — deterministic HTTP queue, callback, failure,
+  cancellation and download-buffer tests using an overridden transport and
+  temporary files.
+- `tests/test_game_state.gd` — in-memory values plus isolated `write()`, `read()`,
+  `reset()`, missing-file and write-failure persistence tests.
+- `tests/test_buildings.gd` — mesh helpers and flat/convex `update_data()` building
+  pipelines with input-polygon preservation checks.
+- `tests/test_ground.gd` — material handling and `_ready()` plane/material
+  duplication.
+- `tests/test_osm_conversion.gd` — complete OSM XML conversion, missing-node
+  references and missing-input errors using temporary fixtures.
 
 The geometry tests use only pure functions. The map and object tests use
 lightweight test doubles. The OSM, roof-hole and background tests use gdUnit4
-temporary files for serialization, XML validation and binary fixtures; no test
-exercises network access or renders a scene, so all suites are safe under
-`--headless`.
+temporary files for serialization, XML validation and binary fixtures. The HTTP
+tests use an overridden transport; no test requires external network access or
+renders a scene, so all suites are safe under `--headless`.
+
+## Line and branch coverage
+
+The local setup uses **gdUnit4 Coverage 1.0.1**, vendored in
+`addons/gdunit4_coverage/` and enabled in `project.godot`. A matching `gdcov`
+runner is required; use the plugin's Coverage Runner setup for Godot 4.7 rather
+than replacing the engine binary blindly.
+
+From the repository root, with `gdcov` on `PATH`:
+
+```bash
+gdcov --headless --path . -s -d --ignore-error-breaks \
+  res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://testing/tests/ \
+  -rd res://testing/results --ignoreHeadlessMode -- --gdunit4-coverage
+```
+
+The command writes `testing/results/coverage.lcov` and a JUnit/HTML report under
+`testing/results/`. These generated files are ignored by Git. The current
+measured snapshot and remaining gaps are documented in [COVERAGE.md](COVERAGE.md);
+the setup and rollout plan are in
+[`docs/drafts/line-branch-coverage.md`](../docs/drafts/line-branch-coverage.md).
 
 ## Conventions
 
 - Test files live in `tests/`, named `test_*.gd` with `class_name` +
   `extends GdUnitTestSuite` (see `testing/tests/test_geometry.gd`).
-- `testing/results/` contains gdUnit4 reports and is ignored by Git.
-- `testing/logs/` contains test logs and is ignored by Git.
+- `testing/results/` contains gdUnit4 reports and LCOV coverage exports; it is
+  ignored by Git.
+- `testing/logs/` contains test logs and is ignored by Git. The editor's older
+  `reports/` output directory is ignored as well.

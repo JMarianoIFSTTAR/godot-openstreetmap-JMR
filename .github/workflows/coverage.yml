@@ -1,0 +1,72 @@
+name: Coverage
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: gdUnit4 coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download gdcov runner
+        env:
+          GODOT_VERSION: "4.7.2-stable"
+          PLUGIN_REPO: "godot-gdunit-labs/gdUnit4-coverage"
+        run: |
+          asset="gdcov-${GODOT_VERSION}-linux-x86_64.zip"
+          base="https://github.com/${PLUGIN_REPO}/releases/download/gdcov-${GODOT_VERSION}"
+          mkdir -p gdcov-dl bin
+          curl -fsSL -o "gdcov-dl/$asset" "$base/$asset"
+          curl -fsSL -o gdcov-dl/SHA256SUMS "$base/SHA256SUMS"
+          (cd gdcov-dl && grep -F "$asset" SHA256SUMS | sha256sum -c -)
+          unzip -q "gdcov-dl/$asset" -d bin
+          chmod +x "bin/gdcov-${GODOT_VERSION}"
+
+      - name: Import project
+        run: |
+          "./bin/gdcov-4.7.2-stable" --headless --path . --import
+          test -f .godot/global_script_class_cache.cfg
+
+      - name: Run tests with coverage
+        run: |
+          mkdir -p testing/results
+          "./bin/gdcov-4.7.2-stable" --headless --path . \
+            -s -d --ignore-error-breaks \
+            res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://testing/tests/ \
+            -rd res://testing/results --ignoreHeadlessMode -- --gdunit4-coverage
+
+      - name: Locate LCOV tracefile
+        run: |
+          test -f testing/results/coverage.lcov
+          cp testing/results/coverage.lcov coverage.lcov
+
+      - name: Upload coverage tracefile
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage.lcov
+
+      - name: Generate coverage report
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4
+        with:
+          reports: coverage.lcov
+          targetdir: coverage-report
+          reporttypes: "MarkdownSummaryGithub"
+
+      - name: Add coverage to job summary
+        run: cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"

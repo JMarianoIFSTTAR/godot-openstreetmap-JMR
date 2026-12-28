@@ -48,4 +48,16 @@ environment/defaults/default_environment="res://default_env.tres"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/gdscript-linter/plugin.cfg")
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/gdscript-linter/plugin.cfg", "res://addons/gdunit4_coverage/plugin.cfg")
+
+[gdunit4]
+
+hooks/session_hooks=Dictionary[String, bool]({
+"res://addons/gdunit4_coverage/GdUnit4CoverageTestSessionHook.gd": true
+})
+
+[gdunit4_coverage]
+
+filter/include_paths=PackedStringArray("res://addons/openstreetmap/", "res://openstreetmap_demos/", "res://tools/")
+filter/exclude_paths=PackedStringArray("res://addons/gdUnit4/", "res://addons/gdscript-linter/", "res://addons/gdunit4_coverage/", "res://testing/tests/")
+export/lcov_path="res://testing/results/coverage.lcov"

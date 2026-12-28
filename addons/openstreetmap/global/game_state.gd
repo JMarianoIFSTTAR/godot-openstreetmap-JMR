@@ -4,7 +4,8 @@
 ## in-memory dictionary; call `write()` to persist those changes.
 extends Node
 
-const variables_file_name = "user://savedata.bin"
+## Configurable to allow isolated test fixtures; defaults to the real save path.
+var variables_file_name = "user://savedata.bin"
 @onready var savegame_key = null#"TW"+OS.get_unique_ID()
 var variables = { "Player/Position/X": 0.0, "Player/Position/Y": 0.0 }
 

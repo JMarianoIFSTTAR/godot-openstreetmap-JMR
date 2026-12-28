@@ -137,14 +137,16 @@ static func gen_twm(in_file, out_file, x, y):
 					role = parser.get_named_attribute_value("role")
 				})
 			elif name == "nd":
-				var node = nodes[parser.get_named_attribute_value("ref")]
-				if last_node == null || (node-last_node).length() > 2:
-					if last_node2 != null && abs((last_node - last_node2).angle_to(node-last_node)) < 0.1:
-						stack[stack.size()-2].nodes.pop_back()
-					else:
-						last_node2 = last_node
-					last_node = node
-					stack[stack.size()-2].nodes.append(node)
+				var ref = parser.get_named_attribute_value("ref")
+				if nodes.has(ref):
+					var node = nodes[ref]
+					if last_node == null || (node-last_node).length() > 2:
+						if last_node2 != null && abs((last_node - last_node2).angle_to(node-last_node)) < 0.1:
+							stack[stack.size()-2].nodes.pop_back()
+						else:
+							last_node2 = last_node
+						last_node = node
+						stack[stack.size()-2].nodes.append(node)
 			elif name == "tag":
 				var stack_size = stack.size()
 				var k = parser.get_named_attribute_value("k")

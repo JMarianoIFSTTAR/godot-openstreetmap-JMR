@@ -3,49 +3,64 @@
 ## Scope and method
 
 This is a static inventory of first-party GDScript files under
-`addons/openstreetmap/`, `openstreetmap_demos/` and `tools/`. Vendored gdUnit4
-and GDScript Linter files, and the test files themselves, are excluded.
+`addons/openstreetmap/`, `openstreetmap_demos/` and `tools/`. Vendored gdUnit4,
+GDScript Linter and gdUnit4 Coverage files, and the test files themselves, are
+excluded.
 
-This document does **not** claim line or branch coverage. It records whether a
-module has a dedicated test suite, is exercised only indirectly or partially,
-or has no dedicated test. Exact test names and counts are in
-[TESTS.md](TESTS.md).
+This document combines a static inventory with a measured LCOV snapshot. The
+inventory records whether a module has a dedicated test suite, is exercised only
+indirectly or partially, or has no dedicated test. Exact test names and counts
+are in [TESTS.md](TESTS.md).
 
 The last verified full run used Godot `4.7.2.stable.official.ed1daf0bf` and
-passed **107/107 test cases**, with `0 errors`, `0 failures`, and exit code `0`.
-Log: `testing/logs/tests.log`; XML reports: `testing/results/` (latest run).
-The tests do not use the network or render a scene. File-based tests use gdUnit4
-temporary fixtures; the real `user://savedata.bin` file is not touched.
+passed **123/123 test cases across 25 suites**, with `0 errors`, `0 failures`,
+and exit code `0`. Log: `testing/logs/tests.log`; XML reports:
+`testing/results/` (latest run). The tests do not use the network or render a
+scene. File-based tests use gdUnit4 temporary fixtures; the real
+`user://savedata.bin` file is not touched.
+
+A separate `gdcov` run with the same 123 tests produced this snapshot for the 40
+first-party files in scope:
+
+| Metric | Covered / total | Percent |
+|---|---:|---:|
+| Lines | 1509 / 2740 | 55.1% |
+| Branches | 275 / 680 | 40.4% |
+| Functions | 127 / 213 | 59.6% |
+
+The generated tracefile is `testing/results/coverage.lcov`; the earlier baseline
+is `testing/results/coverage-baseline.lcov` (52.8% lines, 38.2% branches). Both
+are ignored generated artifacts, not versioned fixtures.
 
 ## Summary
 
 | Coverage category | File count | Files |
 |---|---:|---|
-| Dedicated test suite | 23 | 22 addon scripts plus `tools/check_roof_holes.gd` |
-| Partial or indirect coverage | 2 | `tile3d.gd`, `http.gd` |
+| Dedicated test suite | 24 | 23 addon scripts plus `tools/check_roof_holes.gd` |
+| Partial or indirect coverage | 1 | `tile3d.gd` |
 | No dedicated test | 15 | 11 demo scripts and 4 remaining tools |
 | **Total** | **40** | |
 
 ## Detailed matrix for `addons/openstreetmap/`
 
 This breakdown covers the **24 first-party GDScript files** in the addon:
-**22** have dedicated suites and **2** have partial or indirect coverage. A
+**23** have dedicated suites and **1** has partial or indirect coverage. A
 dedicated suite does not imply complete behavioral or rendering coverage.
 
 | File | Coverage | Tests or exercise | Main remaining gap |
 |---|---|---|---|
-| `addons/openstreetmap/buildings.gd` | Dedicated | 5 tests in `test_buildings.gd` | Full `update_data()` building/roof pipeline and deferred scene integration remain. |
+| `addons/openstreetmap/buildings.gd` | Dedicated | 7 tests in `test_buildings.gd` | Deferred scene integration and additional roof/wall edge cases remain; flat and convex `update_data()` paths are covered. |
 | `addons/openstreetmap/collider.gd` | Dedicated | 1 test in `test_collider.gd` | Actual per-building wall height and disabled ground/walls paths remain; see issue #10. |
 | `addons/openstreetmap/details.gd` | Dedicated | 4 tests in `test_details.gd` | Particle rendering and `condition_mask` behavior remain. |
 | `addons/openstreetmap/draw_ground.gd` | Dedicated | 1 test in `test_draw_ground.gd` | Actual `_draw()` and SubViewport splatmap capture remain. |
 | `addons/openstreetmap/global/background.gd` | Dedicated | 2 integration tests in `test_background.gd` | FIFO with multiple actions, errors and shutdown remain. |
 | `addons/openstreetmap/global/factory.gd` | Dedicated | 3 tests in `test_factory.gd` | The `newnew()` early-return edge case when the pool is larger than requested remains. |
-| `addons/openstreetmap/global/game_state.gd` | Dedicated | 2 in-memory tests in `test_game_state.gd` | `read()`, `write()` and `reset()` persistence need an isolated save path. |
+| `addons/openstreetmap/global/game_state.gd` | Dedicated | 5 tests in `test_game_state.gd` | Corrupt save data and real user-data integration remain; persistence tests use isolated paths. |
 | `addons/openstreetmap/global/geometry.gd` | Dedicated | 24 tests in `test_geometry.gd` | Complex straight skeletons and additional edge cases remain. |
-| `addons/openstreetmap/global/http.gd` | Partial / indirect | Idle `cancel()` through map recentering in `test_map.gd` | Queueing, callbacks, failures, coalescing and active cancellation remain; see issues #2 and #15. |
+| `addons/openstreetmap/global/http.gd` | Dedicated | 7 tests in `test_http.gd` | Native HTTPRequest integration, redirects, response codes and chunked transfers remain. |
 | `addons/openstreetmap/global/meshes.gd` | Dedicated | 5 tests in `test_meshes.gd` | Wall/roof edge cases and full renderer integration remain. |
-| `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`; indirect `gen_twm()` conversion in `test_background.gd` | Complete XML fixtures and missing-node handling remain; see issue #12. |
-| `addons/openstreetmap/ground.gd` | Dedicated | 3 tests in `test_ground.gd` | `_ready()` transform/material duplication and generated-texture integration remain. |
+| `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`, 3 conversion tests in `test_osm_conversion.gd`, and indirect coverage in `test_background.gd` | Complete XML fixtures for relations and additional feature categories remain; missing-node handling has a regression test. |
+| `addons/openstreetmap/ground.gd` | Dedicated | 4 tests in `test_ground.gd` | Generated-texture integration remains; `_ready()` plane setup and material duplication are covered. |
 | `addons/openstreetmap/multi_mesh.gd` | Dedicated | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test; headless Godot returns identity transforms. |
 | `addons/openstreetmap/objects.gd` | Dedicated | 3 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain. |
 | `addons/openstreetmap/roads_poly.gd` | Dedicated | 3 tests in `test_roads_poly.gd` | Full `update_data()` integration and ring-smoothing limitations remain. |
@@ -59,6 +74,21 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | `addons/openstreetmap/tools/skeleton_test.gd` | Dedicated | 1 test in `test_skeleton_test.gd` | Actual `_draw()` skeleton visualization remains. |
 | `addons/openstreetmap/zones_poly.gd` | Dedicated | 2 tests in `test_zones_poly.gd` | Fallback materials and malformed parallel arrays remain. |
 
+## Measured LCOV snapshot
+
+These per-file values come from the same 123-test `gdcov` run as the global
+snapshot above. They are a snapshot, not targets.
+
+| File | Lines covered | Branches covered |
+|---|---:|---:|
+| `addons/openstreetmap/global/game_state.gd` | 24 / 24 (100%) | 6 / 6 (100%) |
+| `addons/openstreetmap/buildings.gd` | 83 / 94 (88.3%) | 9 / 14 (64.3%) |
+| `addons/openstreetmap/ground.gd` | 15 / 15 (100%) | 7 / 10 (70.0%) |
+| `addons/openstreetmap/global/osm.gd` | 223 / 313 (71.2%) | 77 / 157 (49.0%) |
+| `addons/openstreetmap/draw_ground.gd` | 4 / 71 (5.6%) | 0 / 25 (0.0%) |
+| `addons/openstreetmap/scripts/tile3d.gd` | 87 / 159 (54.7%) | 11 / 28 (39.3%) |
+| `addons/openstreetmap/scripts/map.gd` | 43 / 70 (61.4%) | 5 / 12 (41.7%) |
+
 ## Other first-party scripts
 
 | Module | Tests | Assessment and main gaps |
@@ -69,17 +99,20 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 
 ## Prioritized gaps
 
-1. **Complete tile pipeline:** test `tile3d.gd` with real renderer children and
+1. **Complete the drawing and tile pipelines:** exercise `draw_ground.gd` drawing
+   and `tile3d.gd` with real renderer children, plus
    `map.generate_ground_texture()` using a controlled viewport or test double.
-2. **HTTP queue:** test `http.gd` with a fake or local transport, covering
-   callbacks, failures, coalescing and active cancellation without external
-   network access.
-3. **OSM and rendering integration:** add complete `osm.gen_twm()` XML fixtures,
-   then exercise the polygon/ground renderers with deterministic geometries and
-   a renderer-capable test environment.
-4. **Persistence and smoke tests:** use an isolated save path for `game_state.gd`,
-   and cover demo entry points and conversion/diagnostic tools, especially
-   `convert_twm.gd` and `capture_city.gd`.
+2. **HTTP integration:** exercise native `HTTPRequest` against a local server
+   for redirects, response codes and chunked transfers; deterministic queue
+   tests use a fake transport.
+3. **Complete OSM and map fixtures:** add relation and other feature-category
+   XML fixtures, then exercise the remaining map and polygon/ground renderer
+   paths with deterministic geometries.
+4. **Renderer-capable and smoke tests:** check MultiMesh transforms, SubViewport
+   capture, shaders, GPU particles and visual output separately, and cover demo
+   entry points and conversion/diagnostic tools such as `convert_twm.gd` and
+   `capture_city.gd`. Persistence now has isolated-path tests and is no longer
+   the first priority.
 
 ## Appendix: files without dedicated tests
 

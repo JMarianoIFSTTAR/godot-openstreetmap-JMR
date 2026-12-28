@@ -13,38 +13,40 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**107/107 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
-is `testing/logs/tests.log`. The tests do not use the network or
-render a scene; file-based tests use gdUnit4 temporary fixtures.
+**123/123 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
+code `0`. The log is `testing/logs/tests.log`. The tests do not require external
+network access or render a scene; file-based tests use gdUnit4 temporary fixtures.
 
 ## Summary
 
 | Suite | Test cases |
 |---|---:|
 | `test_background.gd` | 2 |
-| `test_buildings.gd` | 5 |
+| `test_buildings.gd` | 7 |
 | `test_check_roof_holes.gd` | 7 |
 | `test_collider.gd` | 1 |
 | `test_details.gd` | 4 |
 | `test_draw_ground.gd` | 1 |
 | `test_factory.gd` | 3 |
-| `test_game_state.gd` | 2 |
+| `test_game_state.gd` | 5 |
 | `test_geometry.gd` | 24 |
-| `test_ground.gd` | 3 |
+| `test_ground.gd` | 4 |
 | `test_ground_details.gd` | 2 |
 | `test_house.gd` | 2 |
+| `test_http.gd` | 7 |
 | `test_map.gd` | 5 |
 | `test_map2polygons.gd` | 1 |
 | `test_meshes.gd` | 5 |
 | `test_multi_mesh.gd` | 3 |
 | `test_objects.gd` | 3 |
 | `test_osm.gd` | 23 |
+| `test_osm_conversion.gd` | 3 |
 | `test_polygon_clamp_test.gd` | 2 |
 | `test_render_ground.gd` | 3 |
 | `test_roads_poly.gd` | 3 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **107** |
+| **Total** | **123** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -103,6 +105,14 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | 22 | `test_is_valid_accepts_osm_xml()` | Valid OSM XML is accepted. |
 | 23 | `test_is_valid_returns_false_for_missing_file()` | A missing OSM file is rejected. |
 
+## `test_osm_conversion.gd` — 3 tests
+
+| # | Test case | Purpose |
+|---:|---|---|
+| 1 | `test_gen_twm_converts_building_fixture()` | A complete building/road XML fixture is converted to a TWM file with the expected header. |
+| 2 | `test_gen_twm_skips_missing_node_references()` | A way referencing an absent node does not abort conversion. |
+| 3 | `test_gen_twm_missing_input_reports_error()` | A missing input file reports an error and creates no output. |
+
 ## `test_check_roof_holes.gd` — 7 tests
 
 | # | Test case | Purpose |
@@ -145,7 +155,7 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 These suites cover the previously untested scripts under `addons/openstreetmap/`.
 Test names are written exactly as they appear in the GDScript sources.
 
-### `test_buildings.gd` — 5 tests
+### `test_buildings.gd` — 7 tests
 
 | # | Test case |
 |---:|---|
@@ -154,6 +164,8 @@ Test names are written exactly as they appear in the GDScript sources.
 | 3 | `test_add_primitive_creates_surface_with_constant_indexed_arrays()` |
 | 4 | `test_add_primitive_ignores_empty_vertices()` |
 | 5 | `test_on_updated_assigns_generated_mesh()` |
+| 6 | `test_update_data_builds_flat_building_without_mutating_polygon()` |
+| 7 | `test_update_data_builds_convex_house_and_preserves_input()` |
 
 ### `test_collider.gd` — 1 test
 
@@ -184,20 +196,24 @@ Test names are written exactly as they appear in the GDScript sources.
 | 2 | `test_newnew_consumes_pool_and_instantiates_remainder()` |
 | 3 | `test_newnew_zero_count_matches_single_creation()` |
 
-### `test_game_state.gd` — 2 tests
+### `test_game_state.gd` — 5 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_get_var_returns_stored_value_and_default()` |
 | 2 | `test_set_var_updates_only_the_in_memory_dictionary()` |
+| 3 | `test_write_read_and_reset_round_trip()` |
+| 4 | `test_read_missing_file_keeps_current_values()` |
+| 5 | `test_write_failure_keeps_in_memory_values()` |
 
-### `test_ground.gd` — 3 tests
+### `test_ground.gd` — 4 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_standard_material_receives_ground_texture()` |
 | 2 | `test_shader_material_receives_splatmap_parameter()` |
 | 3 | `test_disabled_splatmap_leaves_material_unchanged()` |
+| 4 | `test_ready_configures_plane_and_duplicates_material()` |
 
 ### `test_ground_details.gd` — 2 tests
 
@@ -272,3 +288,15 @@ Test names are written exactly as they appear in the GDScript sources.
 |---:|---|
 | 1 | `test_grass_polygons_create_a_mesh_surface()` |
 | 2 | `test_sport_polygons_are_grouped_by_surface_id()` |
+
+### `test_http.gd` — 7 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_download_serializes_and_coalesces_requests()` |
+| 2 | `test_request_start_failure_discards_entry_and_continues()` |
+| 3 | `test_http_failure_skips_callbacks_and_continues()` |
+| 4 | `test_cancel_then_late_completion_is_safe()` |
+| 5 | `test_missing_buffer_is_not_renamed_or_callback()` |
+| 6 | `test_truncated_buffer_is_not_renamed_or_callback()` |
+| 7 | `test_rename_failure_skips_callbacks()` |
