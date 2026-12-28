@@ -13,8 +13,8 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**57/57 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
-is `testing/logs/t18-tests-final.log`. The tests do not use the network or
+**58/58 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
+is `testing/logs/t19-tests-final.log`. The tests do not use the network or
 render a scene; file-based tests use gdUnit4 temporary fixtures.
 
 ## Summary
@@ -26,7 +26,8 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | `test_check_roof_holes.gd` | 7 |
 | `test_background.gd` | 2 |
 | `test_map.gd` | 1 |
-| **Total** | **57** |
+| `test_objects.gd` | 1 |
+| **Total** | **58** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -109,3 +110,9 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_tile_distance_handles_negative_offsets()` | Squared tile distances and ordering work for negative offsets without NaN. |
+
+## `test_objects.gd` — 1 test
+
+| # | Test case | Purpose |
+|---:|---|---|
+| 1 | `test_reused_instances_reset_transform_and_bound_pool()` | Reused instances reset position, rotation and scale; unused pool entries are freed. |

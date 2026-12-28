@@ -80,10 +80,10 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **57/57 test cases passed, exit code 0** (test suites
+(`4.7.2.stable.official.ed1daf0bf`): **58/58 test cases passed, exit code 0** (test suites
 `test_geometry.gd`, `test_osm.gd`, `test_check_roof_holes.gd`,
-`test_background.gd` and `test_map.gd`). No test exercises network access or
-renders a scene.
+`test_background.gd`, `test_map.gd` and `test_objects.gd`). No test exercises
+network access or renders a scene.
 File-based tests use gdUnit4 temporary fixtures, so the run remains
 deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
@@ -111,11 +111,13 @@ The project target is Godot 4.7.2.
   request are updated on the main thread.
 - `tests/test_map.gd` — squared-distance tile ordering, including negative
   offsets that previously produced NaN.
+- `tests/test_objects.gd` — pooled object transform reset and pool bounds.
 
-The geometry and map tests use only pure functions. The OSM, roof-hole and
-background tests use gdUnit4 temporary files for serialization, XML validation
-and binary fixtures; no test exercises network access or renders a scene, so
-all suites are safe under `--headless`.
+The geometry and map tests use only pure functions. The object tests use
+lightweight scene instances. The OSM, roof-hole and background tests use
+gdUnit4 temporary files for serialization, XML validation and binary fixtures;
+no test exercises network access or renders a scene, so all suites are safe
+under `--headless`.
 
 ## Conventions
 

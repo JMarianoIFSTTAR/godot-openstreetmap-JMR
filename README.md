@@ -53,7 +53,7 @@
   scene renders the splatmap ground with its `VehicleBody3D` physics, and the
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
-- The gdUnit4 headless suite passes (57/57 test cases under Godot 4.7.2).
+- The gdUnit4 headless suite passes (58/58 test cases under Godot 4.7.2).
 - Notable leftovers: plain-HTTP OSM download, a disabled save system
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
