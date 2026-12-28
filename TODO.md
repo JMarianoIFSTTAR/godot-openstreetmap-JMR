@@ -21,8 +21,9 @@ Stable numbering: identifiers are kept on edit and new items take the next free 
 - T20. Build the wall triangle strip in `Walls.add()`
   (`addons/openstreetmap/global/meshes.gd`) from a local copy instead of
   appending the closing vertex to the caller's polygon.
-- T21. Extrude the collision walls in `addons/openstreetmap/collider.gd` at
-  the building's actual height instead of a fixed 10 m.
+- T21. Done: `buildings.gd` records each final wall height as
+  `collision_height`; `collider.gd` uses it after the renderer update, with an
+  isolated-data fallback and regression coverage in `test_collider.gd`.
 
 ## P2 — Robustness and performance
 

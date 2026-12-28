@@ -1,6 +1,6 @@
 # Improving line and branch coverage for headless tests
 
-Status: in progress — local tooling and initial tests implemented; CI not yet run
+Status: in progress — coverage tooling implemented; T21 changes are pending CI
 
 ## Purpose
 
@@ -127,20 +127,19 @@ Isolated persistence tests for `game_state.gd` are already implemented.
   SHA256 checksum was verified.
 - The initial LCOV baseline was **1446/2737 lines (52.8%)**, **259/678 branches
   (38.2%)**, and **123/213 functions (57.7%)**.
-- The current 123-test run measures **1509/2740 lines (55.1%)**,
-  **275/680 branches (40.4%)**, and **127/213 functions (59.6%)**. Both standard
+- The current 124-test run measures **1529/2761 lines (55.4%)**,
+  **279/686 branches (40.7%)**, and **129/215 functions (60.0%)**. Both standard
   and coverage runs pass with exit code 0.
-- New tests cover isolated persistence, flat/convex buildings, ground readiness,
-  deterministic HTTP queue behavior, and OSM conversion error paths.
+- New tests cover isolated persistence, flat/convex buildings, renderer-computed
+  collision heights, ground readiness, deterministic HTTP queue behavior, and
+  OSM conversion error paths.
 - `.github/workflows/coverage.yml` downloads and checksum-verifies the matching
   runner, runs the verified headless coverage command, uploads LCOV, and
-  generates a Markdown summary. Its YAML was parsed locally; the GitHub Actions
-  job has not run yet.
+  generates a Markdown summary. The workflow passed in GitHub Actions for commit
+  `600974c`; the T21 changes have not run in CI yet.
 
 ## Remaining work
 
-- Keep `addons/gdunit4_coverage/` in the next commit: `project.godot` and the CI
-  workflow require it in a fresh checkout.
-- Run the coverage workflow in GitHub Actions and inspect the uploaded report.
+- Run the coverage workflow for the T21 changes and inspect the uploaded report.
 - Add the remaining high-value line/branch tests listed above, especially
   native HTTP integration, `draw_ground.gd`, and `tile3d.gd`.

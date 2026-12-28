@@ -8,7 +8,8 @@
 ## Buildings with `height < 4` storeys are treated as houses and may receive a
 ## sloped roof (straight-skeleton or convex fan) depending on footprint convexity;
 ## taller buildings get flat roofs. Wall and roof geometry is produced by the
-## builder classes in `global/meshes.gd`.
+## builder classes in `global/meshes.gd`. The final wall height is also stored
+## as `collision_height` on each building record for the collider renderer.
 extends MeshInstance3D
 
 ## Height in world units of one storey for large buildings (flat-roofed).
@@ -57,6 +58,7 @@ func update_data(data):
 		var color = hsv2rgb(hue, 0.1, 1)
 		var roofs = null
 		var flat_roof = true
+		var wall_height
 		var is_convex = geometry.polygon_is_convex(polygon)
 		if height < 4:
 			if false:
@@ -74,14 +76,18 @@ func update_data(data):
 				var roof_type = house_roofs
 				if is_convex:
 					roof_type = house_convex_roofs
-				if roof_type.add(polygon, house_level_height*height, house_roof_angle, color):
-					house_walls.add(polygon, color, house_level_height*height, 0.5, height, 0.25)
+				wall_height = house_level_height * height
+				if roof_type.add(polygon, wall_height, house_roof_angle, color):
+					house_walls.add(polygon, color, wall_height, 0.5, height, 0.25)
+					b["collision_height"] = wall_height
 					flat_roof = false
 				else:
 					height = max(1, int(height * 0.7))
 		if flat_roof:
-			flat_roofs.add(polygon, building_level_height*height)
-			building_walls.add(polygon, color, building_level_height*height, 0.5, height, 0.25)
+			wall_height = building_level_height * height
+			flat_roofs.add(polygon, wall_height)
+			building_walls.add(polygon, color, wall_height, 0.5, height, 0.25)
+			b["collision_height"] = wall_height
 	building_walls.add_to_mesh(generated_mesh, building_wall_material)
 	flat_roofs.add_to_mesh(generated_mesh, building_roof_material)
 	house_walls.add_to_mesh(generated_mesh, house_wall_material)

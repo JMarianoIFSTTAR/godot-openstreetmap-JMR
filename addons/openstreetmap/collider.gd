@@ -2,8 +2,8 @@
 ##
 ## Configures the child CollisionShape3D nodes named `Ground` and `Walls` supplied
 ## by `collider.tscn`: a ground BoxShape3D and building wall ConcavePolygonShape3D.
-## Wall faces are extruded to a fixed height of 10 world units regardless of the
-## visual building height.
+## Wall faces use the renderer-provided `collision_height` for each building so
+## they follow the visual building height.
 extends StaticBody3D
 
 ## Whether to create the ground collision box in `_ready`.
@@ -21,23 +21,45 @@ func _ready():
 ## Builds wall collision faces from building footprints in the tile data.
 ##
 ## `data.buildings` entries provide `points` (PackedVector2Array footprint in
-## tile-local world units). Each polygon edge becomes two vertical triangles
-## spanning Y=0 to Y=10, assigned to the `$Walls` ConcavePolygonShape3D.
+## tile-local world units) and may provide `collision_height` in world units,
+## computed by `buildings.gd`. Updates are deferred so a sibling renderer can
+## provide the final value before the collision shape is built. The fallback
+## converts storeys with `osm.STOREY_HEIGHT_M`.
+var pending_data = null
+var update_pending = false
+
 func update_data(data):
 	if walls:
-		var faces = PackedVector3Array()
-		for b in data.buildings:
-			var polygon = b.points
-			var point_count = polygon.size()
-			for j in range(point_count):
-				var p1 = polygon[point_count-1 if j == 0 else j-1]
-				var p2 = polygon[j]
-				faces.append(Vector3(p1.x, 0, p1.y))
-				faces.append(Vector3(p1.x, 10, p1.y))
-				faces.append(Vector3(p2.x, 0, p2.y))
-				faces.append(Vector3(p1.x, 10, p1.y))
-				faces.append(Vector3(p2.x, 10, p2.y))
-				faces.append(Vector3(p2.x, 0, p2.y))
-		var shape = ConcavePolygonShape3D.new()
-		shape.set_faces(faces)
-		$Walls.shape = shape
+		pending_data = data
+		if not update_pending:
+			update_pending = true
+			call_deferred("_update_pending_faces")
+
+func _update_pending_faces():
+	if not update_pending:
+		return
+	update_pending = false
+	_update_faces(pending_data)
+
+func _update_faces(data):
+	var faces = PackedVector3Array()
+	for b in data.buildings:
+		var polygon = b.points
+		var height
+		if b.has("collision_height"):
+			height = b.collision_height
+		else:
+			height = b.height * osm.STOREY_HEIGHT_M
+		var point_count = polygon.size()
+		for j in range(point_count):
+			var p1 = polygon[point_count-1 if j == 0 else j-1]
+			var p2 = polygon[j]
+			faces.append(Vector3(p1.x, 0, p1.y))
+			faces.append(Vector3(p1.x, height, p1.y))
+			faces.append(Vector3(p2.x, 0, p2.y))
+			faces.append(Vector3(p1.x, height, p1.y))
+			faces.append(Vector3(p2.x, height, p2.y))
+			faces.append(Vector3(p2.x, 0, p2.y))
+	var shape = ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	$Walls.shape = shape

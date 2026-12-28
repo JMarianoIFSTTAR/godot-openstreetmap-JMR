@@ -164,6 +164,7 @@ on the ground:
 
 - **ground**: a box (`BoxShape3D`) covering the tile, top at y = 0
   (extents `0.5·TILE_SIZE` × 1 × `0.5·TILE_SIZE`, positioned at y = −1);
-- **walls**: a `ConcavePolygonShape3D` built from every building footprint,
-  extruded to height 10 — lets vehicles/chars collide with buildings;
+- **walls**: a `ConcavePolygonShape3D` built from every building footprint and
+  extruded to its final renderer-computed `collision_height` — lets
+  vehicles/chars collide with buildings at their actual wall height;
 - exports `ground` / `walls` to enable either part.

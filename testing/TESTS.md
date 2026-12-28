@@ -13,7 +13,7 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**123/123 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
+**124/124 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
 code `0`. The log is `testing/logs/tests.log`. The tests do not require external
 network access or render a scene; file-based tests use gdUnit4 temporary fixtures.
 
@@ -24,7 +24,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_background.gd` | 2 |
 | `test_buildings.gd` | 7 |
 | `test_check_roof_holes.gd` | 7 |
-| `test_collider.gd` | 1 |
+| `test_collider.gd` | 2 |
 | `test_details.gd` | 4 |
 | `test_draw_ground.gd` | 1 |
 | `test_factory.gd` | 3 |
@@ -46,7 +46,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_roads_poly.gd` | 3 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **123** |
+| **Total** | **124** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -167,11 +167,12 @@ Test names are written exactly as they appear in the GDScript sources.
 | 6 | `test_update_data_builds_flat_building_without_mutating_polygon()` |
 | 7 | `test_update_data_builds_convex_house_and_preserves_input()` |
 
-### `test_collider.gd` — 1 test
+### `test_collider.gd` — 2 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_ready_creates_ground_shape_and_update_creates_wall_faces()` |
+| 2 | `test_collider_uses_heights_computed_by_buildings_renderer()` |
 
 ### `test_details.gd` — 4 tests
 

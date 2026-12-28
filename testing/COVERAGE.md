@@ -13,20 +13,20 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run used Godot `4.7.2.stable.official.ed1daf0bf` and
-passed **123/123 test cases across 25 suites**, with `0 errors`, `0 failures`,
+passed **124/124 test cases across 25 suites**, with `0 errors`, `0 failures`,
 and exit code `0`. Log: `testing/logs/tests.log`; XML reports:
 `testing/results/` (latest run). The tests do not use the network or render a
 scene. File-based tests use gdUnit4 temporary fixtures; the real
 `user://savedata.bin` file is not touched.
 
-A separate `gdcov` run with the same 123 tests produced this snapshot for the 40
+A separate `gdcov` run with the same 124 tests produced this snapshot for the 40
 first-party files in scope:
 
 | Metric | Covered / total | Percent |
 |---|---:|---:|
-| Lines | 1509 / 2740 | 55.1% |
-| Branches | 275 / 680 | 40.4% |
-| Functions | 127 / 213 | 59.6% |
+| Lines | 1529 / 2761 | 55.4% |
+| Branches | 279 / 686 | 40.7% |
+| Functions | 129 / 215 | 60.0% |
 
 The generated tracefile is `testing/results/coverage.lcov`; the earlier baseline
 is `testing/results/coverage-baseline.lcov` (52.8% lines, 38.2% branches). Both
@@ -50,7 +50,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | File | Coverage | Tests or exercise | Main remaining gap |
 |---|---|---|---|
 | `addons/openstreetmap/buildings.gd` | Dedicated | 7 tests in `test_buildings.gd` | Deferred scene integration and additional roof/wall edge cases remain; flat and convex `update_data()` paths are covered. |
-| `addons/openstreetmap/collider.gd` | Dedicated | 1 test in `test_collider.gd` | Actual per-building wall height and disabled ground/walls paths remain; see issue #10. |
+| `addons/openstreetmap/collider.gd` | Dedicated | 2 tests in `test_collider.gd` | Disabled ground/walls paths and real physics queries remain; renderer-computed wall heights are covered. |
 | `addons/openstreetmap/details.gd` | Dedicated | 4 tests in `test_details.gd` | Particle rendering and `condition_mask` behavior remain. |
 | `addons/openstreetmap/draw_ground.gd` | Dedicated | 1 test in `test_draw_ground.gd` | Actual `_draw()` and SubViewport splatmap capture remain. |
 | `addons/openstreetmap/global/background.gd` | Dedicated | 2 integration tests in `test_background.gd` | FIFO with multiple actions, errors and shutdown remain. |
@@ -76,13 +76,14 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 
 ## Measured LCOV snapshot
 
-These per-file values come from the same 123-test `gdcov` run as the global
+These per-file values come from the same 124-test `gdcov` run as the global
 snapshot above. They are a snapshot, not targets.
 
 | File | Lines covered | Branches covered |
 |---|---:|---:|
 | `addons/openstreetmap/global/game_state.gd` | 24 / 24 (100%) | 6 / 6 (100%) |
-| `addons/openstreetmap/buildings.gd` | 83 / 94 (88.3%) | 9 / 14 (64.3%) |
+| `addons/openstreetmap/buildings.gd` | 88 / 99 (88.9%) | 9 / 14 (64.3%) |
+| `addons/openstreetmap/collider.gd` | 41 / 42 (97.6%) | 6 / 10 (60.0%) |
 | `addons/openstreetmap/ground.gd` | 15 / 15 (100%) | 7 / 10 (70.0%) |
 | `addons/openstreetmap/global/osm.gd` | 223 / 313 (71.2%) | 77 / 157 (49.0%) |
 | `addons/openstreetmap/draw_ground.gd` | 4 / 71 (5.6%) | 0 / 25 (0.0%) |

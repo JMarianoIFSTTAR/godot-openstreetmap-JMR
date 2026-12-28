@@ -67,7 +67,7 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **123/123 test cases passed, exit code 0**
+(`4.7.2.stable.official.ed1daf0bf`): **124/124 test cases passed, exit code 0**
 across 25 suites. No test requires external network access or renders a scene.
 File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
 overridden transport, so the run remains deterministic. The earlier run
@@ -79,7 +79,7 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the complete list of all 123 test cases and
+See [TESTS.md](TESTS.md) for the complete list of all 124 test cases and
 [COVERAGE.md](COVERAGE.md) for the coverage matrix, measured LCOV snapshot, and
 prioritized gaps.
 
