@@ -76,3 +76,37 @@ func test_normal_road_geometry_is_unchanged() -> void:
 		assert_float(geometry.polygons[0][i].x).is_equal_approx(expected[i].x, 1e-6)
 		assert_float(geometry.polygons[0][i].y).is_equal_approx(expected[i].y, 1e-6)
 	renderer.free()
+
+
+func test_draw_accepts_all_area_layers_and_sport_surfaces() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(64, 64)
+	_viewports.append(viewport)
+	add_child(viewport)
+	var renderer = DRAW_GROUND_SCRIPT.new()
+	viewport.add_child(renderer)
+	var polygon := PackedVector2Array([
+		Vector2(1, 1),
+		Vector2(10, 1),
+		Vector2(10, 10),
+		Vector2(1, 10),
+	])
+	var data := {
+		"water": [polygon],
+		"grass": [polygon],
+		"parking": [polygon],
+		"sport": [polygon, polygon, polygon, polygon, polygon],
+		"sport_surface": [
+			osm.SURFACE_CLAY,
+			osm.SURFACE_ACRYLIC,
+			osm.SURFACE_ASPHALT,
+			osm.SURFACE_ARTIFICIAL_TURF,
+			osm.SURFACE_GRASS,
+		],
+		"buildings": [{"points": polygon}],
+		"roads": [],
+	}
+	renderer.set_data(data)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(renderer.data == data).is_true()

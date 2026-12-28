@@ -30,15 +30,33 @@ func _draw():
 	draw_rect(Rect2(0, 0, osm.TILE_SIZE, osm.TILE_SIZE), Color(0, 0, 0))
 	if data == null:
 		return
+	_draw_water(empty_vec2_array)
+	_draw_grass(empty_vec2_array)
+	_draw_parking(empty_vec2_array)
+	_draw_sport(empty_vec2_array)
+	_draw_buildings(empty_vec2_array)
+	_draw_roads(empty_vec2_array)
+
+
+func _draw_water(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("water"):
 		for w in data.water:
 			draw_colored_polygon(w, Color(0.667, 0.827, 0.875), empty_vec2_array, null) # Careful: antialiasing
+
+
+func _draw_grass(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("grass"):
 		for g in data.grass:
-			draw_colored_polygon(g, Color(0, 1, 0), empty_vec2_array, null) # Careful: antialiasing 
+			draw_colored_polygon(g, Color(0, 1, 0), empty_vec2_array, null) # Careful: antialiasing
+
+
+func _draw_parking(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("parking"):
 		for p in data.parking:
 			draw_colored_polygon(p, Color(0.72, 0.72, 0.74), empty_vec2_array, null) # Careful: antialiasing
+
+
+func _draw_sport(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("sport"):
 		for i in range(data.sport.size()):
 			var s: Variant = data.sport[i]
@@ -56,9 +74,15 @@ func _draw():
 					osm.SURFACE_GRASS:
 						col = Color(0.3, 0.7, 0.3)
 			draw_colored_polygon(s, col, empty_vec2_array, null) # Careful: antialiasing
+
+
+func _draw_buildings(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("buildings"):
 		for g in data.buildings:
-			draw_colored_polygon(g.points, Color(0, 0, 0), empty_vec2_array, null) # Careful: antialiasing 
+			draw_colored_polygon(g.points, Color(0, 0, 0), empty_vec2_array, null) # Careful: antialiasing
+
+
+func _draw_roads(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("roads"):
 		for r in data.roads:
 			var geometry := build_road_geometry(r)

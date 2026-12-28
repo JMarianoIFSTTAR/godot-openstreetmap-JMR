@@ -20,7 +20,42 @@ GODOT_BIN=/path/to/godot-4.7.2 tools/lint_gdscript.sh --json res://addons/openst
 The wrapper runs the addon's `analyze-cli.gd` in headless mode. The JSON report
 is preceded by Godot's engine banner.
 
-## Result
+## Issue #44 disposition — latest scoped rerun
+
+Command:
+
+```sh
+GODOT_BIN=/path/to/godot-4.7.2 tools/lint_gdscript.sh --json res://addons/openstreetmap/
+```
+
+Latest result: **27 files, 309 issues: 14 critical, 58 warnings, and 237 info**.
+Exit code `2` reports the remaining critical findings; the linter ran successfully.
+The P2 refactor reduced the critical count from 15 to 14 and total issues from
+311 to 309. In particular, `draw_ground.gd:_draw` no longer has a critical
+complexity finding after its area layers and road geometry were extracted into
+focused helpers. Its four tests cover degenerate roads, unchanged normal road
+geometry, and every area/sport-surface layer.
+
+### Disposition of the 14 remaining critical findings
+
+| Finding | Assessment | Evidence and rationale |
+|---|---|---|
+| `global/meshes.gd:101` — `Walls.add`, 77 lines | Accepted | Cohesive wall-strip generation with UV/normal handling; dedicated wall tests are in `test_meshes.gd`. Split only with a behavior-preserving geometry refactor. |
+| `global/osm.gd:1` — 784 lines | Accepted | Projection, XML conversion, and TWM serialization currently share one module. Conversion and end-to-end pipeline tests cover it; classification/serialization extraction remains future work. |
+| `global/osm.gd:137` — `is_valid` length 648 and complexity 165 | False positive | Manual inspection shows `is_valid` is approximately 16 lines, ending before `gen_twm`. The linter attributes following static functions to it. |
+| `global/geometry.gd:1` — 450 lines | Accepted | Cohesive polygon, triangulation, and skeleton algorithms with dedicated geometry tests; file length alone does not establish a runtime defect. |
+| `global/geometry.gd:109` — `triangulate_polygon` length 115 and complexity 21 | False positive | The ear-clipping function is approximately 36 lines; subsequent static functions are included incorrectly in the metric. |
+| `global/geometry.gd:238` — inner `PointList.remove` length 213 and complexity 54 | False positive | The inner-class method is approximately 13 lines and only handles singleton/unlink cases. The metric spans unrelated outer-scope functions. |
+| `roads_poly.gd:57` — `update_data` complexity 17 | Accepted | Slightly above the threshold; ribbon and offset calculations are already helpers and six dedicated tests cover normal, cycleway, aisle, and class-scaled paths. |
+| `buildings.gd:40` — `update_data`, 79 lines | Accepted | Wall/roof selection is cohesive and mesh builders are separate. Dedicated building tests and the end-to-end pipeline cover flat roofs and renderer integration. |
+| `scripts/tile3d.gd:1` — 337 lines | Accepted | Tile lifecycle and TWM loading remain in one scene script. A reader-module extraction is possible but is not required to correct a demonstrated defect. |
+| `scripts/tile3d.gd:145` — `load_twm` length 159 and complexity 29 | Accepted | Sequential binary-section reading mirrors `docs/twm-format.md`. Background and full download/conversion/rendering integration tests cover it; section-reader extraction remains future work. |
+
+“Accepted” means the finding is explicitly acknowledged with current test
+coverage, not that the code is ideal. False positives were checked against the
+actual function boundaries rather than discarded from the report.
+
+## Previous snapshot
 
 ### Default project scan
 
@@ -47,7 +82,7 @@ is preceded by Godot's engine banner.
 Exit code `1` means that warnings were found; exit code `2` means that critical
 issues were found. Neither code means that the linter failed to start.
 
-## Critical findings
+## Historical critical findings
 
 ### Default project scan
 
@@ -70,7 +105,7 @@ No critical findings were reported in this scan.
 | `addons/openstreetmap/scripts/tile3d.gd:141` (`load_twm`) | `long-function` | 103 lines; critical threshold is 60. |
 | `addons/openstreetmap/scripts/tile3d.gd:141` (`load_twm`) | `high-complexity` | Complexity 19; maximum is 15. |
 
-## Issues by rule
+## Historical issues by rule
 
 ### Default project scan
 
