@@ -97,6 +97,7 @@ class PointGrid:
 ##
 ## Returns `Vector2(x, y)`, where X increases east and Y increases south at the
 ## configured `ZOOM`.
+## Traceability: TILE-COORDS.
 static func pos2tile(lon, lat):
 	var n := 1 << ZOOM
 	var x: Variant = n * (lon / 360.0 + 0.5)
@@ -134,6 +135,7 @@ static func tile2pos(x, y):
 ##
 ## Returns false for a missing file or invalid content. For an existing invalid
 ## file, reports an error and deletes it.
+## Traceability: OSM-VALIDATE.
 func is_valid(f):
 	if !FileAccess.file_exists(f):
 		return false
@@ -157,6 +159,7 @@ func is_valid(f):
 ## OSM nodes are projected relative to that origin and scaled by `TILE_SIZE`.
 ## The output starts with `TWM_ID` and `TWM_VERSION`, followed by the sections
 ## described in `docs/twm-format.md`.
+## Traceability: OSM-CONVERT, TWM-WRITE, OSM-POINTS, OSM-AREAS, OSM-LINEAR.
 static func gen_twm(in_file, out_file, x, y):
 	var parser := XMLParser.new()
 	var open_error := parser.open(in_file)

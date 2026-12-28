@@ -50,6 +50,7 @@ func tile_order(t1, t2):
 ## a tile-local center to every tile.
 ## [param p] World-unit X/Z offset from the map origin, as
 ## `Vector2(world_x, world_z)`.
+## Traceability: MAP-GRID.
 func set_center(p):
 	var map_pos: Variant = reference_position + p/osm.TILE_SIZE
 	var _x := int(map_pos.x)

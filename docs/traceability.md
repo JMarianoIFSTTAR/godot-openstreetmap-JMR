@@ -1,0 +1,70 @@
+# Specification → code → test traceability
+
+Status: **in progress — issue #57 remains open while any row is Partial or Gap**.
+
+## Reading the matrix
+
+- **Covered:** the documented behavior has a direct or integration test linked
+  below. This is evidence of behavior, not a claim of exhaustive proof.
+- **Partial:** some behavior is tested, but the named gaps remain.
+- **Gap:** no automated test currently covers the documented behavior.
+- Test paths are relative to `testing/tests/`. Python tests run separately from
+  gdUnit4, as documented in [the test guide](../testing/README.md).
+- Key scripts carry comments in the form `Traceability: ID`; those IDs resolve
+  to rows in this matrix.
+
+Current result: **13 Covered, 6 Partial, 7 Gap** across 26 documented features.
+The closure criterion for issue #57 is that every row is Covered with a spec,
+implementation, and automated test link.
+
+## Core pipeline and rendering
+
+| ID | Specification | Implementation | Automated evidence | Status and remaining gap |
+|---|---|---|---|---|
+| TILE-COORDS | [Tile conversions](../docs/tiles-and-coordinates.md#world--tile-conversions-osmgd) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — `pos2tile`, `tile2pos`, `pos2local` | [`test_osm.gd`](../testing/tests/test_osm.gd), [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd) | **Covered** — round trips, tile size, and double-precision local projection. |
+| MAP-GRID | [Map grid and recentering](../docs/tiles-and-coordinates.md#the-map-grid) | [`map.gd`](../addons/openstreetmap/scripts/map.gd) | [`test_map.gd`](../testing/tests/test_map.gd) | **Partial** — metrics, ordering, and reuse are covered; `_ready()`, tile instantiation/`map_objects`, and active HTTP cancellation remain. |
+| HTTP-QUEUE | [HTTP autoload](../docs/data-pipeline.md#the-http-autoload) | [`http.gd`](../addons/openstreetmap/global/http.gd) | [`test_http.gd`](../testing/tests/test_http.gd) | **Covered** for queueing, coalescing, cancellation, HTTPS-only URLs, redirects, response codes, and buffers with a fake transport. Native transport is tracked separately. |
+| OSM-VALIDATE | [Validation](../docs/data-pipeline.md#step-2--validation-osmis_valid) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — `is_valid` | [`test_osm.gd`](../testing/tests/test_osm.gd), [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd) | **Covered** — valid XML, missing input, and HTML error-page deletion. |
+| OSM-CONVERT | [Conversion](../docs/data-pipeline.md#step-3--conversion-osmgen_twm) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — `gen_twm`, relations, buildings | [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd), [`test_background.gd`](../testing/tests/test_background.gd) | **Covered** for documented conversion paths, missing nodes, relations, incomplete geometry, and worker loading. |
+| OSM-POINTS | [Point features](../docs/data-pipeline.md#point-features-node-tags) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — node tags and deduplication | [`test_osm_traceability.gd`](../testing/tests/test_osm_traceability.gd), [`test_osm.gd`](../testing/tests/test_osm.gd) | **Covered** — every documented point section, both traffic-signal tags, both fountain tags, and distance deduplication. |
+| OSM-AREAS | [Way features](../docs/data-pipeline.md#way-features-way-tags) | [`osm.gd`](../addons/openstreetmap/global/osm.gd), [`draw_ground.gd`](../addons/openstreetmap/draw_ground.gd) | [`test_osm_traceability.gd`](../testing/tests/test_osm_traceability.gd), [`test_draw_ground.gd`](../testing/tests/test_draw_ground.gd) | **Covered** for grass/water/parking variants, all sport surfaces, conversion, loading, and drawing logic. Pixel capture is tracked under GPU-VISUAL. |
+| OSM-LINEAR | [Way features](../docs/data-pipeline.md#way-features-way-tags) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — roads, railways, platforms | [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd), [`test_roads_poly.gd`](../testing/tests/test_roads_poly.gd), [`test_railways_poly.gd`](../testing/tests/test_railways_poly.gd), [`test_platforms_poly.gd`](../testing/tests/test_platforms_poly.gd) | **Covered** — road classes/types, railway classes, crossing lines, and closed platforms. |
+| TWM-WRITE | [Binary sections](../docs/twm-format.md#sections-in-order) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — serializers | [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd), [`test_osm_traceability.gd`](../testing/tests/test_osm_traceability.gd) | **Covered** for the current TWM v23 sections through binary rereading. |
+| TWM-LOAD | [Reading side](../docs/twm-format.md#reading-side) | [`tile3d.gd`](../addons/openstreetmap/scripts/tile3d.gd) — `load_twm` | [`test_background.gd`](../testing/tests/test_background.gd), [`test_pipeline_integration.gd`](../testing/tests/test_pipeline_integration.gd), [`test_osm_traceability.gd`](../testing/tests/test_osm_traceability.gd) | **Partial** — valid loading and stale-header rebuild are covered; truncated payloads and malformed section lengths remain. |
+| GROUND-DRAW | [Ground splatmap](../docs/rendering.md#ground-splatmap-texture) | [`draw_ground.gd`](../addons/openstreetmap/draw_ground.gd) | [`test_draw_ground.gd`](../testing/tests/test_draw_ground.gd) | **Covered** for area layers, sport surfaces, normal road geometry, and zero/single-point roads. Pixel readback is tracked under GPU-VISUAL. |
+| ROAD-RENDER | [Roads](../docs/rendering.md#roads) | [`roads_poly.gd`](../addons/openstreetmap/roads_poly.gd) | [`test_roads_poly.gd`](../testing/tests/test_roads_poly.gd), [`test_pipeline_integration.gd`](../testing/tests/test_pipeline_integration.gd) | **Covered** — normal roads, cycleways/lanes, aisles, offsets, and class widths. |
+| BUILDING-RENDER | [Buildings and roofs](../docs/rendering.md#buildings-and-roofs) | [`buildings.gd`](../addons/openstreetmap/buildings.gd), [`meshes.gd`](../addons/openstreetmap/global/meshes.gd) | [`test_buildings.gd`](../testing/tests/test_buildings.gd), [`test_meshes.gd`](../testing/tests/test_meshes.gd), [`test_house.gd`](../testing/tests/test_house.gd) | **Partial** — flat/convex roofs, courtyards, and integration are covered; complex skeleton and additional wall/roof edge cases remain. |
+| RAIL-RENDER | [Data pipeline](../docs/data-pipeline.md#step-4--loading-load_twm) | [`railways_poly.gd`](../addons/openstreetmap/railways_poly.gd), [`platforms_poly.gd`](../addons/openstreetmap/platforms_poly.gd), [`catenary_masts.gd`](../addons/openstreetmap/catenary_masts.gd) | [`test_railways_poly.gd`](../testing/tests/test_railways_poly.gd), [`test_platforms_poly.gd`](../testing/tests/test_platforms_poly.gd), [`test_catenary_masts.gd`](../testing/tests/test_catenary_masts.gd) | **Covered** — ballast/rails, gauges, platforms, mast orientation, scaling, and pooling. |
+| OBJECT-RENDER | [Street objects](../docs/rendering.md#street-objects) | [`objects.gd`](../addons/openstreetmap/objects.gd), [`multi_mesh.gd`](../addons/openstreetmap/multi_mesh.gd), [`details.gd`](../addons/openstreetmap/details.gd) | [`test_objects.gd`](../testing/tests/test_objects.gd), [`test_multi_mesh.gd`](../testing/tests/test_multi_mesh.gd), [`test_details.gd`](../testing/tests/test_details.gd) | **Partial** — pooling and selected objects are covered; other POI categories, invalid inputs, and renderer transform readback remain. |
+| COLLISION | [Collision](../docs/rendering.md#collision) | [`collider.gd`](../addons/openstreetmap/collider.gd) | [`test_collider.gd`](../testing/tests/test_collider.gd), [`test_objects.gd`](../testing/tests/test_objects.gd) | **Partial** — renderer heights and selected collisions are covered; disabled paths and real physics queries remain. |
+| PIPELINE-E2E | [Complete data pipeline](../docs/data-pipeline.md) | [`tile3d.gd`](../addons/openstreetmap/scripts/tile3d.gd), [`http.gd`](../addons/openstreetmap/global/http.gd), [`osm.gd`](../addons/openstreetmap/global/osm.gd) | [`test_pipeline_integration.gd`](../testing/tests/test_pipeline_integration.gd) | **Covered** — mocked HTTPS download, real OSM→TWM conversion/loading, ground callback, and actual building/road meshes. |
+| CACHE-PURGE | [Cache purge](../tools/README.md#purge-the-tile-cache) | [`purge_cache.py`](../tools/purge_cache.py) | [`test_purge_cache.py`](../testing/tests/test_purge_cache.py) | **Covered** — dry-run, confirmed deletion, missing cache, environment selection, unsafe paths, and symlinks. |
+| TOOLS-DIAGNOSTICS | [Tools](../tools/README.md) | [`tools/`](../tools/) | [`test_check_roof_holes.gd`](../testing/tests/test_check_roof_holes.gd), [`test_map2polygons.gd`](../testing/tests/test_map2polygons.gd) | **Partial** — selected diagnostics are covered; `convert_twm.gd`, `capture_city.gd`, `check_building_roofs.gd`, and `check_roof_mesh.gd` CLIs remain. |
+
+## Demos and environment-dependent behavior
+
+| ID | Specification | Implementation | Automated evidence | Status and remaining gap |
+|---|---|---|---|---|
+| DEMO-MENU | [Main menu](../docs/demos.md) | [`menu.gd`](../openstreetmap_demos/menu.gd) | None | **Gap** — scene switching and button wiring need a smoke test. |
+| DEMO-LOCATIONS | [Location picker](../docs/demos.md#locations-tscn-location-picker) | [`locations.gd`](../openstreetmap_demos/locations.gd) | None | **Gap** — JSON loading, country/city selection, and `new_location` need tests. |
+| DEMO-SIMPLE | [Simple demo](../docs/demos.md#simple-demo--simpletesttscn-works) | [`simple/test.gd`](../openstreetmap_demos/simple/test.gd), [`simple/camera.gd`](../openstreetmap_demos/simple/camera.gd) | None | **Gap** — teleport, click movement, and map recentering need smoke tests. |
+| DEMO-CAR | [Vehicle demo](../docs/demos.md#vehicle-demo--cartesttscn-works) | [`vehicle.gd`](../openstreetmap_demos/car/vehicle.gd), [`follow_camera.gd`](../openstreetmap_demos/car/follow_camera.gd) | None | **Gap** — steering, engine/brake input, follow camera, and demo wiring need smoke tests. |
+| DEMO-THIRD-PERSON | [Third-person demo](../docs/demos.md#third-person-demo--third_persontesttscn-works) | [`player.gd`](../openstreetmap_demos/third_person/player.gd), [`human.gd`](../openstreetmap_demos/third_person/human.gd) | None | **Gap** — movement, jumping, animation, and demo wiring need smoke tests. |
+| NATIVE-HTTP | [HTTP autoload](../docs/data-pipeline.md#the-http-autoload) | Native `HTTPRequest` transport | Fake transport only in [`test_http.gd`](../testing/tests/test_http.gd) | **Gap** — loopback-only native integration is needed for redirects, chunked transfers, and TLS behavior. |
+| GPU-VISUAL | [Rendering](../docs/rendering.md) and [demos](../docs/demos.md) | SubViewport capture, MultiMesh readback, shaders, and particles | Headless logic tests only | **Gap** — renderer-capable pixel, transform, shader, particle, and visual checks remain. |
+
+## Maintaining the matrix
+
+1. Link every new documented feature to its specification, implementation, and
+   test in the same change.
+2. Add or update the relevant `Traceability: ID` comment in the key script.
+3. Move a row to **Covered** only when its named gaps have automated evidence.
+4. Run both test commands and record the result in [the test guide](../testing/README.md):
+
+   ```bash
+   ./testing/run_tests.sh
+   python3 -m unittest discover -s testing/tests -p 'test_*.py'
+   ```
+
+The static/LCOV inventory remains in [testing/COVERAGE.md](../testing/COVERAGE.md);
+this matrix is the feature-level specification link and gap tracker for #57.

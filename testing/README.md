@@ -73,8 +73,8 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **181/181 test cases passed, exit code 0**
-across 29 suites. No test requires external network access or a graphical
+(`4.7.2.stable.official.ed1daf0bf`): **188/188 test cases passed, exit code 0**
+across 30 suites. No test requires external network access or a graphical
 renderer. File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
 overridden transport, so the run remains deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
@@ -124,6 +124,9 @@ for the coverage matrix, measured LCOV snapshot, and prioritized gaps.
   duplication.
 - `tests/test_osm_conversion.gd` — complete OSM XML conversion, missing-node
   references and missing-input errors using temporary fixtures.
+- `tests/test_osm_traceability.gd` — every documented POI and area/sport
+  variant, binary rereading, and stale-header reconstruction; linked from
+  [docs/traceability.md](../docs/traceability.md).
 - `tests/test_railways_poly.gd` — railway ballast/rail surfaces, physical gauge
   widths, narrow-gauge scaling, latitude scaling and empty-data handling.
 - `tests/test_platforms_poly.gd` — raised platform top and side surfaces,

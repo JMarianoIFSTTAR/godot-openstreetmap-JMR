@@ -23,6 +23,7 @@ func set_data(d):
 ## sport (default green; clay brown, acrylic blue, asphalt grey, artificial
 ## turf and grass green), buildings (filled black polygons), and roads (red
 ## ribbon segments with circular caps at both endpoints).
+## Traceability: GROUND-DRAW.
 func _draw():
 	var empty_vec2_array := PackedVector2Array()
 	var viewport_size: Variant = get_parent().size

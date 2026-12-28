@@ -23,6 +23,7 @@ derived from the actual source code of this repository.
 | [`data-pipeline.md`](data-pipeline.md) | Per-tile lifecycle: HTTP download → OSM XML → `.twm` → 3D tile, cache layout, tile states, and the **OSM element coverage** (which OSM tags become Godot objects). |
 | [`twm-format.md`](twm-format.md) | Binary layout of the custom `.twm` tile format. |
 | [`rendering.md`](rendering.md) | How each tile is drawn: splatmap ground, roads, buildings, water/grass, street objects, colliders. |
+| [`traceability.md`](traceability.md) | Feature-level specification → code → test links and remaining coverage gaps for issue #57. |
 | [`gdscript-linter.md`](gdscript-linter.md) | Headless GDScript Linter snapshot: reproduction command, issue counts, and critical findings. |
 | [`nix.md`](nix.md) | Nix/nixGL setup for headless tests, graphical editor and demo launches, and host Mesa/EGL notes. |
 

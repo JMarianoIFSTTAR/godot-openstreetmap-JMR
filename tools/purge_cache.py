@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Preview or remove the Godot OpenStreetMap tile cache.
 
+Traceability: CACHE-PURGE.
+
 The default target is the project's ``user://tiles3d`` directory on Linux.
 Use ``--tiles`` or ``OSM_TILES3D`` to select another cache. The target's final
 path component must be ``tiles3d`` and symbolic links are rejected.

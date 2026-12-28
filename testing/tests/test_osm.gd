@@ -235,6 +235,22 @@ func test_is_valid_returns_false_for_missing_file() -> void:
 	assert_bool(osm.is_valid(path)).is_false()
 
 
+## Traceability: OSM-VALIDATE.
+func test_is_valid_deletes_html_error_page() -> void:
+	var path: String = create_temp_dir("osm_coverage") + "/invalid.osm"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.store_string("<html><body>API error</body></html>")
+	file.close()
+	await assert_error(
+		func(): osm.is_valid(path)
+	).is_push_error("Incorrect OSM file " + path)
+	assert_bool(FileAccess.file_exists(path)).is_false()
+	assert_bool(osm.is_valid(path)).is_false()
+
+
 func test_add_building_does_not_modify_input_ring() -> void:
 	var ring = [Vector2(10, 10), Vector2(20, 10), Vector2(20, 20), Vector2(10, 20), Vector2(10, 10)]
 	var buildings = []
