@@ -67,9 +67,13 @@ read as near-black whatever its albedo.
 
 **Railway alignments** are stored separately in `data.railways` (see
 [`data-pipeline.md`](data-pipeline.md)). The TWM reader exposes each record as
-a railway class id plus a polyline. A dedicated railway scene or material is
-not yet mounted, so the initial implementation preserves the data format
-without changing the visual road rendering.
+a railway class id plus a polyline. `railways_poly.gd` (scene
+`railways_poly.tscn`) renders them as flat ribbon meshes at `railway_height =
+0.06`, above roads and ground. All tracks share the black
+`materials/railway_material.tres`; classes are distinguished only by ribbon
+width (`half_width = 2.0`, with `tram` and `narrow_gauge` scaled down). The
+renderer is registered in the `map_objects` of the simple, car, and third-person
+demos.
 
 **Railway infrastructure points** are loaded separately as
 `data.railway_stations`, `data.railway_halts`, and
