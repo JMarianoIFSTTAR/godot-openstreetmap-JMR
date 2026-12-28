@@ -36,6 +36,9 @@ const RAILWAY_FIXTURE = """
   <node id='20' lon='0.0001' lat='-0.0001'/>
   <node id='21' lon='0.0002' lat='-0.0001'/>
   <node id='22' lon='0.0003' lat='-0.0001'/>
+  <node id='50' lon='-0.0001' lat='-0.0001'/>
+  <node id='51' lon='0.0001' lat='-0.0002'/>
+  <node id='52' lon='0.0003' lat='-0.0001'/>
   <way id='30'>
     <nd ref='20'/><nd ref='21'/><nd ref='22'/>
     <tag k='railway' v='rail'/>
@@ -43,6 +46,22 @@ const RAILWAY_FIXTURE = """
   <way id='31'>
     <nd ref='20'/><nd ref='21'/>
     <tag k='railway' v='tram'/>
+  </way>
+  <way id='32'>
+    <nd ref='20'/><nd ref='21'/>
+    <tag k='highway' v='service'/><tag k='railway' v='light_rail'/>
+  </way>
+  <way id='33'>
+    <nd ref='20'/><nd ref='21'/>
+    <tag k='railway' v='subway'/><tag k='highway' v='service'/>
+  </way>
+  <way id='34'>
+    <nd ref='50'/><nd ref='51'/><nd ref='52'/>
+    <tag k='railway' v='narrow_gauge'/>
+  </way>
+  <way id='35'>
+    <nd ref='20'/><nd ref='21'/>
+    <tag k='highway' v='service'/>
   </way>
 </osm>
 """
@@ -95,7 +114,7 @@ func test_gen_twm_missing_input_reports_error() -> void:
 	assert_bool(not FileAccess.file_exists(output)).is_true()
 
 
-func test_gen_twm_writes_supported_railways_outside_roads() -> void:
+func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() -> void:
 	var input = _write_fixture("railways.osm", RAILWAY_FIXTURE)
 	var output = input.get_base_dir() + "/railways.twm"
 	assert_bool(_convert(input, output)).is_true()
@@ -129,16 +148,33 @@ func test_gen_twm_writes_supported_railways_outside_roads() -> void:
 			file.get_float()
 			file.get_float()
 
-	assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_16()).is_equal(1)
+	file.get_8()
+	file.get_8()
+	var road_point_count := file.get_16()
+	for j in range(road_point_count):
+		file.get_float()
+		file.get_float()
 	var railway_count := file.get_16()
-	assert_int(railway_count).is_equal(2)
+	assert_int(railway_count).is_equal(5)
 	var classes := []
+	var boundary_points := PackedVector2Array()
 	for i in range(railway_count):
 		classes.append(file.get_8())
 		var point_count := file.get_16()
+		var line := PackedVector2Array()
 		for j in range(point_count):
-			file.get_float()
-			file.get_float()
+			line.append(Vector2(file.get_float(), file.get_float()))
+		if i == 4:
+			boundary_points = line
 	assert_int(classes[0]).is_equal(osm.RAILWAY_RAIL)
 	assert_int(classes[1]).is_equal(osm.RAILWAY_TRAM)
+	assert_int(classes[2]).is_equal(osm.RAILWAY_LIGHT_RAIL)
+	assert_int(classes[3]).is_equal(osm.RAILWAY_SUBWAY)
+	assert_int(classes[4]).is_equal(osm.RAILWAY_NARROW_GAUGE)
+	assert_bool(boundary_points.size() >= 3).is_true()
+	if boundary_points.size() >= 3:
+		assert_bool(boundary_points[0].x < 0.0).is_true()
+		assert_bool(boundary_points[0].x < boundary_points[1].x).is_true()
+		assert_bool(boundary_points[1].x < boundary_points[2].x).is_true()
 	file.close()

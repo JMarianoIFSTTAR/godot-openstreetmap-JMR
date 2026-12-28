@@ -208,11 +208,9 @@ def main():
                       % (x, y, wid, len(loc), min(xs), max(xs), min(ys), max(ys),
                          match[1], match[0], match[2], match[3]))
             else:
-                # A way spanning the tile boundary is clipped when written to
-                # the TWM, so a byte-exact match is not expected in that case.
-                clipped = min(xs) < -0.5 or max(xs) > TILE_SIZE + 0.5 \
+                crosses_tile = min(xs) < -0.5 or max(xs) > TILE_SIZE + 0.5 \
                     or min(ys) < -0.5 or max(ys) > TILE_SIZE + 0.5
-                extra = " (recoupe par frontiere de tuile, match exact non attendu)" if clipped else ""
+                extra = " (way crosses tile boundary; source geometry is retained)" if crosses_tile else ""
                 print("  tile %d_%d tram way %s: %d pts x=[%.0f..%.0f] y=[%.0f..%.0f] -> AUCUN match TWM%s"
                       % (x, y, wid, len(loc), min(xs), max(xs), min(ys), max(ys), extra))
 

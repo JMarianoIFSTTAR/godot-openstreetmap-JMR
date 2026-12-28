@@ -253,13 +253,9 @@ static func gen_twm(in_file, out_file, x, y):
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "sport"
 				elif k == "highway":
-					if (v != "footway" && v != "path") && stack[stack_size-2].get("type", "none") != "building":
+					var current_type: String = stack[stack_size-2].get("type", "none")
+					if (v != "footway" && v != "path") && current_type != "building" && current_type != "railway":
 						stack[stack_size-2].type = "road"
-				elif k == "railway" && v == "tram":
-					# Railway tracks are stored separately from roads.
-					if stack[stack_size-2].get("type", "none") != "building":
-						stack[stack_size-2].type = "railway"
-						stack[stack_size-2].railway_class = RAILWAY_TRAM
 				elif k == "railway":
 					var railway_class := railway_id(v)
 					if railway_class != 0 && stack[stack_size-2].get("type", "none") != "building":

@@ -126,8 +126,13 @@ ribbons). `highway=pedestrian`, `steps`, `cycleway`, `track`, … are still kept
 Supported railway alignments (`railway=rail`, `light_rail`, `subway`, `tram`,
 and `narrow_gauge`) are stored in a dedicated `railways` section of the TWM.
 They are kept separate from `roads`, with a compact railway class id in each
-record. Tramway stops and electrification are not yet represented as dedicated
-point or attribute sections (see [`rendering.md`](rendering.md)).
+record. For a way tagged as both a supported railway and a highway, the
+railway classification takes precedence regardless of tag order; `building`
+classification still takes precedence over both. Linear geometry is retained
+in OSM node order when any node lies inside the tile, matching the existing
+road visibility rule. Tramway stops and electrification are not yet
+represented as dedicated point or attribute sections (see
+[`rendering.md`](rendering.md)).
 
 Supporting attributes:
 
