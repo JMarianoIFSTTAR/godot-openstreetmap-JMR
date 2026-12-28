@@ -193,6 +193,40 @@ func test_truncated_buffer_is_not_renamed_or_callback() -> void:
 	assert_int(client.queue.size()).is_equal(0)
 
 
+func test_native_headers_allow_complete_buffer() -> void:
+	await _make_client()
+	_write_buffer("payload")
+	var destination = temp_dir + "/native.bin"
+	client.queue = [_entry("fake://native", destination, [_action("x")])]
+	client.downloading = true
+	var headers = PackedStringArray(["Content-Length: 7", "Content-Type: application/octet-stream"])
+
+	client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, headers, "")
+
+	assert_int(probe.calls.size()).is_equal(1)
+	assert_bool(probe.calls[0] == "x").is_true()
+	assert_bool(FileAccess.file_exists(destination)).is_true()
+	assert_bool(_read_file(destination) == "payload").is_true()
+	assert_int(client.queue.size()).is_equal(0)
+
+
+func test_native_truncated_buffer_is_not_renamed_or_callback() -> void:
+	await _make_client()
+	_write_buffer("abc")
+	var destination = temp_dir + "/native-truncated.bin"
+	client.queue = [_entry("fake://native-truncated", destination, [_action("x")])]
+	client.downloading = true
+	var headers = PackedStringArray(["content-length: 10"])
+
+	await assert_error(
+		func(): client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, headers, "")
+	).is_push_error("Invalid download buffer for fake://native-truncated")
+
+	assert_int(probe.calls.size()).is_equal(0)
+	assert_bool(not FileAccess.file_exists(destination)).is_true()
+	assert_int(client.queue.size()).is_equal(0)
+
+
 func test_rename_failure_skips_callbacks() -> void:
 	await _make_client()
 	_write_buffer("payload")

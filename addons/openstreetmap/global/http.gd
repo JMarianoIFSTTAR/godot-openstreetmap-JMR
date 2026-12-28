@@ -70,18 +70,27 @@ func cancel():
 
 ## Returns whether the temporary buffer exists and matches Content-Length when
 ## that header is supplied. This detects missing and truncated downloads before
-## they can replace a destination file.
-func _buffer_is_complete(headers: Dictionary) -> bool:
+## they can replace a destination file. Headers may be a Dictionary or the
+## PackedStringArray supplied by HTTPRequest.request_completed.
+func _buffer_is_complete(headers) -> bool:
 	if !FileAccess.file_exists(download_buffer_path):
 		return false
-	for key in headers:
+	var normalized_headers: Dictionary = {}
+	if typeof(headers) == TYPE_DICTIONARY:
+		normalized_headers = headers
+	else:
+		for header in headers:
+			var parts = str(header).split(":", true, 1)
+			if parts.size() == 2:
+				normalized_headers[parts[0].strip_edges()] = parts[1].strip_edges()
+	for key in normalized_headers:
 		if str(key).to_lower() == "content-length":
 			var file = FileAccess.open(download_buffer_path, FileAccess.READ)
 			if file == null:
 				return false
 			var actual_size = file.get_length()
 			file.close()
-			return actual_size == int(headers[key])
+			return actual_size == int(normalized_headers[key])
 	return true
 
 
