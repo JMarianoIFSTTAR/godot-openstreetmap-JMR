@@ -1,6 +1,7 @@
 # Improving line and branch coverage for headless tests
 
-Status: in progress — coverage tooling implemented; latest changes are pending CI
+Status: implemented — coverage tooling and CI are active; current results are in
+`testing/COVERAGE.md`
 
 ## Purpose
 
@@ -20,12 +21,14 @@ progress.
   behavior of a script.
 - Headless Godot does not validate visual output, GPU particles, shaders,
   SubViewport capture, or reliable MultiMesh transform readback.
-- HTTP tests use an overridden transport. They cover queue logic but not native
-  `HTTPRequest` integration, redirects, response codes, or chunked transfers.
+- HTTP tests use an overridden transport. Redirects, response codes, retries and
+  cancellation are covered deterministically; native `HTTPRequest` integration
+  and chunked transfers remain.
 - `game_state.gd` persistence tests use an isolated configurable save path;
   tests must not touch the real `user://savedata.bin` file.
-- `tile3d.gd` still has only indirect integration coverage through the
-  background tests.
+- `tile3d.gd` has direct download-recovery tests plus background and pipeline
+  integration. Real renderer children, effective ground textures and malformed
+  TWM payloads remain.
 
 ## Measurement tooling
 
@@ -102,13 +105,15 @@ ignored by Git.
 
 ## Priority order
 
-1. Native HTTP integration and remaining HTTP edge cases.
-2. `draw_ground.gd` drawing branches and the `tile3d.gd` tile pipeline.
-3. Complete OSM XML fixtures and the remaining `map.gd` pipeline.
+1. Native HTTP integration and chunked transfers.
+2. Renderer-capable pixel capture for `draw_ground.gd` and real renderer children
+   for `tile3d.gd`.
+3. Malformed/truncated TWM payloads and less common OSM feature/tag combinations.
 4. Renderer-capable tests for MultiMesh, ground textures, shaders, and drawing.
 5. Smoke tests for demo entry points and conversion/diagnostic tools.
 
-Isolated persistence tests for `game_state.gd` are already implemented.
+Isolated persistence tests for `game_state.gd`, relation/split-ring OSM fixtures,
+and the current `map.gd` headless paths are already implemented.
 
 ## Definition of done
 
@@ -125,21 +130,30 @@ Isolated persistence tests for `game_state.gd` are already implemented.
   `project.godot`, and configured to export `testing/results/coverage.lcov`.
 - A matching `gdcov` 4.7.2 runner was installed outside the repository and its
   SHA256 checksum was verified.
-- The initial LCOV baseline was **1446/2737 lines (52.8%)**, **259/678 branches
-  (38.2%)**, and **123/213 functions (57.7%)**.
-- The earlier 127-test run measures **1536/2768 lines (55.5%)**,
-  **282/690 branches (40.9%)**, and **129/215 functions (60.0%)**. Both standard
-  and coverage runs pass with exit code 0.
-- New tests cover isolated persistence, flat/convex buildings, renderer-computed
-  collision heights, car tree ground collisions, ground readiness, deterministic
-  HTTP queue behavior, and OSM conversion error paths.
+- The current post-merge 206-test run measures **2502/3566 lines (70.2%)**,
+  **554/913 branches (60.7%)**, and **200/280 functions (71.4%)** across 43
+  first-party files. Addon-only coverage is **2390/2648 lines (90.3%)**,
+  **537/693 branches (77.5%)**, and **192/205 functions (93.7%)**. See
+  `testing/COVERAGE.md` for the per-file snapshot and uncovered paths.
+- Historical baselines are retained for comparison: the initial run measured
+  **1446/2737 lines (52.8%)**, **259/678 branches (38.2%)**, and **123/213
+  functions (57.7%)**; the earlier 127-test run measured **1536/2768 lines
+  (55.5%)**, **282/690 branches (40.9%)**, and **129/215 functions (60.0%)**.
+  Changes in file scope mean these are not like-for-like targets.
+- Tests now cover isolated persistence, flat/convex/courtyard-hole buildings,
+  renderer-computed collision heights, car tree ground collisions, ground
+  readiness and drawing logic, deterministic HTTP retries/failures, OSM
+  relations and split rings, tile-download recovery, and current headless map
+  paths.
 - `.github/workflows/coverage.yml` downloads and checksum-verifies the matching
   runner, runs the verified headless coverage command, uploads LCOV, and
-  generates a Markdown summary. The workflow passed in GitHub Actions for commit
-  `600974c`; subsequent changes are validated locally until they are pushed.
+  generates a Markdown summary. Post-merge test run `52399680144` and coverage
+  run `52399680120` both passed on 2026-12-28 (UTC).
 
 ## Remaining work
 
-- Run the coverage workflow for the latest changes and inspect the uploaded report.
-- Add the remaining high-value line/branch tests listed above, especially
-  native HTTP integration, `draw_ground.gd`, and `tile3d.gd`.
+- Inspect future LCOV artifacts for regressions and keep `testing/COVERAGE.md`
+  synchronized with the current test inventory.
+- Add the remaining high-value line/branch tests listed above, especially native
+  HTTP integration, renderer-capable drawing/tile checks, and malformed TWM
+  payloads.

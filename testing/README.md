@@ -85,17 +85,20 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the test inventory and [COVERAGE.md](COVERAGE.md)
-for the coverage matrix, measured LCOV snapshot, and prioritized gaps.
+See [TESTS.md](TESTS.md) for the complete 206-test inventory and
+[COVERAGE.md](COVERAGE.md) for the coverage matrix, measured LCOV snapshot, and
+prioritized gaps. Highlights include:
 
 - `tests/test_geometry.gd` — polygon helpers of the `geometry` autoload:
   `polygon_area`, `reverse_polygon`, `fix_polygon`, `polygon_has_problems`,
-  `polygon_is_convex`, `triangulate_polygon`, `triangles_area`, `clamp_polygon`,
-  `create_straight_skeleton`, `is_inside_edge`, `intersect_line_with_edge`.
+  `polygon_is_convex`, `triangulate_polygon`, `triangulate_polygon_with_holes`,
+  `triangles_area`, `clamp_polygon`, `create_straight_skeleton`,
+  `is_inside_edge`, and `intersect_line_with_edge`.
 - `tests/test_osm.gd` — tiling math and item helpers of the `osm` autoload:
   `TILE_SIZE`, `TWM_ID`/`TWM_VERSION`, `pos2tile`/`tile2pos` round-trip,
-  `way_center`, `add_item`, `surface_id`, `building_levels`, `store_list`,
-  `is_valid`.
+  double-precision `pos2local`, segment/polyline clipping, `way_center`,
+  `add_item`, surface/railway/road IDs, road widths, `building_levels`,
+  `store_list`, and `is_valid`.
 - `tests/test_check_roof_holes.gd` — standalone roof-hole diagnostic: binary
   TWM parsing, sport surface filtering and containment thresholds, roof
   clipping, hole stitching and triangulation.
@@ -116,20 +119,26 @@ for the coverage matrix, measured LCOV snapshot, and prioritized gaps.
   after every test.
 - `tests/test_objects.gd` — transform reset, independent scene pools, pool
   bounds, object-type data selection, and car tree ground collisions.
-- `tests/test_http.gd` — deterministic HTTP queue, callback, bounded retry,
-  terminal failure notification, cancellation and download-buffer tests using an
-  overridden transport, manual retry timers, and temporary files, plus HTTPS-only
-  URL enforcement, redirect rejection and TLS bundle configuration.
+- `tests/test_http.gd` — deterministic HTTP queue, callbacks, bounded retries,
+  terminal failure notification, cancellation, response codes, native response
+  headers and download buffers using an overridden transport, manual retry timers
+  and temporary files, plus HTTPS-only URL enforcement, redirect rejection and
+  TLS bundle configuration.
 - `tests/test_purge_cache.py` — Python CLI tests for dry-run and confirmed cache
   removal, missing caches, environment selection, unsafe paths, and symlinks.
 - `tests/test_game_state.gd` — in-memory values plus isolated `write()`, `read()`,
   `reset()`, missing-file and write-failure persistence tests.
-- `tests/test_buildings.gd` — mesh helpers and flat/convex `update_data()` building
-  pipelines with input-polygon preservation checks.
+- `tests/test_buildings.gd` — mesh helpers and flat/convex/courtyard-hole
+  `update_data()` building pipelines with input-polygon preservation checks.
+- `tests/test_draw_ground.gd` — area layers, sport surfaces, normal road geometry
+  and degenerate-road handling; pixel readback remains a renderer-capable gap.
+- `tests/test_roads_poly.gd` — closed-ring smoothing, ribbons, cycleways and
+  lanes, offsets, road-class widths and parking-aisle scaling.
 - `tests/test_ground.gd` — material handling and `_ready()` plane/material
   duplication.
-- `tests/test_osm_conversion.gd` — complete OSM XML conversion, missing-node
-  references and missing-input errors using temporary fixtures.
+- `tests/test_osm_conversion.gd` — OSM XML conversion with temporary fixtures:
+  missing nodes/input, relations and split rings, building holes, road clipping
+  and classes, railways, platforms, points, precision and insufficient geometry.
 - `tests/test_osm_traceability.gd` — every documented POI and area/sport
   variant, binary rereading, and stale-header reconstruction; linked from
   [docs/traceability.md](../docs/traceability.md).
@@ -165,7 +174,7 @@ gdcov --headless --path . -s -d --ignore-error-breaks \
 The command writes `testing/results/coverage.lcov` and a JUnit/HTML report under
 `testing/results/`. These generated files are ignored by Git. The current
 measured snapshot and remaining gaps are documented in [COVERAGE.md](COVERAGE.md);
-the setup and rollout plan are in
+the implementation notes and remaining work are in
 [`docs/drafts/line-branch-coverage.md`](../docs/drafts/line-branch-coverage.md).
 
 ## Conventions
