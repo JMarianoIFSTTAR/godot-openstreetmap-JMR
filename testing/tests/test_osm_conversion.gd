@@ -207,9 +207,10 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 			file.get_float()
 
 	assert_int(file.get_16()).is_equal(1)
-	file.get_8()
-	file.get_8()
-	file.get_8()
+	assert_int(file.get_8()).is_equal(1) # lanes default
+	assert_int(file.get_8()).is_equal(0) # not a parking aisle
+	assert_int(file.get_8()).is_equal(osm.ROAD_TYPE_NORMAL)
+	assert_int(file.get_8()).is_equal(osm.ROAD_CLASS_MINOR) # highway=service
 	var road_point_count := file.get_16()
 	for j in range(road_point_count):
 		file.get_float()
@@ -470,6 +471,7 @@ func test_gen_twm_keeps_road_crossing_tile_without_vertex_inside() -> void:
 	file.get_8()
 	file.get_8()
 	file.get_8()
+	assert_int(file.get_8()).is_equal(osm.ROAD_CLASS_NORMAL) # highway=residential
 	# Collinear simplification keeps only the two endpoints, both outside.
 	var point_count := file.get_16()
 	assert_int(point_count).is_equal(2)
@@ -547,3 +549,67 @@ func test_gen_twm_node_positions_are_not_quantized() -> void:
 	var expected_y: Variant = (fy - TILE_Y) * osm.TILE_SIZE
 	assert_float(tree_x).is_equal_approx(expected_x, 0.01)
 	assert_float(tree_y).is_equal_approx(expected_y, 0.01)
+
+
+## One road per highway class, all fully inside the tile, in document order.
+const ROAD_CLASS_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001' lat='-0.0001'/>
+  <node id='2' lon='0.0002' lat='-0.0001'/>
+  <node id='3' lon='0.0003' lat='-0.0001'/>
+  <node id='4' lon='0.0004' lat='-0.0001'/>
+  <node id='5' lon='0.0005' lat='-0.0001'/>
+  <node id='6' lon='0.0006' lat='-0.0001'/>
+  <node id='7' lon='0.0007' lat='-0.0001'/>
+  <node id='8' lon='0.0008' lat='-0.0001'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='highway' v='motorway'/>
+  </way>
+  <way id='11'>
+    <nd ref='3'/><nd ref='4'/>
+    <tag k='highway' v='primary'/>
+  </way>
+  <way id='12'>
+    <nd ref='5'/><nd ref='6'/>
+    <tag k='highway' v='residential'/>
+  </way>
+  <way id='13'>
+    <nd ref='7'/><nd ref='8'/>
+    <tag k='highway' v='service'/>
+  </way>
+</osm>
+"""
+
+
+func test_gen_twm_stores_road_class_per_highway_value() -> void:
+	var input = _write_fixture("road-classes.osm", ROAD_CLASS_FIXTURE)
+	var output = input.get_base_dir() + "/road-classes.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.get_16()
+	file.get_8()
+	# No building, grassland, water, parking or sport record in this fixture.
+	for i in range(5):
+		assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_16()).is_equal(4)
+	var expected := [
+		osm.ROAD_CLASS_MAJOR,
+		osm.ROAD_CLASS_PRIMARY,
+		osm.ROAD_CLASS_NORMAL,
+		osm.ROAD_CLASS_MINOR,
+	]
+	for i in range(4):
+		file.get_8() # lanes
+		file.get_8() # parking aisle flag
+		file.get_8() # road type
+		assert_int(file.get_8()).is_equal(expected[i])
+		var point_count := file.get_16()
+		for j in range(point_count):
+			file.get_float()
+			file.get_float()
+	file.close()

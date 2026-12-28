@@ -226,6 +226,7 @@ func load_twm(twm_file_name, osm_file_name):
 		var lanes := file.get_8()
 		var is_parking_aisle := file.get_8() != 0
 		var road_type := file.get_8()
+		var road_class := file.get_8()
 		var line := PackedVector2Array()
 		var point_count := file.get_16()
 		for j in range(point_count):
@@ -237,7 +238,8 @@ func load_twm(twm_file_name, osm_file_name):
 			width = SPLAT_SIZE*lanes/128,
 			points = line,
 			parking_aisle = is_parking_aisle,
-			road_type = road_type
+			road_type = road_type,
+			road_class = road_class
 		})
 	#
 	# Read and create railways

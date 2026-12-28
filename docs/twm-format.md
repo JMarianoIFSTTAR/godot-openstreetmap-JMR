@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 22          (TWM_VERSION)
+version u8  = 23          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -36,6 +36,10 @@ precision before being stored (the absolute fractional tile coordinate was
 quantized to float32 steps of ~2.4 m in `Vector2`, shifting nodes by up to ~1 m),
 and road/railway visibility is tested by segment-rectangle intersection so a line
 crossing a tile is converted even when every simplified vertex lies outside it.
+v23 adds a per-road width class byte (`road_class`, derived from the OSM
+`highway` value: 0 normal, 1 major motorway/trunk, 2 primary, 3 minor
+service/living_street/pedestrian) so the renderer can apply per-class width
+multipliers (1.0 / 1.5 / 1.25 / 0.5).
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -70,6 +74,7 @@ u16  road_count
     u8   lanes
     u8   parking_aisle_flag        (0 or 1, `service=parking_aisle`)
     u8   road_type                 (0 road, 1 cycleway, 2 cycle lane)
+    u8   road_class                (0 normal, 1 major, 2 primary, 3 minor)
     u16  node_count
     f32  node_count × (x, y)
 u16  railway_count
@@ -118,9 +123,12 @@ data.sport_surface   # [ int ], parallel to data.sport: per-polygon surface
                      #   id (0 unknown, 1 clay, 2 acrylic, 3 asphalt,
                      #   4 artificial turf, 5 grass)
 data.roads           # [ { width: float, points: PackedVector2Array,
-                     #     parking_aisle: bool, road_type: int } ]
+                     #     parking_aisle: bool, road_type: int,
+                     #     road_class: int } ]
                      #   width = SPLAT_SIZE * lanes / 128  (SPLAT_SIZE = 512)
                      #   road_type: 0 normal, 1 cycleway, 2 cycle lane
+                     #   road_class: 0 normal, 1 major, 2 primary, 3 minor
+                     #     (render width multiplier 1.0 / 1.5 / 1.25 / 0.5)
 data.railways        # [ { railway_class: int, points: PackedVector2Array } ]
                      #   1 rail, 2 light_rail, 3 subway, 4 tram,
                      #   5 narrow_gauge
