@@ -13,7 +13,7 @@ Status: **in progress — issue #57 remains open while any row is Partial or Gap
 - Key scripts carry comments in the form `Traceability: ID`; those IDs resolve
   to rows in this matrix.
 
-Current result: **14 Covered, 6 Partial, 7 Gap** across 27 documented features.
+Current result: **15 Covered, 5 Partial, 7 Gap** across 27 documented features.
 The closure criterion for issue #57 is that every row is Covered with a spec,
 implementation, and automated test link.
 
@@ -22,7 +22,7 @@ implementation, and automated test link.
 | ID | Specification | Implementation | Automated evidence | Status and remaining gap |
 |---|---|---|---|---|
 | TILE-COORDS | [Tile conversions](../docs/tiles-and-coordinates.md#world--tile-conversions-osmgd) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — `pos2tile`, `tile2pos`, `pos2local` | [`test_osm.gd`](../testing/tests/test_osm.gd), [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd) | **Covered** — round trips, tile size, and double-precision local projection. |
-| MAP-GRID | [Map grid and recentering](../docs/tiles-and-coordinates.md#the-map-grid) | [`map.gd`](../addons/openstreetmap/scripts/map.gd) | [`test_map.gd`](../testing/tests/test_map.gd) | **Partial** — metrics, ordering, reuse, tile instantiation, and download notification are covered; `_ready()`, `map_objects`, and active HTTP cancellation remain. |
+| MAP-GRID | [Map grid](../docs/tiles-and-coordinates.md#the-map-grid) and [ground texture](../docs/rendering.md#ground-splatmap-texture) | [`map.gd`](../addons/openstreetmap/scripts/map.gd) | [`test_map.gd`](../testing/tests/test_map.gd) | **Covered** — metrics, ordering, creation/reuse, `map_objects`, isolated cache setup, HTTP cancellation, notifications, and queued ground textures are covered. Native renderer pixel readback remains under GPU-VISUAL. |
 | HTTP-QUEUE | [HTTP autoload](../docs/data-pipeline.md#the-http-autoload) | [`http.gd`](../addons/openstreetmap/global/http.gd) | [`test_http.gd`](../testing/tests/test_http.gd) | **Covered** for queueing, coalescing, bounded retries, terminal callbacks, cancellation, HTTPS-only URLs, redirects, response codes, and buffers with a fake transport. Native transport is tracked separately. |
 | TILE-RECOVERY | [Download and validation](../docs/data-pipeline.md#step-1--download-update_tile) | [`tile3d.gd`](../addons/openstreetmap/scripts/tile3d.gd) — `finish_download`, `handle_download_failure`; [`map.gd`](../addons/openstreetmap/scripts/map.gd) — notification | [`test_tile_download.gd`](../testing/tests/test_tile_download.gd), [`test_http.gd`](../testing/tests/test_http.gd), [`test_map.gd`](../testing/tests/test_map.gd) | **Covered** — bounded retry success/exhaustion, invalid XML without requeue loops, error state and notification, and valid OSM/TWM fallback. Native transport remains under NATIVE-HTTP. |
 | OSM-VALIDATE | [Validation](../docs/data-pipeline.md#step-2--validation-osmis_valid) | [`osm.gd`](../addons/openstreetmap/global/osm.gd) — `is_valid` | [`test_osm.gd`](../testing/tests/test_osm.gd), [`test_osm_conversion.gd`](../testing/tests/test_osm_conversion.gd) | **Covered** — valid XML, missing input, and HTML error-page deletion. |
@@ -52,7 +52,7 @@ implementation, and automated test link.
 | DEMO-CAR | [Vehicle demo](../docs/demos.md#vehicle-demo--cartesttscn-works) | [`vehicle.gd`](../openstreetmap_demos/car/vehicle.gd), [`follow_camera.gd`](../openstreetmap_demos/car/follow_camera.gd) | None | **Gap** — steering, engine/brake input, follow camera, and demo wiring need smoke tests. |
 | DEMO-THIRD-PERSON | [Third-person demo](../docs/demos.md#third-person-demo--third_persontesttscn-works) | [`player.gd`](../openstreetmap_demos/third_person/player.gd), [`human.gd`](../openstreetmap_demos/third_person/human.gd) | None | **Gap** — movement, jumping, animation, and demo wiring need smoke tests. |
 | NATIVE-HTTP | [HTTP autoload](../docs/data-pipeline.md#the-http-autoload) | Native `HTTPRequest` transport | Fake transport only in [`test_http.gd`](../testing/tests/test_http.gd) | **Gap** — loopback-only native integration is needed for redirects, chunked transfers, and TLS behavior. |
-| GPU-VISUAL | [Rendering](../docs/rendering.md) and [demos](../docs/demos.md) | SubViewport capture, MultiMesh readback, shaders, and particles | Headless logic tests only | **Gap** — renderer-capable pixel, transform, shader, particle, and visual checks remain. |
+| GPU-VISUAL | [Rendering](../docs/rendering.md) and [demos](../docs/demos.md) | SubViewport capture, MultiMesh readback, shaders, and particles | Headless queue/fallback tests in [`test_map.gd`](../testing/tests/test_map.gd); no renderer-capable readback | **Gap** — renderer-capable pixel, transform, shader, particle, and visual checks remain. |
 
 ## Maintaining the matrix
 

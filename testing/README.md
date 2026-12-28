@@ -73,7 +73,7 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **201/201 test cases passed, exit code 0**
+(`4.7.2.stable.official.ed1daf0bf`): **206/206 test cases passed, exit code 0**
 across 31 suites. No test requires external network access or a graphical
 renderer. File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
 overridden transport, so the run remains deterministic. The earlier run
@@ -109,9 +109,11 @@ for the coverage matrix, measured LCOV snapshot, and prioritized gaps.
 - `tests/test_tile_download.gd` — bounded retry wiring, retry success and
   exhaustion, invalid-XML handling, visible error state, notifications, and
   valid OSM/TWM cache fallback with a fake transport and manual retry timers.
-- `tests/test_map.gd` — squared-distance and symmetric tile metrics, real
-  ordering, local-center forwarding, hidden-tile grid reuse, tile instantiation,
-  and download-failure notification wiring through the actual tile signal.
+- `tests/test_map.gd` — tile metrics and ordering, grid creation/reuse,
+  `map_objects`, isolated cache-directory setup, HTTP cancellation, notification
+  wiring with and without a label, queued ground-texture generation, and the
+  valid/missing-image conversion paths. User-directory settings are restored
+  after every test.
 - `tests/test_objects.gd` — transform reset, independent scene pools, pool
   bounds, object-type data selection, and car tree ground collisions.
 - `tests/test_http.gd` — deterministic HTTP queue, callback, bounded retry,

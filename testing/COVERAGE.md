@@ -17,12 +17,25 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run on 2026-12-28 (UTC) used Godot
-`4.7.2.stable.official.ed1daf0bf` and passed **201/201 test cases across 31
+`4.7.2.stable.official.ed1daf0bf` and passed **206/206 test cases across 31
 suites**, with `0 errors`, `0 failures`, and exit code `0`. Log:
 `testing/logs/tests.log`; XML reports: `testing/results/`.
 The tests do not use external network access or require a graphical renderer.
 File-based tests use gdUnit4 temporary fixtures; the real `user://savedata.bin`
 file is not touched.
+
+The current `gdcov` run with 206 tests produced this snapshot for all 43
+first-party files. Log: `testing/logs/gdunit4-coverage-map.log`; tracefile:
+`testing/results/coverage.lcov`.
+
+| Scope | Lines | Branches | Functions |
+|---|---:|---:|---:|
+| All 43 files | 2502 / 3566 (70.2%) | 554 / 913 (60.7%) | 200 / 280 (71.4%) |
+| `addons/openstreetmap/scripts/map.gd` | 90 / 91 (98.9%) | 19 / 20 (95.0%) | 9 / 9 (100%) |
+
+The only uncovered `map.gd` line is the native `ViewportTexture.get_image()` call
+that requires a rendering device. It remains tracked under `GPU-VISUAL`; the
+headless fallback, queueing, and image-conversion paths are covered.
 
 An earlier `gdcov` run on the same date with the then-current 127 tests produced
 this global snapshot for the 40 first-party files in scope at that time. Log:
@@ -88,7 +101,7 @@ behavioral or rendering coverage.
 | `addons/openstreetmap/roads_poly.gd` | Dedicated | 6 tests in `test_roads_poly.gd` | Full renderer-scene integration and ring-smoothing limitations remain. |
 | `addons/openstreetmap/scripts/ground_details.gd` | Dedicated | 2 tests in `test_ground_details.gd` | Transform readback and out-of-bounds positions remain. |
 | `addons/openstreetmap/scripts/house.gd` | Dedicated | 2 tests in `test_house.gd` | Editor `Polygon2D` synchronization and straight-skeleton roof paths remain. |
-| `addons/openstreetmap/scripts/map.gd` | Dedicated | 6 tests in `test_map.gd` | `map_objects`, `_ready()`, effective ground-texture generation and active HTTP cancellation remain; tile instantiation and download-failure notification wiring are covered. |
+| `addons/openstreetmap/scripts/map.gd` | Dedicated | 11 tests in `test_map.gd` | 90/91 lines (98.9%), 19/20 branches (95.0%), and 9/9 functions (100%). Cache setup, `map_objects`, HTTP cancellation, notifications, and ground-texture queueing are covered; only native renderer image readback remains under `GPU-VISUAL`. |
 | `addons/openstreetmap/scripts/render_ground.gd` | Dedicated | 3 tests in `test_render_ground.gd` | Canvas drawing and additional rasterization edge cases remain. |
 | `addons/openstreetmap/scripts/tile3d.gd` | Dedicated | 6 tests in `test_tile_download.gd`, plus background and pipeline integration | Retry success/exhaustion, invalid XML, error notification, and OSM/TWM fallback are covered; real renderer children, effective ground texture, and malformed TWM input remain. |
 | `addons/openstreetmap/tools/map2polygons.gd` | Dedicated | 1 test in `test_map2polygons.gd` | Malformed binary files and editor integration remain. |
@@ -124,18 +137,17 @@ They are a snapshot, not targets.
 ## Prioritized gaps
 
 1. **Complete the drawing and tile pipelines:** exercise `draw_ground.gd` drawing
-   and `tile3d.gd` with real renderer children, plus
-   `map.generate_ground_texture()` using a controlled viewport or test double.
+   and `tile3d.gd` with real renderer children and renderer-capable pixel checks.
 2. **HTTP integration:** exercise native `HTTPRequest` against a local server
    for redirects, response codes and chunked transfers; deterministic queue
    tests use a fake transport.
 3. **Complete OSM and map fixtures:** add relation and other feature-category
    XML fixtures, then exercise the remaining map and polygon/ground renderer
    paths with deterministic geometries.
-4. **Renderer-capable and smoke tests:** check MultiMesh transforms, SubViewport
-   capture, shaders, GPU particles and visual output separately, and cover demo
-   entry points and conversion/diagnostic tools such as `convert_twm.gd` and
-   `capture_city.gd`. Persistence now has isolated-path tests and is no longer
+4. **Renderer-capable and smoke tests:** check MultiMesh transforms, native
+   `map.gd` SubViewport image readback, shaders, GPU particles and visual output
+   separately, and cover demo entry points and conversion/diagnostic tools such
+   as `convert_twm.gd` and `capture_city.gd`. Persistence now has isolated-path tests and is no longer
    the first priority.
 
 ## Appendix: files without dedicated tests
