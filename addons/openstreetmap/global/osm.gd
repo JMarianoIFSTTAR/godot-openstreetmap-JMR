@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 19
+const TWM_VERSION = 20
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -391,22 +391,25 @@ static func gen_twm(in_file, out_file, x, y):
 							else:
 								push_warning("tile "+str(x)+"_"+str(y)+": platform polygon has problems")
 			elif stack.back().name == "relation":
-				# Multipolygon relations with a `building` tag: extrude each
-				# `outer` member way as a building and attach the `inner`
-				# member rings contained in it as courtyard holes. This covers
-				# stadiums, hospitals, schools, courtyarded blocks, etc. whose
-				# footprint lives on a relation instead of a plain way.
+				# Multipolygon relations with a `building` tag: assemble the
+				# `outer` member ways into closed rings (a ring is often split
+				# into several ways), extrude each as a building and attach the
+				# assembled `inner` rings contained in it as courtyard holes.
+				# This covers stadiums, hospitals, schools, courtyarded blocks,
+				# etc. whose footprint lives on a relation instead of a plain way.
 				if stack.back().type == "building":
-					var outers := [ ]
-					var inners := [ ]
+					var outer_ways := [ ]
+					var inner_ways := [ ]
 					for m in stack.back().members:
 						if m.type != "way" || !way_points.has(m.ref):
 							# Member way outside this tile: skip the ring.
 							continue
 						if m.role == "outer":
-							outers.append(way_points[m.ref])
+							outer_ways.append(way_points[m.ref])
 						elif m.role == "inner":
-							inners.append(way_points[m.ref])
+							inner_ways.append(way_points[m.ref])
+					var outers: Variant = assemble_rings(outer_ways)
+					var inners: Variant = assemble_rings(inner_ways)
 					for outer in outers:
 						var holes := [ ]
 						for inner in inners:
@@ -555,6 +558,50 @@ static func way_center(points):
 	for p in points:
 		c += p
 	return c / points.size()
+
+## Joins multipolygon member ways into closed rings.
+##
+## A ring is often split into several way segments that share endpoints; this
+## connects the segments in any direction until each chain closes on itself.
+## `ways` is an array of point sequences (open or already closed). Returns the
+## closed rings, each with its closing point duplicated; chains that cannot be
+## closed (incomplete data, member ways outside the tile) are dropped. The input
+## sequences are not modified.
+static func assemble_rings(ways):
+	const JOIN_EPS = 0.001
+	var rings := [ ]
+	var remaining := [ ]
+	for w in ways:
+		remaining.append(Array(w))
+	while not remaining.is_empty():
+		var current: Variant = remaining.pop_back()
+		var extended := true
+		while extended:
+			extended = false
+			for i in range(remaining.size()):
+				var w: Variant = remaining[i]
+				var joined: Variant = [ ]
+				if current[current.size()-1].distance_to(w[0]) < JOIN_EPS:
+					joined = current + w.slice(1)
+				elif current[current.size()-1].distance_to(w[w.size()-1]) < JOIN_EPS:
+					var rw: Variant = w.duplicate()
+					rw.reverse()
+					joined = current + rw.slice(1)
+				elif current[0].distance_to(w[w.size()-1]) < JOIN_EPS:
+					joined = w.slice(0, w.size()-1) + current
+				elif current[0].distance_to(w[0]) < JOIN_EPS:
+					var rw2: Variant = w.duplicate()
+					rw2.reverse()
+					joined = rw2.slice(0, rw2.size()-1) + current
+				else:
+					continue
+				current = joined
+				remaining.remove_at(i)
+				extended = true
+				break
+		if current.size() >= 4 && current[0].distance_to(current[current.size()-1]) < JOIN_EPS:
+			rings.append(current)
+	return rings
 
 ## Prepares and appends a building record to `buildings` when it passes filtering.
 ##
