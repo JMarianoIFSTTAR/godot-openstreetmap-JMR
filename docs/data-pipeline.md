@@ -105,11 +105,13 @@ when they intersect the tile (per-feature rules below).
 | `railway=station` | `railway_stations` | railway stations |
 | `railway=halt` | `railway_halts` | railway halts |
 | `railway=tram_stop` | `railway_tram_stops` | tram stops |
+| `power=catenary_mast` | `catenary_masts` | solid catenary masts |
 
 A point is kept only if it lies inside the tile rect, and `add_item` drops
 points closer than a minimum distance: `0.05` tile units for trees and
 traffic lights, `0.5` for all the other point features (postboxes,
-fountains, bus stops, street lamps, benches).
+fountains, bus stops, street lamps, benches, railway infrastructure points,
+and catenary masts).
 
 #### Way features (way tags)
 
@@ -143,9 +145,10 @@ railway classification takes precedence regardless of tag order; `building`
 classification still takes precedence over both. Linear geometry is retained
 in OSM node order when any node lies inside the tile, matching the existing
 road visibility rule. The OSM `gauge` tag is not stored: rendering uses 1.435 m
-for standard-gauge classes and 1.0 m as the `narrow_gauge` fallback. Tramway
-stops and electrification are not yet represented as dedicated point or
-attribute sections (see [`rendering.md`](rendering.md)).
+for standard-gauge classes and 1.0 m as the `narrow_gauge` fallback. Stations,
+halts, tram stops, and `power=catenary_mast` nodes are stored in dedicated
+point sections; other railway attributes such as `electrified` are not stored
+(see [`rendering.md`](rendering.md)).
 
 Supporting attributes:
 
@@ -185,7 +188,7 @@ Spatial rules:
 - relations / multipolygons (holes, multi-part areas);
 - terrain elevation — everything sits on the flat ground plane;
 - labels and names (streets, places) — no text rendering;
-- POIs other than the seven point feature types above;
+- POIs other than the point feature types above;
 - the `details` particles (grass blades, stones) are procedural decorations
   seeded by the ground splatmap, not OSM data;
 - the `WATER_HEIGHT` / `ROAD_HEIGHT` / `GRASS_HEIGHT` constants declared in
@@ -200,9 +203,9 @@ mismatch the file is deleted and the download re-run), exposes it as the
 
 1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`, `data.railways`,
    `data.platforms`, `data.railway_stations`, `data.railway_halts`,
-   `data.railway_tram_stops`, `data.trees`, `data.traffic_lights`,
-   `data.postboxes`, `data.fountains`, `data.bus_stops`, `data.street_lamps`,
-   `data.benches`;
+   `data.railway_tram_stops`, `data.catenary_masts`, `data.trees`,
+   `data.traffic_lights`, `data.postboxes`, `data.fountains`, `data.bus_stops`,
+   `data.street_lamps`, `data.benches`;
 2. calls `update_data(data)` on every child that has the method (the
    `map_objects`);
 3. kicks off ground-texture generation through `map.generate_ground_texture(self)`;

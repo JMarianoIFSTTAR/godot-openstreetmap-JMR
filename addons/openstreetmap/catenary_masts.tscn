@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/openstreetmap/catenary_masts.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/openstreetmap/catenary_mast.tscn" id="2"]
+
+[node name="CatenaryMasts" type="Node3D"]
+script = ExtResource("1")
+mast_scene = ExtResource("2")

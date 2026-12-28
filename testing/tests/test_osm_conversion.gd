@@ -42,6 +42,10 @@ const RAILWAY_FIXTURE = """
   <node id='60' lon='0.00015' lat='-0.00015'><tag k='railway' v='station'/></node>
   <node id='61' lon='0.00016' lat='-0.00016'><tag k='railway' v='halt'/></node>
   <node id='62' lon='0.00017' lat='-0.00017'><tag k='railway' v='tram_stop'/></node>
+  <node id='63' lon='0.00018' lat='-0.00018'><tag k='power' v='catenary_mast'/></node>
+  <node id='64' lon='0.0001805' lat='-0.00018'><tag k='power' v='catenary_mast'/></node>
+  <node id='65' lon='0.0002' lat='-0.0002'><tag k='power' v='pole'/></node>
+  <node id='66' lon='-0.0001' lat='-0.0001'><tag k='power' v='catenary_mast'/></node>
   <node id='70' lon='0.0001' lat='-0.0002'/>
   <node id='71' lon='0.0003' lat='-0.0002'/>
   <node id='72' lon='0.0003' lat='-0.0003'/>
@@ -220,4 +224,12 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 	assert_int(file.get_16()).is_equal(1)
 	file.get_float()
 	file.get_float()
+
+	# Nearby catenary masts are deduplicated; power=pole and off-tile nodes are ignored.
+	assert_int(file.get_16()).is_equal(1)
+	var mast_x := file.get_float()
+	var mast_y := file.get_float()
+	assert_bool(mast_x > 0.0).is_true()
+	assert_bool(mast_y > 0.0).is_true()
+	assert_int(file.get_16()).is_equal(0) # trees
 	file.close()

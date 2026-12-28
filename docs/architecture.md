@@ -10,7 +10,7 @@ addons/openstreetmap/        The rendering addon
   scripts/                   map.gd (tile grid), tile3d.gd (per-tile lifecycle),
                              render_ground.gd (ground texture painting)
   map.tscn / tile3d.tscn     The two reusable scene templates
-  buildings / roads_poly / railways_poly / platforms_poly / zones_poly / ground / objects / multi_mesh /
+  buildings / roads_poly / railways_poly / platforms_poly / catenary_masts / zones_poly / ground / objects / multi_mesh /
   details / collider / draw_ground        Per-tile renderer nodes (.gd + .tscn)
   materials/ textures/ objects/           Shared assets (materials, textures,
                              tree/street-lamp/fountain scenes, download sprites)

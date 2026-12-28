@@ -12,8 +12,10 @@ The dedicated railway TWM sections described in this proposal are implemented:
 supported `railway=*` ways are stored in `data.railways`, separate from roads,
 closed `railway=platform`/`public_transport=platform`/`highway=platform` ways
 are stored in `data.platforms`, and `railway=station`, `railway=halt`, and
-`railway=tram_stop` nodes are stored in dedicated point sections. The TWM
-format is now version 17, including the platform polygon section.
+`railway=tram_stop`, and `power=catenary_mast` nodes are stored in dedicated
+point sections; catenary masts are rendered as solid poles whose cantilevers
+point toward the nearest track. The TWM format is now version 18, including
+the platform polygon and catenary mast point sections.
 `tools/twm_inspect.py` and `tools/check_tram.py` understand the current format.
 
 ## Design principles

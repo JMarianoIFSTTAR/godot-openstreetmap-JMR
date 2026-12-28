@@ -14,7 +14,8 @@ Reads either a single .twm file (verbose layout) or a whole tile directory
                        |           u16 n, n x (f32,f32)
     u16 railways       | per railway: u8 class, u16 n, n x (f32,f32)
     u16 platforms      | per platform: u16 n, n x (f32,f32)
-    3 x (u16 count, count x (f32,f32))   # railway stations, halts, tram stops
+    4 x (u16 count, count x (f32,f32))   # railway stations, halts, tram stops,
+                                         # catenary masts
     7 x (u16 count, count x (f32,f32))   # trees, rocks, post boxes, fountains,
                                          # bus stops, street lamps, benches
 
@@ -97,7 +98,7 @@ def read_twm(path):
         railways.append((railway_class, [(f32(), f32()) for _ in range(u16())]))
     platforms = rings()
     railway_points = []
-    for _ in range(3):
+    for _ in range(4):
         railway_points.append([(f32(), f32()) for _ in range(u16())])
     lists = []
     for _ in range(7):

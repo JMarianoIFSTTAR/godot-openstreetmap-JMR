@@ -10,9 +10,9 @@ The demos mount (approximately, they differ slightly):
 
 | Demo | map_objects |
 |---|---|
-| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects), railways, platforms |
-| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider, railways, platforms |
-| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider, railways, platforms |
+| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects), railways, platforms, catenary masts |
+| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts |
+| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts |
 
 ## Ground (splatmap texture)
 
@@ -103,7 +103,15 @@ simple, car, and third-person demos.
 **Railway infrastructure points** are loaded separately as
 `data.railway_stations`, `data.railway_halts`, and
 `data.railway_tram_stops`. They are available to demo scenes but do not
-instantiate dedicated station or stop meshes yet.
+instantiate dedicated station or stop meshes yet. Catenary masts
+(`power=catenary_mast`) are stored in `data.catenary_masts` and rendered by
+`catenary_masts.gd` (scene `catenary_masts.tscn`): each position instances
+`catenary_mast.tscn` (steel mast, concrete footing, cantilever and dropper),
+rotated around Y so the cantilever points toward the nearest `data.railways`
+polyline. The mast scene is authored in metres and scaled with the tile
+latitude; its `StaticBody3D` carries a `CylinderShape3D` matching the pole so
+vehicles and characters cannot pass through it. The renderer is registered in
+the `map_objects` of the simple, car, and third-person demos.
 
 ## Buildings and roofs
 
@@ -203,3 +211,8 @@ on the ground:
   extruded to its final renderer-computed `collision_height` — lets
   vehicles/chars collide with buildings at their actual wall height;
 - exports `ground` / `walls` to enable either part.
+
+Catenary masts do not go through `collider.gd`: each instance of
+`catenary_mast.tscn` is a `StaticBody3D` with its own `CylinderShape3D`
+collision shape on layer 1, so mounted masts are solid in every demo where
+physics is active.

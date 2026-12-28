@@ -30,7 +30,7 @@ English is the project's default language unless explicitly stated otherwise.
   - `scripts/` — `tile3d.gd` (per-tile fetch/load), `map.gd` (tile grid,
     ground-texture generation), `render_ground.gd`.
   - root scenes/scripts (`.gd` + `.tscn`): `buildings`, `ground`, `objects`,
-    `roads_poly`, `railways_poly`, `platforms_poly`, `zones_poly`, `collider`,
+    `roads_poly`, `railways_poly`, `platforms_poly`, `catenary_masts`, `zones_poly`, `collider`,
     `details`, `multi_mesh`, `draw_ground`, `map`, `tile3d`.
   - `materials/`, `textures/`, `objects/` (scatter textures and materials),
     and `tools/` (geometry debug scenes `polygon_clamp_test`, `skeleton_test`,

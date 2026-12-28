@@ -55,5 +55,6 @@ Fast facts used by the validators (keep in sync with the addon):
   (`u8 surface, ...`), roads (`u8 lanes, u8 parking_aisle, u8 road_type, ...`),
   railways (`u8 railway_class, u16 n, n×(f32,f32)`), platforms
   (`u16 n, n×(f32,f32)` polygons), railway infrastructure point lists
-  (stations, halts, tram stops), then 7 general point-cloud lists
+  (stations, halts, tram stops, catenary masts), then 7 general
+  point-cloud lists
   (trees, rocks, post boxes, fountains, bus stops, street lamps, benches).

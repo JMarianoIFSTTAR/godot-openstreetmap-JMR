@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 17
+const TWM_VERSION = 18
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -154,6 +154,7 @@ static func gen_twm(in_file, out_file, x, y):
 	var railway_stations := [ ]
 	var railway_halts := [ ]
 	var railway_tram_stops := [ ]
+	var catenary_masts := [ ]
 	var trees := [ ]
 	var rocks := [ ]
 	var post_boxes := [ ]
@@ -171,6 +172,7 @@ static func gen_twm(in_file, out_file, x, y):
 	var railway_stations_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	var railway_halts_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	var railway_tram_stops_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var catenary_masts_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	# Way geometry kept by id so that multipolygon relations (which come after
 	# the ways and reference them) can assemble their outer rings.
 	var way_points := { }
@@ -260,6 +262,8 @@ static func gen_twm(in_file, out_file, x, y):
 								add_item(railway_halts, pos, LARGE_POINT_MIN_DIST, railway_halts_grid)
 							elif v == "tram_stop":
 								add_item(railway_tram_stops, pos, LARGE_POINT_MIN_DIST, railway_tram_stops_grid)
+						elif k == "power" && v == "catenary_mast":
+							add_item(catenary_masts, pos, LARGE_POINT_MIN_DIST, catenary_masts_grid)
 				if k == "building":
 					stack[stack.size()-2].type = "building"
 				elif (k == "landuse" && v == "grass") || (k == "natural" && v == "grassland"):
@@ -465,6 +469,7 @@ static func gen_twm(in_file, out_file, x, y):
 	store_list(out, railway_stations)
 	store_list(out, railway_halts)
 	store_list(out, railway_tram_stops)
+	store_list(out, catenary_masts)
 	store_list(out, trees)
 	store_list(out, rocks)
 	store_list(out, post_boxes)

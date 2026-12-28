@@ -13,7 +13,7 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**144/144 test cases across 27 suites**, with `0 errors`, `0 failures`, and exit
+**148/148 test cases across 28 suites**, with `0 errors`, `0 failures`, and exit
 code `0`. The log is `testing/logs/tests.log`. The tests do not require external
 network access or render a scene; file-based tests use gdUnit4 temporary fixtures.
 
@@ -23,6 +23,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 |---|---:|
 | `test_background.gd` | 2 |
 | `test_buildings.gd` | 7 |
+| `test_catenary_masts.gd` | 4 |
 | `test_check_roof_holes.gd` | 7 |
 | `test_collider.gd` | 2 |
 | `test_details.gd` | 4 |
@@ -48,7 +49,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_roads_poly.gd` | 6 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **144** |
+| **Total** | **148** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -259,6 +260,15 @@ Test names are written exactly as they appear in the GDScript sources.
 | 1 | `test_update_data_sets_instance_count_and_3d_format()` |
 | 2 | `test_object_type_selects_matching_position_array()` |
 | 3 | `test_empty_positions_clear_instances()` |
+
+### `test_catenary_masts.gd` — 4 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_update_data_places_and_orients_masts_toward_nearest_track()` |
+| 2 | `test_mast_scale_follows_tile_latitude()` |
+| 3 | `test_update_data_reuses_and_clears_mast_instances()` |
+| 4 | `test_catenary_mast_blocks_physics_raycasts()` |
 
 ### `test_platforms_poly.gd` — 5 tests
 

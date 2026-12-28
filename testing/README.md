@@ -67,8 +67,8 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **144/144 test cases passed, exit code 0**
-across 27 suites. No test requires external network access or renders a scene.
+(`4.7.2.stable.official.ed1daf0bf`): **148/148 test cases passed, exit code 0**
+across 28 suites. No test requires external network access or renders a scene.
 File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
 overridden transport, so the run remains deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
@@ -79,7 +79,7 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the complete list of all 144 test cases and
+See [TESTS.md](TESTS.md) for the complete list of all 148 test cases and
 [COVERAGE.md](COVERAGE.md) for the coverage matrix, measured LCOV snapshot, and
 prioritized gaps.
 
@@ -117,6 +117,9 @@ prioritized gaps.
   widths, narrow-gauge scaling, latitude scaling and empty-data handling.
 - `tests/test_platforms_poly.gd` — raised platform top and side surfaces,
   latitude-scaled height, minimum-height fallback and empty-data handling.
+- `tests/test_catenary_masts.gd` — mast placement and orientation toward the
+  nearest railway, latitude scaling, instance pooling and solid physics
+  collision.
 
 The geometry tests use only pure functions. The map and object tests use
 lightweight test doubles. The OSM, roof-hole and background tests use gdUnit4

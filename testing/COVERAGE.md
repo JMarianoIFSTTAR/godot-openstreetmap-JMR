@@ -13,7 +13,7 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run on 2026-12-28 (UTC) used Godot
-`4.7.2.stable.official.ed1daf0bf` and passed **144/144 test cases across 27
+`4.7.2.stable.official.ed1daf0bf` and passed **148/148 test cases across 28
 suites**, with `0 errors`, `0 failures`, and exit code `0`. Log:
 `testing/logs/tests.log`; XML reports: `testing/results/report_106/`.
 The tests do not use the network or render a scene. File-based tests use gdUnit4
@@ -50,20 +50,21 @@ are ignored generated artifacts, not versioned fixtures.
 
 | Coverage category | File count | Files |
 |---|---:|---|
-| Dedicated test suite | 26 | 25 addon scripts plus `tools/check_roof_holes.gd` |
+| Dedicated test suite | 27 | 26 addon scripts plus `tools/check_roof_holes.gd` |
 | Partial or indirect coverage | 1 | `tile3d.gd` |
 | No dedicated test | 15 | 11 demo scripts and 4 remaining tools |
-| **Total** | **42** | |
+| **Total** | **43** | |
 
 ## Detailed matrix for `addons/openstreetmap/`
 
-This breakdown covers the **26 first-party GDScript files** in the addon:
-**25** have dedicated suites and **1** has partial or indirect coverage. A
+This breakdown covers the **27 first-party GDScript files** in the addon:
+**26** have dedicated suites and **1** has partial or indirect coverage. A
 dedicated suite does not imply complete behavioral or rendering coverage.
 
 | File | Coverage | Tests or exercise | Main remaining gap |
 |---|---|---|---|
 | `addons/openstreetmap/buildings.gd` | Dedicated | 7 tests in `test_buildings.gd` | Deferred scene integration and additional roof/wall edge cases remain; flat and convex `update_data()` paths are covered. |
+| `addons/openstreetmap/catenary_masts.gd` | Dedicated | 4 tests in `test_catenary_masts.gd` | Multi-track nearest selection, tilted terrain and demo-scene integration remain. |
 | `addons/openstreetmap/collider.gd` | Dedicated | 2 tests in `test_collider.gd` | Disabled ground/walls paths and real physics queries remain; renderer-computed wall heights are covered. |
 | `addons/openstreetmap/details.gd` | Dedicated | 4 tests in `test_details.gd` | Particle rendering and `condition_mask` behavior remain. |
 | `addons/openstreetmap/draw_ground.gd` | Dedicated | 1 test in `test_draw_ground.gd` | Actual `_draw()` and SubViewport splatmap capture remain. |
@@ -93,7 +94,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 ## Measured LCOV snapshot
 
 These per-file values come from the earlier 127-test `gdcov` run summarized
-above and therefore do not include `railways_poly.gd` or `platforms_poly.gd`.
+above and therefore do not include `railways_poly.gd`, `platforms_poly.gd` or `catenary_masts.gd`.
 They are a snapshot, not targets.
 
 | File | Lines covered | Branches covered |
