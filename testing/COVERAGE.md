@@ -12,69 +12,58 @@ or has no dedicated test. Exact test names and counts are in
 [TESTS.md](TESTS.md).
 
 The last verified full run used Godot `4.7.2.stable.official.ed1daf0bf` and
-passed **64/64 test cases**, with `0 errors`, `0 failures`, and exit code `0`.
-Logs: `testing/logs/objects-tests.log` and `testing/logs/coverage-commit.log`.
-The tests do not use the network or render a scene.
+passed **107/107 test cases**, with `0 errors`, `0 failures`, and exit code `0`.
+Log: `testing/logs/tests.log`; XML reports: `testing/results/` (latest run).
+The tests do not use the network or render a scene. File-based tests use gdUnit4
+temporary fixtures; the real `user://savedata.bin` file is not touched.
 
 ## Summary
 
 | Coverage category | File count | Files |
 |---|---:|---|
-| Dedicated test suite | 6 | `geometry.gd`, `osm.gd`, `background.gd`, `map.gd`, `objects.gd`, `check_roof_holes.gd` |
+| Dedicated test suite | 23 | 22 addon scripts plus `tools/check_roof_holes.gd` |
 | Partial or indirect coverage | 2 | `tile3d.gd`, `http.gd` |
-| No dedicated test | 32 | 17 other addon scripts, 11 demo scripts, 4 tools |
+| No dedicated test | 15 | 11 demo scripts and 4 remaining tools |
 | **Total** | **40** | |
 
 ## Detailed matrix for `addons/openstreetmap/`
 
 This breakdown covers the **24 first-party GDScript files** in the addon:
-**5** have dedicated suites, **2** have partial or indirect coverage, and **17**
-have no dedicated test. The global summary's sixth dedicated suite is
-`tools/check_roof_holes.gd`, which is outside this directory.
-
-“Direct” tests preload or instantiate the script. “Indirect” tests exercise it
-through another script or scene.
+**22** have dedicated suites and **2** have partial or indirect coverage. A
+dedicated suite does not imply complete behavioral or rendering coverage.
 
 | File | Coverage | Tests or exercise | Main remaining gap |
 |---|---|---|---|
-| `addons/openstreetmap/buildings.gd` | No dedicated test | — | Building wall/roof mesh generation and deferred updates. |
-| `addons/openstreetmap/collider.gd` | No dedicated test | — | Ground and wall collision shapes. |
-| `addons/openstreetmap/details.gd` | No dedicated test | — | Ground texture and center propagation. |
-| `addons/openstreetmap/draw_ground.gd` | No dedicated test | — | Ground data and `_draw()` rendering. |
+| `addons/openstreetmap/buildings.gd` | Dedicated | 5 tests in `test_buildings.gd` | Full `update_data()` building/roof pipeline and deferred scene integration remain. |
+| `addons/openstreetmap/collider.gd` | Dedicated | 1 test in `test_collider.gd` | Actual per-building wall height and disabled ground/walls paths remain; see issue #10. |
+| `addons/openstreetmap/details.gd` | Dedicated | 4 tests in `test_details.gd` | Particle rendering and `condition_mask` behavior remain. |
+| `addons/openstreetmap/draw_ground.gd` | Dedicated | 1 test in `test_draw_ground.gd` | Actual `_draw()` and SubViewport splatmap capture remain. |
 | `addons/openstreetmap/global/background.gd` | Dedicated | 2 integration tests in `test_background.gd` | FIFO with multiple actions, errors and shutdown remain. |
-| `addons/openstreetmap/global/factory.gd` | No dedicated test | — | Dedicated pool creation, reuse and bounds tests. |
-| `addons/openstreetmap/global/game_state.gd` | No dedicated test | — | Persistence through `read()`, `write()` and `reset()`. |
+| `addons/openstreetmap/global/factory.gd` | Dedicated | 3 tests in `test_factory.gd` | The `newnew()` early-return edge case when the pool is larger than requested remains. |
+| `addons/openstreetmap/global/game_state.gd` | Dedicated | 2 in-memory tests in `test_game_state.gd` | `read()`, `write()` and `reset()` persistence need an isolated save path. |
 | `addons/openstreetmap/global/geometry.gd` | Dedicated | 24 tests in `test_geometry.gd` | Complex straight skeletons and additional edge cases remain. |
-| `addons/openstreetmap/global/http.gd` | Partial / indirect | Idle `cancel()` through map recentering in `test_map.gd` | Queueing, callbacks, failures, coalescing and active cancellation remain. |
-| `addons/openstreetmap/global/meshes.gd` | No dedicated test | — | Mesh builder helpers and generated surfaces. |
-| `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`; indirect `gen_twm()` conversion in `test_background.gd` | Complete XML fixtures for relations, water, parking, sports, roads, POIs and errors remain. |
-| `addons/openstreetmap/ground.gd` | No dedicated test | — | Ground texture updates. |
-| `addons/openstreetmap/multi_mesh.gd` | No dedicated test | — | Multimesh updates and instance lifecycle. |
+| `addons/openstreetmap/global/http.gd` | Partial / indirect | Idle `cancel()` through map recentering in `test_map.gd` | Queueing, callbacks, failures, coalescing and active cancellation remain; see issues #2 and #15. |
+| `addons/openstreetmap/global/meshes.gd` | Dedicated | 5 tests in `test_meshes.gd` | Wall/roof edge cases and full renderer integration remain. |
+| `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`; indirect `gen_twm()` conversion in `test_background.gd` | Complete XML fixtures and missing-node handling remain; see issue #12. |
+| `addons/openstreetmap/ground.gd` | Dedicated | 3 tests in `test_ground.gd` | `_ready()` transform/material duplication and generated-texture integration remain. |
+| `addons/openstreetmap/multi_mesh.gd` | Dedicated | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test; headless Godot returns identity transforms. |
 | `addons/openstreetmap/objects.gd` | Dedicated | 3 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain. |
-| `addons/openstreetmap/roads_poly.gd` | No dedicated test | — | Road ribbon geometry, ring smoothing and mesh updates. |
-| `addons/openstreetmap/scripts/ground_details.gd` | No dedicated test | — | Detail placement and updates. |
-| `addons/openstreetmap/scripts/house.gd` | No dedicated test | — | House geometry and editor update paths. |
+| `addons/openstreetmap/roads_poly.gd` | Dedicated | 3 tests in `test_roads_poly.gd` | Full `update_data()` integration and ring-smoothing limitations remain. |
+| `addons/openstreetmap/scripts/ground_details.gd` | Dedicated | 2 tests in `test_ground_details.gd` | Transform readback and out-of-bounds positions remain. |
+| `addons/openstreetmap/scripts/house.gd` | Dedicated | 2 tests in `test_house.gd` | Editor `Polygon2D` synchronization and straight-skeleton roof paths remain. |
 | `addons/openstreetmap/scripts/map.gd` | Dedicated | 5 tests in `test_map.gd` | Tile instantiation, `map_objects`, `_ready()`, effective ground-texture generation and active HTTP cancellation remain. |
-| `addons/openstreetmap/scripts/render_ground.gd` | No dedicated test | — | Terrain image generation and drawing. |
+| `addons/openstreetmap/scripts/render_ground.gd` | Dedicated | 3 tests in `test_render_ground.gd` | Canvas drawing and additional rasterization edge cases remain. |
 | `addons/openstreetmap/scripts/tile3d.gd` | Partial / indirect | Integration through `tile3d.tscn` in `test_background.gd` | Real renderer children, downloads, ground texture and malformed TWM input remain. |
-| `addons/openstreetmap/tools/map2polygons.gd` | No dedicated test | — | Map-file conversion workflow. |
-| `addons/openstreetmap/tools/polygon_clamp_test.gd` | No dedicated test | — | Tool-level clipping and drawing; geometry helpers are covered separately. |
-| `addons/openstreetmap/tools/skeleton_test.gd` | No dedicated test | — | Tool-level skeleton visualization and drawing. |
-| `addons/openstreetmap/zones_poly.gd` | No dedicated test | — | Zone triangulation and sport-surface material grouping. |
+| `addons/openstreetmap/tools/map2polygons.gd` | Dedicated | 1 test in `test_map2polygons.gd` | Malformed binary files and editor integration remain. |
+| `addons/openstreetmap/tools/polygon_clamp_test.gd` | Dedicated | 2 tests in `test_polygon_clamp_test.gd` | Actual clamp drawing and `show_polygons` behavior remain. |
+| `addons/openstreetmap/tools/skeleton_test.gd` | Dedicated | 1 test in `test_skeleton_test.gd` | Actual `_draw()` skeleton visualization remains. |
+| `addons/openstreetmap/zones_poly.gd` | Dedicated | 2 tests in `test_zones_poly.gd` | Fallback materials and malformed parallel arrays remain. |
 
-## Matrix by module
+## Other first-party scripts
 
 | Module | Tests | Assessment and main gaps |
 |---|---:|---|
-| `global/geometry.gd` | 24 direct | Most complete coverage of geometry helpers. Complex straight skeletons and additional edge cases remain. |
-| `global/osm.gd` | 23 direct + simple `gen_twm` integration | Good helper and tile-math coverage. Complete XML parsing is not covered: relations, water, parking, sports, roads, POIs, invalid XML and error paths need fixtures. |
-| `global/background.gd` | 2 integration tests | T22 worker/main-thread behavior is covered. FIFO with multiple actions, errors and shutdown remain. |
-| `scripts/map.gd` | 5 direct | Distance, ordering and recentering have a good base. New tile instantiation, `map_objects`, `_ready()`, effective ground-texture generation and active HTTP cancellation remain. |
-| `objects.gd` | 3 direct | T19, independent pools and `object_type` are covered. Other object categories, genuinely distinct scene contents and invalid inputs remain. |
-| `scripts/tile3d.gd` | Integration through `test_background` | Partial TWM loading coverage. `set_tile()`, real renderer children, downloads, ground texture and malformed TWM input remain. |
-| `global/http.gd` | Idle `cancel()` only | Very limited coverage. Queueing, callbacks, failures, coalescing and active cancellation remain. |
 | `tools/check_roof_holes.gd` | 7 direct | Binary reading, hole filtering and roof statistics are covered. The CLI and complete diagnostic workflow are not. |
-| Other addon scripts — 17 files | No dedicated tests | Rendering, meshes, ground, colliders, details, services and addon tools need coverage; see the appendix. |
 | Demo scripts — 11 files | No dedicated tests | Menu, locations, cameras, vehicle and player need smoke tests; see the appendix. |
 | Remaining tools — 4 files | No dedicated tests | `convert_twm.gd`, `capture_city.gd`, `check_building_roofs.gd` and `check_roof_mesh.gd`. |
 
@@ -85,33 +74,14 @@ through another script or scene.
 2. **HTTP queue:** test `http.gd` with a fake or local transport, covering
    callbacks, failures, coalescing and active cancellation without external
    network access.
-3. **OSM and rendering:** add complete `osm.gen_twm()` XML fixtures, then test
-   `meshes.gd` and the polygon/ground renderers with small deterministic
-   geometries.
-4. **Smoke tests:** cover demo entry points and conversion/diagnostic tools,
-   especially `convert_twm.gd` and `capture_city.gd`.
+3. **OSM and rendering integration:** add complete `osm.gen_twm()` XML fixtures,
+   then exercise the polygon/ground renderers with deterministic geometries and
+   a renderer-capable test environment.
+4. **Persistence and smoke tests:** use an isolated save path for `game_state.gd`,
+   and cover demo entry points and conversion/diagnostic tools, especially
+   `convert_twm.gd` and `capture_city.gd`.
 
 ## Appendix: files without dedicated tests
-
-### Other addon scripts — 17 files
-
-- `addons/openstreetmap/buildings.gd`
-- `addons/openstreetmap/collider.gd`
-- `addons/openstreetmap/details.gd`
-- `addons/openstreetmap/draw_ground.gd`
-- `addons/openstreetmap/global/factory.gd`
-- `addons/openstreetmap/global/game_state.gd`
-- `addons/openstreetmap/global/meshes.gd`
-- `addons/openstreetmap/ground.gd`
-- `addons/openstreetmap/multi_mesh.gd`
-- `addons/openstreetmap/roads_poly.gd`
-- `addons/openstreetmap/scripts/ground_details.gd`
-- `addons/openstreetmap/scripts/house.gd`
-- `addons/openstreetmap/scripts/render_ground.gd`
-- `addons/openstreetmap/tools/map2polygons.gd`
-- `addons/openstreetmap/tools/polygon_clamp_test.gd`
-- `addons/openstreetmap/tools/skeleton_test.gd`
-- `addons/openstreetmap/zones_poly.gd`
 
 ### Demo scripts — 11 files
 

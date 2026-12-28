@@ -95,11 +95,7 @@ func on_updated(generated_mesh):
 
 ## Converts HSV components to a Color. Helper for deterministic per-building colors.
 func hsv2rgb(h, s, v):
-	var c = Color()
-	c.h = h
-	c.s = s
-	c.v = v
-	return c
+	return Color.from_hsv(h, s, v)
 
 ## Adds a horizontal (upward-facing) triangle surface to `mesh` from 3D vertices.
 ##
@@ -113,7 +109,12 @@ func add_horizontal_triangles(mesh, vertices, colors, material):
 			normals.append(Vector3(0, 1, 0))
 			uvs.append(Vector2(v.x, v.z))
 		if colors != null: colors = PackedColorArray(colors)
-		var surface = [ PackedVector3Array(vertices), normals, null, colors, uvs, null, null, null, null ]
+		var surface = []
+		surface.resize(Mesh.ARRAY_MAX)
+		surface[Mesh.ARRAY_VERTEX] = PackedVector3Array(vertices)
+		surface[Mesh.ARRAY_NORMAL] = normals
+		surface[Mesh.ARRAY_COLOR] = colors
+		surface[Mesh.ARRAY_TEX_UV] = uvs
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		mesh.surface_set_material(mesh.get_surface_count()-1, material)
 
@@ -128,6 +129,12 @@ func add_primitive(mesh, primitive, vertices, normals, colors, uvs, uv2s, materi
 		if colors != null: colors = PackedColorArray(colors)
 		if uvs != null: uvs = PackedVector2Array(uvs)
 		if uv2s != null: uv2s = PackedVector2Array(uv2s)
-		var surface = [ vertices, normals, null, colors, uvs, uv2s, null, null, null ]
+		var surface = []
+		surface.resize(Mesh.ARRAY_MAX)
+		surface[Mesh.ARRAY_VERTEX] = vertices
+		surface[Mesh.ARRAY_NORMAL] = normals
+		surface[Mesh.ARRAY_COLOR] = colors
+		surface[Mesh.ARRAY_TEX_UV] = uvs
+		surface[Mesh.ARRAY_TEX_UV2] = uv2s
 		mesh.add_surface_from_arrays(primitive, surface)
 		mesh.surface_set_material(mesh.get_surface_count()-1, material)

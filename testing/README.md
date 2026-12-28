@@ -81,7 +81,7 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the complete list of all 64 test cases and
+See [TESTS.md](TESTS.md) for the complete list of all 107 test cases and
 [COVERAGE.md](COVERAGE.md) for the coverage matrix and prioritized gaps.
 
 - `tests/test_geometry.gd` — polygon helpers of the `geometry` autoload:

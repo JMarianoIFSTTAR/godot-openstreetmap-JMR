@@ -82,10 +82,11 @@ class Walls:
 	## Appends a closed wall strip for a non-empty polygon.
 	##
 	## The strip runs from ground level to `height`. `color` is used when colors
-	## are enabled; texture dimensions control UV scaling. The first polygon
-	## point is appended in place to close the ring, and the function returns
-	## true after adding the strip.
+	## are enabled; texture dimensions control UV scaling. A local copy of the
+	## polygon is closed by appending its first point, leaving the caller's
+	## footprint unchanged. The function returns true after adding the strip.
 	func add(polygon, color, height, texture_width, texture_height, texture2_width):
+		polygon = polygon.duplicate()
 		polygon.append(polygon[0])
 		var p0 = polygon[0]
 		var t0 = PackedFloat32Array([0, 0, 0, 0])

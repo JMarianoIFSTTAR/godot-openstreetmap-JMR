@@ -85,8 +85,8 @@ func editor_update():
 ## `level_height * height`; `1 / window_width` is passed to the wall builder for
 ## UV scaling. Roof shape 1 uses the convex fan builder; shapes 0 and 2 share
 ## the straight-skeleton roof builder. Flatness depends on `roof_angle` (zero is
-## flat), not on the shape enum alone. `Walls.add()` mutates the supplied
-## polygon by appending its first point to close the wall ring.
+## flat), not on the shape enum alone. `Walls.add()` closes a local copy of the
+## polygon without modifying the supplied footprint.
 func force_update():
 	var meshes = load("res://addons/openstreetmap/global/meshes.gd")
 	mesh = ArrayMesh.new()

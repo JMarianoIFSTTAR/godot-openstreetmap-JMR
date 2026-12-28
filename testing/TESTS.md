@@ -13,21 +13,38 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**64/64 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
-is `testing/logs/objects-tests.log`. The tests do not use the network or
+**107/107 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
+is `testing/logs/tests.log`. The tests do not use the network or
 render a scene; file-based tests use gdUnit4 temporary fixtures.
 
 ## Summary
 
 | Suite | Test cases |
 |---|---:|
-| `test_geometry.gd` | 24 |
-| `test_osm.gd` | 23 |
-| `test_check_roof_holes.gd` | 7 |
 | `test_background.gd` | 2 |
+| `test_buildings.gd` | 5 |
+| `test_check_roof_holes.gd` | 7 |
+| `test_collider.gd` | 1 |
+| `test_details.gd` | 4 |
+| `test_draw_ground.gd` | 1 |
+| `test_factory.gd` | 3 |
+| `test_game_state.gd` | 2 |
+| `test_geometry.gd` | 24 |
+| `test_ground.gd` | 3 |
+| `test_ground_details.gd` | 2 |
+| `test_house.gd` | 2 |
 | `test_map.gd` | 5 |
+| `test_map2polygons.gd` | 1 |
+| `test_meshes.gd` | 5 |
+| `test_multi_mesh.gd` | 3 |
 | `test_objects.gd` | 3 |
-| **Total** | **64** |
+| `test_osm.gd` | 23 |
+| `test_polygon_clamp_test.gd` | 2 |
+| `test_render_ground.gd` | 3 |
+| `test_roads_poly.gd` | 3 |
+| `test_skeleton_test.gd` | 1 |
+| `test_zones_poly.gd` | 2 |
+| **Total** | **107** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -122,3 +139,136 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | 1 | `test_reused_instances_reset_transform_and_bound_pool()` | Reused instances reset position, rotation and scale; unused pool entries are freed. |
 | 2 | `test_scene_selection_and_pool_bounds()` | Points select the expected scene pool, and unused pools are released independently. |
 | 3 | `test_object_type_uses_matching_data_key()` | `object_type` selects the matching tile-data key and ignores other categories. |
+
+## Additional addon suites
+
+These suites cover the previously untested scripts under `addons/openstreetmap/`.
+Test names are written exactly as they appear in the GDScript sources.
+
+### `test_buildings.gd` — 5 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_hsv2rgb_preserves_requested_components()` |
+| 2 | `test_add_horizontal_triangles_creates_normals_uvs_and_material()` |
+| 3 | `test_add_primitive_creates_surface_with_constant_indexed_arrays()` |
+| 4 | `test_add_primitive_ignores_empty_vertices()` |
+| 5 | `test_on_updated_assigns_generated_mesh()` |
+
+### `test_collider.gd` — 1 test
+
+| # | Test case |
+|---:|---|
+| 1 | `test_ready_creates_ground_shape_and_update_creates_wall_faces()` |
+
+### `test_details.gd` — 4 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_ready_configures_particle_grid()` |
+| 2 | `test_set_center_updates_rows_and_amount()` |
+| 3 | `test_set_center_outside_tile_emits_one_particle()` |
+| 4 | `test_set_ground_texture_updates_shader_parameter()` |
+
+### `test_draw_ground.gd` — 1 test
+
+| # | Test case |
+|---:|---|
+| 1 | `test_set_data_stores_tile_dictionary()` |
+
+### `test_factory.gd` — 3 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_new_instantiates_then_reuses_pooled_instance()` |
+| 2 | `test_newnew_consumes_pool_and_instantiates_remainder()` |
+| 3 | `test_newnew_zero_count_matches_single_creation()` |
+
+### `test_game_state.gd` — 2 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_get_var_returns_stored_value_and_default()` |
+| 2 | `test_set_var_updates_only_the_in_memory_dictionary()` |
+
+### `test_ground.gd` — 3 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_standard_material_receives_ground_texture()` |
+| 2 | `test_shader_material_receives_splatmap_parameter()` |
+| 3 | `test_disabled_splatmap_leaves_material_unchanged()` |
+
+### `test_ground_details.gd` — 2 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_ready_creates_grid_of_multimesh_nodes()` |
+| 2 | `test_add_and_update_flush_selected_subdivision()` |
+
+### `test_house.gd` — 2 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_setters_update_house_properties()` |
+| 2 | `test_force_update_builds_mesh_without_mutating_polygon()` |
+
+### `test_map2polygons.gd` — 1 test
+
+| # | Test case |
+|---:|---|
+| 1 | `test_mapfile_creates_polygon_children_from_binary_fixture()` |
+
+### `test_meshes.gd` — 5 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_polygons_emits_upward_triangles_and_material()` |
+| 2 | `test_empty_builder_does_not_add_surface()` |
+| 3 | `test_walls_closes_ring_and_builds_strip_buffers()` |
+| 4 | `test_convex_roof_raises_center_and_preserves_input()` |
+| 5 | `test_straight_skeleton_roof_emits_geometry()` |
+
+### `test_multi_mesh.gd` — 3 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_update_data_sets_instance_count_and_3d_format()` |
+| 2 | `test_object_type_selects_matching_position_array()` |
+| 3 | `test_empty_positions_clear_instances()` |
+
+### `test_polygon_clamp_test.gd` — 2 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_half_plane_and_line_intersection()` |
+| 2 | `test_show_polygons_setter_updates_flag()` |
+
+### `test_render_ground.gd` — 3 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_terrain_map_packs_values_and_handles_bounds()` |
+| 2 | `test_generate_image_rasterizes_grass_polygon()` |
+| 3 | `test_init_clears_geometry_and_free_image_drops_terrain()` |
+
+### `test_roads_poly.gd` — 3 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_closed_ring_detection_distinguishes_open_and_closed_lines()` |
+| 2 | `test_smooth_closed_ring_subdivides_and_closes()` |
+| 3 | `test_append_ribbon_builds_flat_strip_with_up_normals()` |
+
+### `test_skeleton_test.gd` — 1 test
+
+| # | Test case |
+|---:|---|
+| 1 | `test_polygon_and_show_polygons_are_preserved()` |
+
+### `test_zones_poly.gd` — 2 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_grass_polygons_create_a_mesh_surface()` |
+| 2 | `test_sport_polygons_are_grouped_by_surface_id()` |
