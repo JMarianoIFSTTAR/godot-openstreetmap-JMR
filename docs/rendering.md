@@ -68,10 +68,12 @@ read as near-black whatever its albedo.
 **Railway alignments** are stored separately in `data.railways` (see
 [`data-pipeline.md`](data-pipeline.md)). The TWM reader exposes each record as
 a railway class id plus a polyline. `railways_poly.gd` (scene
-`railways_poly.tscn`) renders each track as a gray ballast ribbon at
-`railway_height = 0.06` (above roads and ground, `materials/railway_ballast_material.tres`)
-with two thin black rail ribbons at `railway_height + rail_height_offset`
-(`0.065`, `materials/railway_material.tres`).
+`railways_poly.tscn`) renders each track as a semi-transparent gray ballast
+ribbon at `railway_height = 0.06` (above roads and ground,
+`materials/railway_ballast_material.tres`, alpha `0.35`) with two thin black
+rail ribbons at `railway_height + rail_height_offset` (`0.065`,
+`materials/railway_material.tres`). Set the ballast material alpha to `0` (or
+make it opaque) to hide/show the bed without touching the rails.
 
 Distances are converted from metres to Web Mercator tile world units at the
 parent tile latitude:
