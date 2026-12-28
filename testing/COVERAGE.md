@@ -13,20 +13,22 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run used Godot `4.7.2.stable.official.ed1daf0bf` and
-passed **125/125 test cases across 25 suites**, with `0 errors`, `0 failures`,
+passed **127/127 test cases across 25 suites**, with `0 errors`, `0 failures`,
 and exit code `0`. Log: `testing/logs/tests.log`; XML reports:
 `testing/results/` (latest run). The tests do not use the network or render a
 scene. File-based tests use gdUnit4 temporary fixtures; the real
 `user://savedata.bin` file is not touched.
 
-A separate `gdcov` run with the same 125 tests produced this snapshot for the 40
+A separate `gdcov` run with the same 127 tests produced this snapshot for the 40
 first-party files in scope:
 
 | Metric | Covered / total | Percent |
 |---|---:|---:|
-| Lines | 1529 / 2761 | 55.4% |
-| Branches | 279 / 686 | 40.7% |
+| Lines | 1536 / 2768 | 55.5% |
+| Branches | 282 / 690 | 40.9% |
 | Functions | 129 / 215 | 60.0% |
+
+![Line and branch coverage: baseline versus current](../docs/coverage-lines-branches.svg)
 
 The generated tracefile is `testing/results/coverage.lcov`; the earlier baseline
 is `testing/results/coverage-baseline.lcov` (52.8% lines, 38.2% branches). Both
@@ -57,7 +59,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | `addons/openstreetmap/global/factory.gd` | Dedicated | 3 tests in `test_factory.gd` | The `newnew()` early-return edge case when the pool is larger than requested remains. |
 | `addons/openstreetmap/global/game_state.gd` | Dedicated | 5 tests in `test_game_state.gd` | Corrupt save data and real user-data integration remain; persistence tests use isolated paths. |
 | `addons/openstreetmap/global/geometry.gd` | Dedicated | 24 tests in `test_geometry.gd` | Complex straight skeletons and additional edge cases remain. |
-| `addons/openstreetmap/global/http.gd` | Dedicated | 7 tests in `test_http.gd` | Native HTTPRequest integration, redirects, response codes and chunked transfers remain. |
+| `addons/openstreetmap/global/http.gd` | Dedicated | 9 tests in `test_http.gd` | Native HTTPRequest network integration, redirects, response codes and chunked transfers remain; native response-header handling is covered. |
 | `addons/openstreetmap/global/meshes.gd` | Dedicated | 5 tests in `test_meshes.gd` | Wall/roof edge cases and full renderer integration remain. |
 | `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`, 3 conversion tests in `test_osm_conversion.gd`, and indirect coverage in `test_background.gd` | Complete XML fixtures for relations and additional feature categories remain; missing-node handling has a regression test. |
 | `addons/openstreetmap/ground.gd` | Dedicated | 4 tests in `test_ground.gd` | Generated-texture integration remains; `_ready()` plane setup and material duplication are covered. |
@@ -76,7 +78,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 
 ## Measured LCOV snapshot
 
-These per-file values come from the same 125-test `gdcov` run as the global
+These per-file values come from the same 127-test `gdcov` run as the global
 snapshot above. They are a snapshot, not targets.
 
 | File | Lines covered | Branches covered |

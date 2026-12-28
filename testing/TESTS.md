@@ -13,7 +13,7 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**125/125 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
+**127/127 test cases across 25 suites**, with `0 errors`, `0 failures`, and exit
 code `0`. The log is `testing/logs/tests.log`. The tests do not require external
 network access or render a scene; file-based tests use gdUnit4 temporary fixtures.
 
@@ -33,7 +33,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_ground.gd` | 4 |
 | `test_ground_details.gd` | 2 |
 | `test_house.gd` | 2 |
-| `test_http.gd` | 7 |
+| `test_http.gd` | 9 |
 | `test_map.gd` | 5 |
 | `test_map2polygons.gd` | 1 |
 | `test_meshes.gd` | 5 |
@@ -46,7 +46,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_roads_poly.gd` | 3 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **125** |
+| **Total** | **127** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -291,7 +291,7 @@ Test names are written exactly as they appear in the GDScript sources.
 | 1 | `test_grass_polygons_create_a_mesh_surface()` |
 | 2 | `test_sport_polygons_are_grouped_by_surface_id()` |
 
-### `test_http.gd` — 7 tests
+### `test_http.gd` — 9 tests
 
 | # | Test case |
 |---:|---|
@@ -301,4 +301,6 @@ Test names are written exactly as they appear in the GDScript sources.
 | 4 | `test_cancel_then_late_completion_is_safe()` |
 | 5 | `test_missing_buffer_is_not_renamed_or_callback()` |
 | 6 | `test_truncated_buffer_is_not_renamed_or_callback()` |
-| 7 | `test_rename_failure_skips_callbacks()` |
+| 7 | `test_native_headers_allow_complete_buffer()` |
+| 8 | `test_native_truncated_buffer_is_not_renamed_or_callback()` |
+| 9 | `test_rename_failure_skips_callbacks()` |

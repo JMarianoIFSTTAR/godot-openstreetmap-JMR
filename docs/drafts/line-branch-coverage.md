@@ -127,8 +127,8 @@ Isolated persistence tests for `game_state.gd` are already implemented.
   SHA256 checksum was verified.
 - The initial LCOV baseline was **1446/2737 lines (52.8%)**, **259/678 branches
   (38.2%)**, and **123/213 functions (57.7%)**.
-- The current 125-test run measures **1529/2761 lines (55.4%)**,
-  **279/686 branches (40.7%)**, and **129/215 functions (60.0%)**. Both standard
+- The current 127-test run measures **1536/2768 lines (55.5%)**,
+  **282/690 branches (40.9%)**, and **129/215 functions (60.0%)**. Both standard
   and coverage runs pass with exit code 0.
 - New tests cover isolated persistence, flat/convex buildings, renderer-computed
   collision heights, car tree ground collisions, ground readiness, deterministic
