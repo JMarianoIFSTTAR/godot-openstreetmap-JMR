@@ -3,12 +3,16 @@
 ## `x` and `y` are integer slippy-map tile coordinates at `osm.ZOOM`. Tile
 ## geometry uses tile-local world units, with Vector2 X mapped to world X and
 ## Vector2 Y mapped to world Z; one tile spans `osm.TILE_SIZE` world units.
-## The `State` node exposes Downloading, Converting, Waiting, and Loading
+## The `State` node exposes Downloading, Converting, Waiting, Loading, and Error
 ## indicators for the fetch, conversion, and loading lifecycle. `tile3d.tscn`
 ## has no Ready child, so `set_state("Ready")` hides all existing indicators.
 extends Node3D
 
+signal download_failed(tile: Node3D, message: String, cache_used: bool)
+
 const OSM_SCRIPT = preload("res://addons/openstreetmap/global/osm.gd")
+const DOWNLOAD_MAX_TRIES = 3
+const DOWNLOAD_RETRY_DELAY = 1.0
 
 var x: Variant
 var y: Variant
@@ -16,6 +20,9 @@ var osm_x: Variant
 var osm_y: Variant
 
 var data: Variant = {}
+var http_client: Variant = null
+var last_error := ""
+var last_error_cache_used := false
 
 var render_to_texture: Variant
 
@@ -57,6 +64,8 @@ func do_set_state(s):
 func set_tile(_x, _y):
 	if x == _x && y == _y:
 		return
+	last_error = ""
+	last_error_cache_used = false
 	x = _x
 	y = _y
 	osm_x = int(x/OSM_SIZE)*OSM_SIZE
@@ -70,22 +79,64 @@ func set_tile(_x, _y):
 
 ## Ensures cached OSM XML and TWM data exist, then loads the tile.
 ##
-## If the TWM is missing and the OSM file is invalid, sets Downloading and
-## requests the OSM bounding box; the HTTP callback re-enters this method with
-## the cache paths. Otherwise sets Waiting, converts in the background when
-## needed, and loads the tile on the main thread.
+## If neither a valid TWM nor valid OSM XML is cached, requests the OSM bounding
+## box with bounded retries and a terminal failure callback. Otherwise converts
+## in the background when needed and loads the tile on the main thread.
 ## [param twm_file_name] Path of the binary TWM cache file.
 ## [param osm_file_name] Path of the source OSM XML cache file.
-## Traceability: PIPELINE-E2E.
-func update_tile(twm_file_name, osm_file_name):
-	var pos1x: Variant = osm.tile2pos(osm_x, osm_y)
-	var pos2x: Variant = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
-	if !FileAccess.file_exists(twm_file_name) && !osm.is_valid(osm_file_name):
-		var pos1: Variant = osm.tile2pos(osm_x, osm_y)
-		var pos2: Variant = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
-		set_state("Downloading")
-		http.download("https://api.openstreetmap.org/api/0.6/map?bbox="+str(pos1.x)+","+str(pos2.y)+","+str(pos2.x)+","+str(pos1.y), osm_file_name, self, "update_tile", [twm_file_name, osm_file_name])
+## Traceability: PIPELINE-E2E, TILE-RECOVERY.
+func update_tile(twm_file_name, osm_file_name) -> void:
+	if _has_valid_twm(twm_file_name) or osm.is_valid(osm_file_name):
+		_load_cached_tile(twm_file_name, osm_file_name)
 		return
+	_request_download(twm_file_name, osm_file_name)
+
+
+func _request_download(twm_file_name, osm_file_name) -> void:
+	var pos1: Variant = osm.tile2pos(osm_x, osm_y)
+	var pos2: Variant = osm.tile2pos(osm_x+OSM_SIZE, osm_y+OSM_SIZE)
+	set_state("Downloading")
+	var client: Variant = http_client if http_client != null else http
+	client.download(
+		"https://api.openstreetmap.org/api/0.6/map?bbox="+str(pos1.x)+","+str(pos2.y)+","+str(pos2.x)+","+str(pos1.y),
+		osm_file_name,
+		self,
+		"finish_download",
+		[twm_file_name, osm_file_name],
+		"handle_download_failure",
+		[twm_file_name, osm_file_name],
+		DOWNLOAD_MAX_TRIES,
+		DOWNLOAD_RETRY_DELAY
+	)
+
+
+func finish_download(twm_file_name, osm_file_name) -> void:
+	if _has_valid_twm(twm_file_name) or osm.is_valid(osm_file_name):
+		_load_cached_tile(twm_file_name, osm_file_name)
+		return
+	handle_download_failure(twm_file_name, osm_file_name, "Downloaded data for tile %d_%d is not valid OSM XML" % [x, y])
+
+
+## Uses a valid cache after a terminal download failure, or exposes an Error
+## state and notifies the parent map when no cached data can be used.
+## Traceability: TILE-RECOVERY.
+func handle_download_failure(twm_file_name, osm_file_name, message: String) -> void:
+	last_error = message
+	last_error_cache_used = _has_valid_twm(twm_file_name)
+	if not last_error_cache_used:
+		last_error_cache_used = osm.is_valid(osm_file_name)
+	if last_error_cache_used:
+		download_failed.emit(self, message, true)
+		_load_cached_tile(twm_file_name, osm_file_name)
+		return
+	var error_label := get_node_or_null("State/Error") as Label3D
+	if error_label != null:
+		error_label.text = "Tile %d_%d\nDownload failed\nNo usable cached data" % [x, y]
+	set_state("Error")
+	download_failed.emit(self, message, false)
+
+
+func _load_cached_tile(twm_file_name, osm_file_name) -> void:
 	set_state("Waiting")
 	var request := {twm_file_name = twm_file_name, osm_file_name = osm_file_name}
 	if _has_valid_twm(twm_file_name):

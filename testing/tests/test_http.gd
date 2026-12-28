@@ -8,14 +8,20 @@ const RESULT_ERROR = 1
 
 class CallbackProbe extends RefCounted:
 	var calls = []
+	var failures = []
 
 	func record(value):
 		calls.append(value)
+
+	func record_failure(value, message):
+		failures.append({value=value, message=message})
 
 
 class FakeHTTP extends "res://addons/openstreetmap/global/http.gd":
 	var requested_urls = []
 	var request_results = []
+	var retry_delays = []
+	var pending_retry_serial = -1
 	var cancel_count = 0
 
 	func _request(url: String) -> Error:
@@ -26,6 +32,15 @@ class FakeHTTP extends "res://addons/openstreetmap/global/http.gd":
 
 	func _cancel_request() -> void:
 		cancel_count += 1
+
+	func _start_retry_timer(delay: float, serial: int) -> void:
+		retry_delays.append(delay)
+		pending_retry_serial = serial
+
+	func fire_retry() -> void:
+		var serial = pending_retry_serial
+		pending_retry_serial = -1
+		_on_retry_timeout(serial)
 
 
 var client
@@ -55,14 +70,32 @@ func _make_client():
 	return client
 
 
-func _entry(url: String, file: String, actions = null) -> Dictionary:
+func _entry(
+	url: String, file: String, actions = null, failure_actions = null,
+	max_attempts = 1, retry_delay = 0.0
+) -> Dictionary:
 	if actions == null:
 		actions = []
-	return {"url": url, "file": file, "object": probe, "actions": actions}
+	if failure_actions == null:
+		failure_actions = []
+	return {
+		"url": url,
+		"file": file,
+		"object": probe,
+		"actions": actions,
+		"failure_actions": failure_actions,
+		"attempt": 1,
+		"max_attempts": max_attempts,
+		"retry_delay": retry_delay,
+	}
 
 
 func _action(value) -> Dictionary:
 	return {"object": probe, "method": "record", "args": [value]}
+
+
+func _failure_action(value) -> Dictionary:
+	return {"object": probe, "method": "record_failure", "args": [value]}
 
 
 func _write_buffer(content: String) -> void:
@@ -118,7 +151,7 @@ func test_request_start_failure_discards_entry_and_continues() -> void:
 		_entry("https://fake/good", temp_dir + "/good.bin"),
 	]
 
-	await assert_error(func(): client.process_queue()).is_push_error("Cannot download https://fake/bad")
+	await assert_error(func(): client.process_queue()).is_push_error("Cannot download https://fake/bad (start error 1)")
 
 	assert_int(client.requested_urls.size()).is_equal(2)
 	assert_bool(client.requested_urls[0] == "https://fake/bad").is_true()
@@ -138,7 +171,7 @@ func test_http_failure_skips_callbacks_and_continues() -> void:
 
 	await assert_error(
 		func(): client._on_HTTPRequest_completed(RESULT_ERROR, 500, {}, "")
-	).is_push_error("HTTP request for https://fake/bad failed")
+	).is_push_error("HTTP request for https://fake/bad failed (result 1, response 500)")
 
 	assert_int(probe.calls.size()).is_equal(0)
 	assert_int(client.requested_urls.size()).is_equal(1)
@@ -169,7 +202,7 @@ func test_missing_buffer_is_not_renamed_or_callback() -> void:
 
 	await assert_error(
 		func(): client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, {}, "")
-	).is_push_error("Invalid download buffer for https://fake/missing")
+	).is_push_error("Invalid download buffer for https://fake/missing (missing, truncated, or unreadable)")
 
 	assert_int(probe.calls.size()).is_equal(0)
 	assert_bool(not FileAccess.file_exists(destination)).is_true()
@@ -186,7 +219,7 @@ func test_truncated_buffer_is_not_renamed_or_callback() -> void:
 
 	await assert_error(
 		func(): client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, headers, "")
-	).is_push_error("Invalid download buffer for https://fake/truncated")
+	).is_push_error("Invalid download buffer for https://fake/truncated (missing, truncated, or unreadable)")
 
 	assert_int(probe.calls.size()).is_equal(0)
 	assert_bool(not FileAccess.file_exists(destination)).is_true()
@@ -220,7 +253,7 @@ func test_native_truncated_buffer_is_not_renamed_or_callback() -> void:
 
 	await assert_error(
 		func(): client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, headers, "")
-	).is_push_error("Invalid download buffer for https://fake/native-truncated")
+	).is_push_error("Invalid download buffer for https://fake/native-truncated (missing, truncated, or unreadable)")
 
 	assert_int(probe.calls.size()).is_equal(0)
 	assert_bool(not FileAccess.file_exists(destination)).is_true()
@@ -231,16 +264,17 @@ func test_rename_failure_skips_callbacks() -> void:
 	await _make_client()
 	_write_buffer("payload")
 	var destination = temp_dir + "/missing-directory/output.bin"
-	client.queue = [_entry("https://fake/rename", destination, [_action("x")])]
+	client.queue = [_entry("https://fake/rename", destination, [_action("x")], null, 3)]
 	client.downloading = true
 
 	await assert_error(
 		func(): client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, {}, "")
-	).is_push_error("Cannot rename download buffer for https://fake/rename")
+	).is_push_error("Cannot rename download buffer for https://fake/rename to " + destination + " (error 1)")
 
 	assert_int(probe.calls.size()).is_equal(0)
 	assert_bool(not FileAccess.file_exists(destination)).is_true()
 	assert_bool(FileAccess.file_exists(client.download_buffer_path)).is_true()
+	assert_int(client.retry_delays.size()).is_equal(0)
 
 
 func test_non_https_download_is_rejected_before_queueing() -> void:
@@ -296,7 +330,7 @@ func test_redirect_response_is_not_saved_or_callback() -> void:
 	await _make_client()
 	_write_buffer("redirect")
 	var destination = temp_dir + "/redirect.bin"
-	client.queue = [_entry("https://fake/redirect", destination, [_action("x")])]
+	client.queue = [_entry("https://fake/redirect", destination, [_action("x")], null, 3)]
 	client.downloading = true
 	var headers = {"Location": "http://example.com/insecure"}
 
@@ -308,3 +342,155 @@ func test_redirect_response_is_not_saved_or_callback() -> void:
 	assert_bool(not FileAccess.file_exists(destination)).is_true()
 	assert_bool(FileAccess.file_exists(client.download_buffer_path)).is_true()
 	assert_int(client.queue.size()).is_equal(0)
+	assert_int(client.retry_delays.size()).is_equal(0)
+
+
+func test_transient_start_and_http_failures_retry_then_succeed() -> void:
+	await _make_client()
+	var destination = temp_dir + "/retry.bin"
+	client.request_results = [RESULT_ERROR, OK]
+	client.download(
+		"https://fake/retry", destination, probe, "record", ["ok"],
+		"record_failure", ["failed"], 3, 0.25
+	)
+
+	assert_int(client.requested_urls.size()).is_equal(1)
+	assert_bool(client.retry_pending).is_true()
+	assert_bool(client.downloading).is_false()
+	assert_int(client.queue.size()).is_equal(1)
+	assert_int(client.retry_delays.size()).is_equal(1)
+	assert_int(probe.failures.size()).is_equal(0)
+
+	client.fire_retry()
+	assert_int(client.requested_urls.size()).is_equal(2)
+	assert_bool(client.downloading).is_true()
+	assert_bool(client.retry_pending).is_false()
+	assert_int(client.queue[0].attempt).is_equal(2)
+
+	client._on_HTTPRequest_completed(RESULT_SUCCESS, 503, {}, "")
+	assert_bool(client.retry_pending).is_true()
+	assert_int(client.retry_delays.size()).is_equal(2)
+	assert_int(probe.failures.size()).is_equal(0)
+
+	client.fire_retry()
+	assert_int(client.requested_urls.size()).is_equal(3)
+	assert_int(client.queue[0].attempt).is_equal(3)
+	_write_buffer("payload")
+	client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, {}, "")
+
+	assert_int(probe.calls.size()).is_equal(1)
+	assert_bool(probe.calls[0] == "ok").is_true()
+	assert_int(probe.failures.size()).is_equal(0)
+	assert_int(client.queue.size()).is_equal(0)
+	assert_bool(_read_file(destination) == "payload").is_true()
+	assert_float(client.retry_delays[0]).is_equal(0.25)
+	assert_float(client.retry_delays[1]).is_equal(0.25)
+
+
+func test_retry_exhaustion_notifies_failure_and_continues() -> void:
+	await _make_client()
+	var bad_destination = temp_dir + "/exhausted.bin"
+	var good_destination = temp_dir + "/next.bin"
+	client.download(
+		"https://fake/exhausted", bad_destination, probe, "record", ["bad"],
+		"record_failure", ["failed"], 2, 0.5
+	)
+	client.download("https://fake/next", good_destination, probe, "record", ["next"])
+	client._on_HTTPRequest_completed(RESULT_ERROR, 0, {}, "")
+	client.fire_retry()
+
+	await assert_error(
+		func(): client._on_HTTPRequest_completed(RESULT_ERROR, 0, {}, "")
+	).is_push_error("HTTP request for https://fake/exhausted failed (result 1, response 0)")
+
+	assert_int(probe.failures.size()).is_equal(1)
+	assert_bool(probe.failures[0].value == "failed").is_true()
+	assert_bool(probe.failures[0].message.contains("https://fake/exhausted")).is_true()
+	assert_int(probe.calls.size()).is_equal(0)
+	assert_int(client.requested_urls.size()).is_equal(3)
+	assert_bool(client.requested_urls[2] == "https://fake/next").is_true()
+	assert_int(client.queue.size()).is_equal(1)
+	assert_bool(client.queue[0].url == "https://fake/next").is_true()
+	assert_bool(client.retry_pending).is_false()
+
+
+func test_permanent_http_status_does_not_retry() -> void:
+	await _make_client()
+	var destination = temp_dir + "/missing.bin"
+	client.download(
+		"https://fake/missing", destination, probe, "record", ["bad"],
+		"record_failure", ["failed"], 3, 0.25
+	)
+
+	await assert_error(
+		func(): client._on_HTTPRequest_completed(RESULT_SUCCESS, 404, {}, "")
+	).is_push_error("HTTP request for https://fake/missing returned status 404")
+
+	assert_int(client.requested_urls.size()).is_equal(1)
+	assert_int(client.retry_delays.size()).is_equal(0)
+	assert_int(probe.failures.size()).is_equal(1)
+	assert_int(probe.calls.size()).is_equal(0)
+	assert_int(client.queue.size()).is_equal(0)
+
+
+func test_cancel_invalidates_pending_retry() -> void:
+	await _make_client()
+	client.download(
+		"https://fake/cancel-retry", temp_dir + "/cancel-retry.bin",
+		probe, "record", ["bad"], "record_failure", ["failed"], 3, 0.25
+	)
+	client._on_HTTPRequest_completed(RESULT_ERROR, 0, {}, "")
+	var serial = client.pending_retry_serial
+	client.cancel()
+	client._on_retry_timeout(serial)
+
+	assert_int(client.requested_urls.size()).is_equal(1)
+	assert_int(client.queue.size()).is_equal(0)
+	assert_int(probe.failures.size()).is_equal(0)
+	assert_bool(client.retry_pending).is_false()
+	assert_bool(client.downloading).is_false()
+
+
+func test_truncated_buffer_is_retried_before_success_callback() -> void:
+	await _make_client()
+	var destination = temp_dir + "/retry-buffer.bin"
+	client.download(
+		"https://fake/retry-buffer", destination, probe, "record", ["ok"],
+		"record_failure", ["failed"], 2, 0.25
+	)
+	_write_buffer("abc")
+	client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, {"Content-Length": "10"}, "")
+
+	assert_bool(client.retry_pending).is_true()
+	assert_int(probe.calls.size()).is_equal(0)
+	assert_int(probe.failures.size()).is_equal(0)
+	assert_bool(not FileAccess.file_exists(destination)).is_true()
+
+	client.fire_retry()
+	_write_buffer("payload")
+	client._on_HTTPRequest_completed(RESULT_SUCCESS, 200, {"Content-Length": "7"}, "")
+
+	assert_int(probe.calls.size()).is_equal(1)
+	assert_bool(probe.calls[0] == "ok").is_true()
+	assert_int(probe.failures.size()).is_equal(0)
+	assert_bool(_read_file(destination) == "payload").is_true()
+	assert_int(client.queue.size()).is_equal(0)
+
+
+func test_non_https_failure_callback_is_not_queued_or_retried() -> void:
+	await _make_client()
+	var destination = temp_dir + "/insecure-failure.bin"
+
+	await assert_error(
+		func(): client.download(
+			"http://example.com/osm", destination, probe, "record", ["bad"],
+			"record_failure", ["failed"], 3, 0.25
+		)
+	).is_push_error("Rejected non-HTTPS URL http://example.com/osm")
+
+	assert_int(probe.failures.size()).is_equal(1)
+	assert_bool(probe.failures[0].value == "failed").is_true()
+	assert_int(probe.calls.size()).is_equal(0)
+	assert_int(client.queue.size()).is_equal(0)
+	assert_int(client.requested_urls.size()).is_equal(0)
+	assert_int(client.retry_delays.size()).is_equal(0)

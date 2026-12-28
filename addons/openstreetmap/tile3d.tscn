@@ -115,3 +115,15 @@ hframes = 1
 frame = 0
 region_enabled = false
 region_rect = Rect2(0, 0, 0, 0)
+
+[node name="Error" type="Label3D" parent="State" index="4"]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
+visible = false
+text = "Download failed"
+font_size = 48
+outline_size = 8
+pixel_size = 0.01
+billboard = 1
+double_sided = true
+modulate = Color(1, 0.25, 0.25, 1)
+outline_modulate = Color(0, 0, 0, 1)

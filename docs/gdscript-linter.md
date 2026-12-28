@@ -28,13 +28,15 @@ Command:
 GODOT_BIN=/path/to/godot-4.7.2 tools/lint_gdscript.sh --json res://addons/openstreetmap/
 ```
 
-Latest result: **27 files, 309 issues: 14 critical, 58 warnings, and 237 info**.
-Exit code `2` reports the remaining critical findings; the linter ran successfully.
-The P2 refactor reduced the critical count from 15 to 14 and total issues from
-311 to 309. In particular, `draw_ground.gd:_draw` no longer has a critical
-complexity finding after its area layers and road geometry were extracted into
-focused helpers. Its four tests cover degenerate roads, unchanged normal road
-geometry, and every area/sport-surface layer.
+Latest result after the #61 download-recovery change: **27 files, 4217 lines,
+306 issues: 14 critical, 58 warnings, and 234 info**. Exit code `2` reports the
+remaining critical findings; the linter ran successfully. The changes introduce
+no additional critical findings, and style cleanup reduced the total from the
+previous 309 observations. The earlier P2 refactor reduced the critical count
+from 15 to 14; `draw_ground.gd:_draw` no longer has a critical complexity finding
+after its area layers and road geometry were extracted into focused helpers. Its
+four tests cover degenerate roads, unchanged normal road geometry, and every
+area/sport-surface layer.
 
 ### Disposition of the 14 remaining critical findings
 
@@ -46,10 +48,10 @@ geometry, and every area/sport-surface layer.
 | `global/geometry.gd:1` — 450 lines | Accepted | Cohesive polygon, triangulation, and skeleton algorithms with dedicated geometry tests; file length alone does not establish a runtime defect. |
 | `global/geometry.gd:109` — `triangulate_polygon` length 115 and complexity 21 | False positive | The ear-clipping function is approximately 36 lines; subsequent static functions are included incorrectly in the metric. |
 | `global/geometry.gd:238` — inner `PointList.remove` length 213 and complexity 54 | False positive | The inner-class method is approximately 13 lines and only handles singleton/unlink cases. The metric spans unrelated outer-scope functions. |
-| `roads_poly.gd:58` — `update_data` complexity 17 | Accepted | Slightly above the threshold; ribbon and offset calculations are already helpers and six dedicated tests cover normal, cycleway, aisle, and class-scaled paths. |
+| `roads_poly.gd:58` — `update_data` complexity 17 | Accepted | Slightly above the threshold; ribbon and offset calculations are already helpers and eight dedicated tests cover normal, cycleway, aisle, and class-scaled paths. |
 | `buildings.gd:41` — `update_data`, 79 lines | Accepted | Wall/roof selection is cohesive and mesh builders are separate. Dedicated building tests and the end-to-end pipeline cover flat roofs and renderer integration. |
-| `scripts/tile3d.gd:1` — 339 lines | Accepted | Tile lifecycle and TWM loading remain in one scene script. A reader-module extraction is possible but is not required to correct a demonstrated defect. |
-| `scripts/tile3d.gd:147` — `load_twm` length 159 and complexity 29 | Accepted | Sequential binary-section reading mirrors `docs/twm-format.md`. Background and full download/conversion/rendering integration tests cover it; section-reader extraction remains future work. |
+| `scripts/tile3d.gd:1` — 390 lines | Accepted | Tile lifecycle, download recovery, and TWM loading remain in one scene script. A reader-module extraction is possible but is not required to correct a demonstrated defect. |
+| `scripts/tile3d.gd:198` — `load_twm` length 159 and complexity 29 | Accepted | Sequential binary-section reading mirrors `docs/twm-format.md`. Background, download-recovery, and full conversion/rendering integration tests cover it; section-reader extraction remains future work. |
 
 “Accepted” means the finding is explicitly acknowledged with current test
 coverage, not that the code is ideal. False positives were checked against the

@@ -4,9 +4,12 @@ extends GdUnitTestSuite
 ## Regression and behavior tests for `map.gd`.
 
 const MAP_SCRIPT = preload("res://addons/openstreetmap/scripts/map.gd")
+const MAP_SCENE = preload("res://addons/openstreetmap/map.tscn")
 
 
 class FakeTile extends Node3D:
+	var x = 0
+	var y = 0
 	var tile_coordinates = []
 	var center_calls = []
 
@@ -16,6 +19,11 @@ class FakeTile extends Node3D:
 
 	func set_center(p):
 		center_calls.append(p)
+
+
+class FakeDownloadTile extends "res://addons/openstreetmap/scripts/tile3d.gd":
+	func update_tile(_twm_file_name, _osm_file_name) -> void:
+		pass
 
 
 func test_tile_distance_handles_negative_offsets() -> void:
@@ -99,7 +107,7 @@ func test_set_center_forwards_local_center_without_reloading() -> void:
 
 func test_set_center_reuses_hidden_tiles_for_new_grid() -> void:
 	# The suite performs no network requests. Do not cancel an active download.
-	if http.downloading or not http.queue.is_empty():
+	if http.downloading or http.retry_pending or not http.queue.is_empty():
 		assert_bool(false).is_true()
 		return
 
@@ -130,4 +138,33 @@ func test_set_center_reuses_hidden_tiles_for_new_grid() -> void:
 		for tile_y in range(19, 22):
 			assert_bool(names.has("tile_3d_%d_%d" % [tile_x, tile_y])).is_true()
 
+	map.free()
+
+
+func test_download_failure_notification_shows_error_and_cache_fallback() -> void:
+	if http.downloading or http.retry_pending or not http.queue.is_empty():
+		assert_bool(false).is_true()
+		return
+	var tile = FakeDownloadTile.new()
+	var tile_scene = PackedScene.new()
+	assert_int(tile_scene.pack(tile)).is_equal(OK)
+	tile.free()
+	var map = MAP_SCENE.instantiate()
+	map.tile_class = tile_scene
+	map.size = 0
+	map.reference_position = Vector2(12, 23)
+	var label = map.get_node("DownloadNotification/Label")
+	assert_bool(label.visible).is_false()
+
+	map.set_center(Vector2.ZERO)
+	assert_int(map.tiles.size()).is_equal(1)
+	var downloaded_tile = map.tiles[0]
+	downloaded_tile.download_failed.emit(downloaded_tile, "HTTP status 503", false)
+	assert_bool(label.visible).is_true()
+	assert_bool(label.text.contains("Tile 12_23")).is_true()
+	assert_bool(label.text.contains("HTTP status 503")).is_true()
+	assert_bool(label.text.contains("No usable cached data")).is_true()
+
+	downloaded_tile.download_failed.emit(downloaded_tile, "offline", true)
+	assert_bool(label.text.contains("Using cached data")).is_true()
 	map.free()

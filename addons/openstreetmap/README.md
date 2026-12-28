@@ -18,7 +18,9 @@ The easiest way to try the addon is to use this repository's existing scenes:
    an area requires an internet connection; subsequent visits can use the local
    cache.
 5. Wait for the tile indicators to disappear. The indicators show downloading,
-   conversion, waiting, and loading states while a tile is prepared.
+   conversion, waiting, and loading states while a tile is prepared. If a
+   download exhausts its retries, an **Error** indicator and a map notification
+   explain whether valid cached data is being used.
 
 The simple demo also supports clicking the ground to move the camera. The car
 and third-person demos provide their own movement controls; see the
@@ -72,17 +74,25 @@ background="*res://addons/openstreetmap/global/background.gd"
 |---|---|
 | `osm` | Latitude/longitude conversion and OSM XML to TWM conversion. |
 | `geometry` | Polygon and roof geometry helpers. |
-| `http` | Serial HTTPS download queue. |
+| `http` | Serial HTTPS download queue with bounded retries and failure callbacks. |
 | `meshes` | ArrayMesh builders used by the renderers. |
 | `background` | Runs TWM conversion on a worker thread. |
 | `game_state` | Optional dictionary persistence in `user://savedata.bin`. |
 
 The downloader accepts only `https://` URLs, rejects non-2xx responses, and
-disables automatic redirects to prevent HTTPS-to-HTTP downgrades. TLS certificate
-validation uses a current CA bundle. If certificate errors occur, configure a
-current bundle. The bundled project includes `ca-certificates.crt` and the
-corresponding `network/tls/certificate_bundle_override` setting as a starting
-point.
+disables automatic redirects to prevent HTTPS-to-HTTP downgrades. Tile downloads
+make up to three attempts with a one-second delay for transient transport,
+HTTP 408/429/5xx, and incomplete-buffer failures. Permanent HTTP errors,
+redirects, and local file errors are not retried. TLS certificate validation uses
+a current CA bundle. If certificate errors occur, configure a current bundle. The
+bundled project includes `ca-certificates.crt` and the corresponding
+`network/tls/certificate_bundle_override` setting as a starting point.
+
+After a terminal failure, the tile uses a valid cached TWM or OSM XML file when
+available. Otherwise it leaves `Downloading`, shows `Error`, and displays the
+error in the map's notification layer. Moving to another area or reloading the
+demo starts a new attempt. Cancelling the map's HTTP queue also invalidates any
+pending retry.
 
 ### 3. Create a map scene
 
@@ -202,9 +212,11 @@ The addon uses the following user-data paths:
 | `user://http_download` | Temporary download buffer while a request is active. |
 | `user://savedata.bin` | Optional `game_state` dictionary; separate from the tile cache. |
 
-A valid cached TWM file can be loaded without network access. To force a fresh
-download, close the project and delete `user://tiles3d/`. Clearing the cache is
-also a good first step after changing the zoom or TWM format version.
+A valid cached TWM file can be loaded without network access, and valid cached
+OSM XML can be converted offline. Cache lookup happens before downloading and is
+repeated after a terminal download failure. To force a fresh download, close the
+project and delete `user://tiles3d/`. Clearing the cache is also a good first step
+after changing the zoom or TWM format version.
 
 For the full cache layout and CA bundle renewal steps, see
 [Tile cache and TLS certificates](../../README.md#tile-cache-and-tls-certificates).
@@ -232,7 +244,8 @@ dictionary and writes it back to disk.
 
 | Symptom | Check |
 |---|---|
-| Tiles remain in **Downloading** | Check the Godot Output panel for HTTP, certificate, or OSM API errors. Invalid downloaded HTML/XML may be removed. Correct the network or cache issue and retry. |
+| A tile shows **Error** or the map displays a download notification | Read the included HTTP/XML error and whether cached data is used. Check the connection, TLS bundle, and OSM API status; move to another area or reload to retry. |
+| Tiles remain in **Downloading** temporarily | Wait for the bounded automatic retries and inspect the Godot Output panel for retry warnings. A terminal failure changes the tile to **Error**. |
 | No buildings, roads, or objects appear | Confirm that `Map → map_objects` is populated and that each renderer has its required materials, meshes, or item scenes. |
 | The ground has no generated texture | Keep `GroundTextureGenerator/DrawGround` in `map.tscn`, assign a ground surface material, and leave `use_splatmap` enabled. A custom tile scene must forward `set_ground_texture()`. |
 | A character or vehicle falls through the ground | Add `collider.tscn` to `map_objects` and check its `ground` and `walls` settings and your physics layers. |

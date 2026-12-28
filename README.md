@@ -57,7 +57,7 @@ English is the project's default language unless explicitly stated otherwise.
   scene renders the splatmap ground with its `VehicleBody3D` physics, and the
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
-- The gdUnit4 headless suite passes (188/188 test cases under Godot 4.7.2).
+- The gdUnit4 headless suite passes (201/201 test cases under Godot 4.7.2).
 - Notable leftovers: a disabled save system
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
@@ -81,6 +81,10 @@ For a user-focused installation and scene-setup guide, see
    connection is required on first view of an area.
 3. Tile data is cached under `user://tiles3d/`; see
    [Tile cache and TLS certificates](#tile-cache-and-tls-certificates).
+
+Transient tile-download failures are retried up to three attempts. A terminal
+failure shows an **Error** indicator and a map notification; valid cached OSM or
+TWM data is used when available.
 
 ### Tile cache and TLS certificates
 

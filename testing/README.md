@@ -73,8 +73,8 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **188/188 test cases passed, exit code 0**
-across 30 suites. No test requires external network access or a graphical
+(`4.7.2.stable.official.ed1daf0bf`): **201/201 test cases passed, exit code 0**
+across 31 suites. No test requires external network access or a graphical
 renderer. File-based tests use gdUnit4 temporary fixtures, and HTTP tests use an
 overridden transport, so the run remains deterministic. The earlier run
 also surfaced a genuine Godot 3 leftover in
@@ -106,14 +106,18 @@ for the coverage matrix, measured LCOV snapshot, and prioritized gaps.
 - `tests/test_pipeline_integration.gd` — end-to-end mocked HTTPS download,
   real OSM → TWM conversion and tile loading, ground-texture callback, and
   building/road mesh generation with the actual renderers.
+- `tests/test_tile_download.gd` — bounded retry wiring, retry success and
+  exhaustion, invalid-XML handling, visible error state, notifications, and
+  valid OSM/TWM cache fallback with a fake transport and manual retry timers.
 - `tests/test_map.gd` — squared-distance and symmetric tile metrics, real
-  ordering, local-center forwarding, and hidden-tile grid reuse.
+  ordering, local-center forwarding, hidden-tile grid reuse, tile instantiation,
+  and download-failure notification wiring through the actual tile signal.
 - `tests/test_objects.gd` — transform reset, independent scene pools, pool
   bounds, object-type data selection, and car tree ground collisions.
-- `tests/test_http.gd` — deterministic HTTP queue, callback, failure,
-  cancellation and download-buffer tests using an overridden transport and
-  temporary files, plus HTTPS-only URL enforcement, redirect rejection and TLS
-  bundle configuration.
+- `tests/test_http.gd` — deterministic HTTP queue, callback, bounded retry,
+  terminal failure notification, cancellation and download-buffer tests using an
+  overridden transport, manual retry timers, and temporary files, plus HTTPS-only
+  URL enforcement, redirect rejection and TLS bundle configuration.
 - `tests/test_purge_cache.py` — Python CLI tests for dry-run and confirmed cache
   removal, missing caches, environment selection, unsafe paths, and symlinks.
 - `tests/test_game_state.gd` — in-memory values plus isolated `write()`, `read()`,
