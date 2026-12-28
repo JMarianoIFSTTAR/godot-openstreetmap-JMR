@@ -65,10 +65,11 @@ the demo center). The `simple` environment (`test.tscn`) uses
 previous 0.2 the ambient light crushed shadowed geometry, so the road fill
 read as near-black whatever its albedo.
 
-**Tramway alignments** (`railway=tram`) are folded into `data.roads` (see
-[`data-pipeline.md`](data-pipeline.md)): they appear as thin 1-lane road
-ribbons with the regular road material — a deliberate simplification, with no
-dedicated scene or material yet.
+**Railway alignments** are stored separately in `data.railways` (see
+[`data-pipeline.md`](data-pipeline.md)). The TWM reader exposes each record as
+a railway class id plus a polyline. A dedicated railway scene or material is
+not yet mounted, so the initial implementation preserves the data format
+without changing the visual road rendering.
 
 ## Buildings and roofs
 

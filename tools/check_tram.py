@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
-"""Check where `railway=tram` ways live in the OSM cache and the TWM road
-section of the demo area.
+"""Check where `railway=tram` ways live in the OSM cache and the TWM of the
+demo area.
 
-The tramways are folded into the TWM `roads` section (like thin roads), so
-there is no dedicated tram section: this tool verifies the data made it
-through and, for a given tile range, whether the tram ways appear in the TWM
-with their exact geometry.
+The tramways are stored in the dedicated TWM `railways` section. This tool
+also reports legacy matches in `roads` for cache-transition diagnostics.
 
 Usage:
-    python3 tools/check_tram.py [--tiles <dir>] [--version 13] [--zone x1 y1 x2 y2]
+    python3 tools/check_tram.py [--tiles <dir>] [--version 15] [--zone x1 y1 x2 y2]
     env OSM_TILES3D=<dir> python3 tools/check_tram.py
 
 Options:
-    --version N   TWM version to expect (default 13)
+    --version N   TWM version to expect (default 15)
     --zone ...    only report tram ways of tiles whose (x,y) is within the
                   given x1 y1 x2 y2 range; default = whole cache
 """
@@ -43,8 +41,8 @@ def tile_xy(fname):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def twm_roads(path):
-    """Return (version, roads) from a TWM file, or (None, None)."""
+def twm_rail(path):
+    """Return (version, roads, railways) from a TWM file, or (None, None, None)."""
     b = open(path, "rb").read()
     o = 0
     def u16():
@@ -78,7 +76,13 @@ def twm_roads(path):
         m = u16()
         pts = [(f(), f()) for _ in range(m)]
         roads.append((lanes, aisle, pts))
-    return ver, roads
+    railways = []
+    for _ in range(u16()):
+        railway_class = u8()
+        m = u16()
+        pts = [(f(), f()) for _ in range(m)]
+        railways.append((railway_class, pts))
+    return ver, roads, railways
 
 
 def osm_tram_ways(path):
@@ -105,7 +109,7 @@ def main():
         i = args.index("--tiles")
         root = args[i + 1]
         del args[i:i + 2]
-    expected = 13
+    expected = 15
     if "--version" in args:
         i = args.index("--version")
         expected = int(args[i + 1])
@@ -164,7 +168,7 @@ def main():
         p = os.path.join(twd, "tile_16_%d_%d.twm" % (x, y))
         if not os.path.exists(p):
             continue
-        ver, roads = twm_roads(p)
+        ver, roads, railways = twm_rail(p)
         if ver is None or ver != expected:
             print("tile %d_%d: PAS en v%d (v=%s) - ignoree" % (x, y, expected, ver))
             continue
@@ -182,13 +186,25 @@ def main():
                     if dd < 0.01:
                         match = ("exact", ri, lanes, aisle)
                         break
+            if match is None:
+                for ri, (railway_class, pts) in enumerate(railways):
+                    if len(pts) == len(loc):
+                        dd = sum(math.hypot(a[0]-b[0], a[1]-b[1]) for a, b in zip(pts, loc)) / len(pts)
+                        if dd < 0.01:
+                            match = ("exact in railways", ri, railway_class, 0)
+                            break
             if match is None and loc:
                 for ri, (lanes, aisle, pts) in enumerate(roads):
                     if pts and math.hypot(pts[0][0]-loc[0][0], pts[0][1]-loc[0][1]) < 0.01:
                         match = ("meme point de depart", ri, lanes, aisle)
                         break
+                if match is None:
+                    for ri, (railway_class, pts) in enumerate(railways):
+                        if pts and math.hypot(pts[0][0]-loc[0][0], pts[0][1]-loc[0][1]) < 0.01:
+                            match = ("meme point de depart en railways", ri, railway_class, 0)
+                            break
             if match:
-                print("  tile %d_%d tram way %s: %d pts x=[%.0f..%.0f] y=[%.0f..%.0f] -> roads[%d] (%s, lanes=%d aisle=%d)"
+                print("  tile %d_%d tram way %s: %d pts x=[%.0f..%.0f] y=[%.0f..%.0f] -> TWM[%d] (%s, class_or_lanes=%d aisle=%d)"
                       % (x, y, wid, len(loc), min(xs), max(xs), min(ys), max(ys),
                          match[1], match[0], match[2], match[3]))
             else:

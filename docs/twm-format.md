@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 14          (TWM_VERSION)
+version u8  = 15          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -15,6 +15,8 @@ road ribbons while keeping the layout; v14 does not change the layout either
 but revalidates caches after `building` was made to win over
 `leisure`/`parking`/`highway` in the tag chain (a `building=*` way keeps its
 `type = "building"` no matter the tag order).
+v15 adds a dedicated railway section after roads and separates supported
+`railway=*` ways from the road section.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -44,6 +46,12 @@ u16  road_count
   per road:
     u8   lanes
     u8   parking_aisle_flag        (0 or 1, `service=parking_aisle`)
+    u16  node_count
+    f32  node_count × (x, y)
+u16  railway_count
+  per railway:
+    u8   railway_class              (1 rail, 2 light_rail, 3 subway,
+                                     4 tram, 5 narrow_gauge)
     u16  node_count
     f32  node_count × (x, y)
 u16  trees_count
@@ -78,6 +86,9 @@ data.sport_surface   # [ int ], parallel to data.sport: per-polygon surface
 data.roads           # [ { width: float, points: PackedVector2Array,
                      #     parking_aisle: bool } ]
                      #   width = SPLAT_SIZE * lanes / 128  (SPLAT_SIZE = 512)
+data.railways        # [ { railway_class: int, points: PackedVector2Array } ]
+                     #   1 rail, 2 light_rail, 3 subway, 4 tram,
+                     #   5 narrow_gauge
 data.trees / data.traffic_lights / data.postboxes / data.fountains /
 data.bus_stops / data.street_lamps / data.benches
                      # PackedVector2Array of positions

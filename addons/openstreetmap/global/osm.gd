@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 14
+const TWM_VERSION = 15
 
 # Storey height used to convert the OSM `height` tag (in metres) to levels.
 const STOREY_HEIGHT_M = 3.0
@@ -20,6 +20,13 @@ const SURFACE_ACRYLIC = 2
 const SURFACE_ASPHALT = 3
 const SURFACE_ARTIFICIAL_TURF = 4
 const SURFACE_GRASS = 5
+
+# `railway` track class ids carried in the TWM.
+const RAILWAY_RAIL = 1
+const RAILWAY_LIGHT_RAIL = 2
+const RAILWAY_SUBWAY = 3
+const RAILWAY_TRAM = 4
+const RAILWAY_NARROW_GAUGE = 5
 
 # Minimum spacing used for point-of-interest deduplication, in world units.
 const SMALL_POINT_MIN_DIST = 0.05
@@ -134,6 +141,7 @@ static func gen_twm(in_file, out_file, x, y):
 	var parkings := [ ]
 	var sports := [ ]
 	var roads := [ ]
+	var railways := [ ]
 	var trees := [ ]
 	var rocks := [ ]
 	var post_boxes := [ ]
@@ -248,11 +256,15 @@ static func gen_twm(in_file, out_file, x, y):
 					if (v != "footway" && v != "path") && stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "road"
 				elif k == "railway" && v == "tram":
-					# Tramway alignments are rendered as thin roads (simplification:
-					# same pipeline, no dedicated section yet). Keep building wins:
-					# a building way must never be downgraded to a road.
+					# Railway tracks are stored separately from roads.
 					if stack[stack_size-2].get("type", "none") != "building":
-						stack[stack_size-2].type = "road"
+						stack[stack_size-2].type = "railway"
+						stack[stack_size-2].railway_class = RAILWAY_TRAM
+				elif k == "railway":
+					var railway_class := railway_id(v)
+					if railway_class != 0 && stack[stack_size-2].get("type", "none") != "building":
+						stack[stack_size-2].type = "railway"
+						stack[stack_size-2].railway_class = railway_class
 				elif k == "service":
 					stack[stack.size()-2].service = v
 				elif k == "surface":
@@ -313,6 +325,18 @@ static func gen_twm(in_file, out_file, x, y):
 							lanes = stack.back().lanes
 						var aisle: Variant = stack.back().get("service", "") == "parking_aisle"
 						roads.append( { nodes = road_nodes, lanes = lanes, parking_aisle = aisle } )
+				elif stack.back().type == "railway":
+					var railway_nodes := way_nodes
+					var visible := false
+					for n in railway_nodes:
+						if rect.has_point(n):
+							visible = true
+							break
+					if visible:
+						railways.append({
+							nodes = railway_nodes,
+							railway_class = stack.back().get("railway_class", RAILWAY_RAIL)
+						})
 			elif stack.back().name == "relation":
 				# Multipolygon relations with a `building` tag: extrude each
 				# `outer` member way as a solid building (inner rings / courts
@@ -375,6 +399,13 @@ static func gen_twm(in_file, out_file, x, y):
 		for v in r.nodes:
 			out.store_float(v.x)
 			out.store_float(v.y)
+	out.store_16(railways.size())
+	for r in railways:
+		out.store_8(r.railway_class)
+		out.store_16(r.nodes.size())
+		for v in r.nodes:
+			out.store_float(v.x)
+			out.store_float(v.y)
 	store_list(out, trees)
 	store_list(out, rocks)
 	store_list(out, post_boxes)
@@ -399,6 +430,22 @@ static func surface_id(surface: String) -> int:
 			return SURFACE_ARTIFICIAL_TURF
 		"grass":
 			return SURFACE_GRASS
+	return 0
+
+## Resolve a supported `railway` way value to a compact TWM railway class id.
+## Unsupported or lifecycle-only values (for example `construction`) return 0.
+static func railway_id(railway: String) -> int:
+	match railway:
+		"rail":
+			return RAILWAY_RAIL
+		"light_rail":
+			return RAILWAY_LIGHT_RAIL
+		"subway":
+			return RAILWAY_SUBWAY
+		"tram":
+			return RAILWAY_TRAM
+		"narrow_gauge":
+			return RAILWAY_NARROW_GAUGE
 	return 0
 
 ## Resolve a building height in levels: prefer the OSM `height` tag (metres,

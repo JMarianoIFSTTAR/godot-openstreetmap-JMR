@@ -45,7 +45,7 @@ On a normal desktop install, plain `godot` works.
 | `twm_inspect.py` | Python | Binary TWM reader: prints layout/section counts and, in table mode, per-tile statistics (version, buildings, roads, sports, max polygon size). |
 | `osm_relations.py` | Python | Scans the OSM cache for `building=*` multipolygon relations: count, outer/inner ring distribution, `building:levels`/`height` presence, examples. |
 | `check_stadium.py` | Python | Locates where a building ring (way id, e.g. the Stade du Hainaut `138266077`) ends up in the TWM cache and lists the matching extruded building(s). |
-| `check_tram.py` | Python | Reports where `railway=tram` ways are stored (stats over the cache + per-tile OSM↔TWM geometry match). Ways crossing a tile boundary are clipped in the TWM, so an exact match is only expected for ways fully inside the tile. |
+| `check_tram.py` | Python | Reports where `railway=tram` ways are stored (stats over the cache + per-tile OSM↔TWM geometry match). It checks the dedicated `railways` section and legacy matches in `roads`. Ways crossing a tile boundary are clipped in the TWM, so an exact match is only expected for ways fully inside the tile. |
 
 Fast facts used by the validators (keep in sync with the addon):
 

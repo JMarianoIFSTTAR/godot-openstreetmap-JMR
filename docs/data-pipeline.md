@@ -123,12 +123,11 @@ Pedestrian paths are deliberately **not represented**: `highway=footway` and
 `highway=path` ways are skipped (they were previously drawn as thin road
 ribbons). `highway=pedestrian`, `steps`, `cycleway`, `track`, … are still kept.
 
-Tramway alignments (`railway=tram`) are currently **folded into the roads**
-section: they run through the same pipeline as `highway=*` and are rendered as
-thin (default 1-lane) road ribbons, visually identical to the smallest
-streets. This is a deliberate simplification — the OSM data also carries
-`railway=tram_stop` nodes and `electrified=contact_line`, which a dedicated
-section could exploit later (see [`rendering.md`](rendering.md)).
+Supported railway alignments (`railway=rail`, `light_rail`, `subway`, `tram`,
+and `narrow_gauge`) are stored in a dedicated `railways` section of the TWM.
+They are kept separate from `roads`, with a compact railway class id in each
+record. Tramway stops and electrification are not yet represented as dedicated
+point or attribute sections (see [`rendering.md`](rendering.md)).
 
 Supporting attributes:
 
@@ -181,7 +180,7 @@ Spatial rules:
 mismatch the file is deleted and the download re-run), exposes it as the
 `data` dictionary and:
 
-1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`,
+1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`, `data.railways`,
    `data.trees`, `data.traffic_lights`, `data.postboxes`, `data.fountains`,
    `data.bus_stops`, `data.street_lamps`, `data.benches`;
 2. calls `update_data(data)` on every child that has the method (the
