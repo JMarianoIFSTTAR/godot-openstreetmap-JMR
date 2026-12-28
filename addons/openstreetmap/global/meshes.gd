@@ -56,6 +56,19 @@ class Polygons:
 			normals.append(Vector3(0.0, 1.0, 0.0))
 			uvs.append(Vector2(a.x, a.y))
 
+	## Appends upward-facing triangles for a polygon with holes at `height`.
+	##
+	## Triangulates with `geometry.triangulate_polygon_with_holes`; UVs use the
+	## original 2D coordinates like `add`. The input rings are not modified.
+	func add_with_holes(outer, holes, height):
+		var geometry := load("res://addons/openstreetmap/global/geometry.gd")
+		var triangles: Variant = geometry.triangulate_polygon_with_holes(outer, holes)
+		for i in range(triangles.size()):
+			var a: Variant = triangles[i]
+			vertices.append(Vector3(a.x, height, a.y))
+			normals.append(Vector3(0.0, 1.0, 0.0))
+			uvs.append(Vector2(a.x, a.y))
+
 ## Builds vertical triangle-strip walls from a 2D polygon.
 ##
 ## `has_colors` enables per-vertex colors and `has_uv2s` enables a second UV set

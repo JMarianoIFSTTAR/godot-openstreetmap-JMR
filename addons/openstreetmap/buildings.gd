@@ -1,9 +1,12 @@
 ## Renders 3D buildings from OpenStreetMap tile data.
 ##
 ## Receives a `data` dictionary (via `update_data`) containing a `buildings` array
-## of records with `height` (in storeys) and `points` (PackedVector2Array footprint
-## in tile-local world units, X east / Y south). Generates walls, flat roofs and
-## sloped house roofs as an ArrayMesh assigned to this MeshInstance3D.
+## of records with `height` (in storeys), `points` (PackedVector2Array footprint
+## in tile-local world units, X east / Y south) and `holes` (array of
+## PackedVector2Array inner rings, courtyards). Generates walls, flat roofs and
+## sloped house roofs as an ArrayMesh assigned to this MeshInstance3D. Hole
+## rings get inward-facing facade walls and are cut out of flat roofs; houses
+## with holes receive a flat roof instead of a sloped one.
 ##
 ## Buildings with `height < 4` storeys are treated as houses and may receive a
 ## sloped roof (straight-skeleton or convex fan) depending on footprint convexity;
@@ -30,8 +33,9 @@ extends MeshInstance3D
 ## Builds building meshes from tile data and assigns the result to `mesh`.
 ##
 ## `data` is the tile data dictionary; only `data.buildings` is read. Each entry
-## is a Dictionary with `height` (int, storeys) and `points` (PackedVector2Array
-## of Vector2 in tile-local world units). The generated ArrayMesh is assigned
+## is a Dictionary with `height` (int, storeys), `points` (PackedVector2Array
+## of Vector2 in tile-local world units) and `holes` (array of inner rings, may
+## be absent). The generated ArrayMesh is assigned
 ## asynchronously via `on_updated` (deferred).
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
@@ -40,6 +44,7 @@ func update_data(data):
 	var flat_roofs := meshes.Polygons.new()
 	var house_roofs := meshes.Roofs.new()
 	var house_convex_roofs := meshes.ConvexRoofs.new()
+	var house_flat_roofs := meshes.Polygons.new()
 	var building_walls := meshes.Walls.new()
 	var static_bodies := []
 	#
@@ -48,6 +53,7 @@ func update_data(data):
 	for b in data.buildings:
 		var height: Variant = b.height
 		var polygon: Variant = b.points
+		var holes: Variant = b.get("holes", [ ])
 		var point_count: Variant = polygon.size()
 		var c := Vector2(0, 0)
 		for p in polygon:
@@ -60,7 +66,7 @@ func update_data(data):
 		var flat_roof := true
 		var wall_height: Variant
 		var is_convex: Variant = geometry.polygon_is_convex(polygon)
-		if height < 4:
+		if height < 4 && holes.is_empty():
 			if false:
 				for j in range(point_count):
 					polygon[j] -= c
@@ -84,15 +90,29 @@ func update_data(data):
 				else:
 					height = max(1, int(height * 0.7))
 		if flat_roof:
-			wall_height = building_level_height * height
-			flat_roofs.add(polygon, wall_height)
-			building_walls.add(polygon, color, wall_height, 0.5, height, 0.25)
+			if height < 4 && !holes.is_empty():
+				# House with courtyard holes: flat roof at house proportions.
+				wall_height = house_level_height * height
+				house_walls.add(polygon, color, wall_height, 0.5, height, 0.25)
+				for hole in holes:
+					house_walls.add(hole_winding(polygon, hole), color, wall_height, 0.5, height, 0.25)
+				house_flat_roofs.add_with_holes(polygon, holes, wall_height)
+			else:
+				wall_height = building_level_height * height
+				if holes.is_empty():
+					flat_roofs.add(polygon, wall_height)
+				else:
+					flat_roofs.add_with_holes(polygon, holes, wall_height)
+				building_walls.add(polygon, color, wall_height, 0.5, height, 0.25)
+				for hole in holes:
+					building_walls.add(hole_winding(polygon, hole), color, wall_height, 0.5, height, 0.25)
 			b["collision_height"] = wall_height
 	building_walls.add_to_mesh(generated_mesh, building_wall_material)
 	flat_roofs.add_to_mesh(generated_mesh, building_roof_material)
 	house_walls.add_to_mesh(generated_mesh, house_wall_material)
 	house_roofs.add_to_mesh(generated_mesh, house_roof_material)
 	house_convex_roofs.add_to_mesh(generated_mesh, house_roof_material)
+	house_flat_roofs.add_to_mesh(generated_mesh, house_roof_material)
 	call_deferred("on_updated", generated_mesh)
 
 ## Assigns the generated ArrayMesh to this node. Called deferred after `update_data`.
@@ -102,6 +122,19 @@ func on_updated(generated_mesh):
 ## Converts HSV components to a Color. Helper for deterministic per-building colors.
 func hsv2rgb(h, s, v):
 	return Color.from_hsv(h, s, v)
+
+## Returns a copy of `hole` wound opposite to `outer`.
+##
+## Wall strips built with `meshes.Walls.add` derive their normals from the
+## ring winding, so winding the hole opposite to the outer ring makes the
+## inner facade normals face into the courtyard. The input rings are not
+## modified.
+func hole_winding(outer, hole):
+	var h: Variant = hole.duplicate()
+	var outer_ccw: Variant = geometry.polygon_area(outer) > 0
+	if (geometry.polygon_area(h) > 0) == outer_ccw:
+		geometry.reverse_polygon(h)
+	return h
 
 ## Adds a horizontal (upward-facing) triangle surface to `mesh` from 3D vertices.
 ##

@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 18
+const TWM_VERSION = 19
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -392,19 +392,28 @@ static func gen_twm(in_file, out_file, x, y):
 								push_warning("tile "+str(x)+"_"+str(y)+": platform polygon has problems")
 			elif stack.back().name == "relation":
 				# Multipolygon relations with a `building` tag: extrude each
-				# `outer` member way as a solid building (inner rings / courts
-				# are ignored by design). This covers stadiums, hospitals,
-				# schools, courtyarded blocks, etc. whose footprint lives on a
-				# relation instead of a plain way.
+				# `outer` member way as a building and attach the `inner`
+				# member rings contained in it as courtyard holes. This covers
+				# stadiums, hospitals, schools, courtyarded blocks, etc. whose
+				# footprint lives on a relation instead of a plain way.
 				if stack.back().type == "building":
+					var outers := [ ]
+					var inners := [ ]
 					for m in stack.back().members:
-						if m.type != "way" || m.role != "outer":
-							continue
-						if !way_points.has(m.ref):
+						if m.type != "way" || !way_points.has(m.ref):
 							# Member way outside this tile: skip the ring.
 							continue
-						add_building(buildings, rect, way_points[m.ref].duplicate(),
-							stack.back().get("height", 0), stack.back().get("height_m", 0.0))
+						if m.role == "outer":
+							outers.append(way_points[m.ref])
+						elif m.role == "inner":
+							inners.append(way_points[m.ref])
+					for outer in outers:
+						var holes := [ ]
+						for inner in inners:
+							if inner.size() >= 3 && Geometry2D.is_point_in_polygon(inner[0], outer):
+								holes.append(inner)
+						add_building(buildings, rect, outer.duplicate(),
+								stack.back().get("height", 0), stack.back().get("height_m", 0.0), holes)
 			stack.pop_back()
 	var out := FileAccess.open(out_file, FileAccess.WRITE)
 	if out == null:
@@ -419,6 +428,12 @@ static func gen_twm(in_file, out_file, x, y):
 		for v in b.polygon:
 			out.store_float(v.x)
 			out.store_float(v.y)
+		out.store_8(b.holes.size())
+		for h in b.holes:
+			out.store_16(h.size())
+			for v in h:
+				out.store_float(v.x)
+				out.store_float(v.y)
 	out.store_16(grasslands.size())
 	for g in grasslands:
 		out.store_16(g.size())
@@ -550,9 +565,11 @@ static func way_center(points):
 ## checks pass, up to ten jittered copies are prepared. Skeleton triangulation
 ## is checked for empty output on `building_nodes`, not on each jittered
 ## `fixed_nodes` copy; the last `fixed_nodes` is appended regardless of the
-## retry outcome. The input ring can be modified. Mesh extrusion is performed
-## by the renderer.
-static func add_building(buildings, rect, ring, height_storeys, height_m):
+## retry outcome. The input ring can be modified. `holes` is an array of inner
+## rings (courtyards) contained in the footprint; each hole is normalized and
+## kept only when it has at least three points and no self-intersections. Mesh
+## extrusion is performed by the renderer.
+static func add_building(buildings, rect, ring, height_storeys, height_m, holes = [ ]):
 	var building_nodes: Variant = GEOMETRY.fix_polygon(ring)
 	if !rect.has_point(way_center(building_nodes)):
 		return
@@ -563,6 +580,13 @@ static func add_building(buildings, rect, ring, height_storeys, height_m):
 		GEOMETRY.reverse_polygon(ring)
 	var height := building_levels(height_storeys, height_m, area)
 	if height > 0 && GEOMETRY.polygon_has_problems(building_nodes) == 0:
+		var fixed_holes := [ ]
+		for hole in holes:
+			if hole.size() < 3:
+				continue
+			var fixed_hole: Variant = GEOMETRY.fix_polygon(hole.duplicate())
+			if fixed_hole.size() >= 3 && GEOMETRY.polygon_has_problems(fixed_hole) == 0:
+				fixed_holes.append(fixed_hole)
 		var fixed_nodes: Variant
 		for _i in range(10):
 			var retry := false
@@ -575,7 +599,7 @@ static func add_building(buildings, rect, ring, height_storeys, height_m):
 					retry = true
 			if !retry:
 				break
-		buildings.append({ height = height, polygon = fixed_nodes})
+		buildings.append({ height = height, polygon = fixed_nodes, holes = fixed_holes})
 
 ## Appends `item` to `list` unless an existing point is closer than `min_dist`.
 ##

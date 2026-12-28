@@ -102,8 +102,9 @@ func _check(x: int, y: int) -> void:
 	print("tile_16_%d_%d (v%d): %d buildings, %d opened roofs" % [x, y, data["version"], data["buildings"].size(), opened])
 
 ## Parses a TWM tile file into a dictionary with `version`, `buildings`
-## (height + ring), and `sport` / `sport_surface` arrays. Grass, water, and
-## parking sections are skipped (their point data is read and discarded).
+## (height + outer ring + inner hole rings), and `sport` / `sport_surface`
+## arrays. Grass, water, and parking sections are skipped (their point data is
+## read and discarded).
 func _read_tile(f: FileAccess) -> Dictionary:
 	f.get_16()
 	var version: int = f.get_8()
@@ -113,7 +114,13 @@ func _read_tile(f: FileAccess) -> Dictionary:
 		var ring: PackedVector2Array = PackedVector2Array()
 		for _j in range(f.get_16()):
 			ring.append(Vector2(f.get_float(), f.get_float()))
-		buildings.append({ "height": height, "ring": ring })
+		var holes: Array = []
+		for _j in range(f.get_8()):
+			var hole: PackedVector2Array = PackedVector2Array()
+			for _k in range(f.get_16()):
+				hole.append(Vector2(f.get_float(), f.get_float()))
+			holes.append(hole)
+		buildings.append({ "height": height, "ring": ring, "holes": holes })
 	for _area in ["grass", "water", "parking"]:
 		for _i in range(f.get_16()):
 			for _j in range(f.get_16()):

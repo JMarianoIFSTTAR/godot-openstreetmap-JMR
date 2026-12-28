@@ -138,6 +138,83 @@ func triangulate_polygon(polygon):
 			break
 	return triangles
 
+## Triangulates a polygon with holes using vertical slab decomposition.
+##
+## `outer` and each ring in `holes` are simple rings in any winding; a
+## duplicated closing vertex is ignored. The holes are expected to lie strictly
+## inside `outer` and to not overlap each other (even-odd fill rule). Returns a
+## `PackedVector2Array` where each consecutive triple of points is one triangle,
+## wound counter-clockwise in 2D (positive signed area) like
+## `Geometry2D.triangulate_polygon` output, so the triangles are front-facing
+## from above once mapped to `(x, height, y)`. Degenerate zero-area triangles
+## are skipped. The input rings are not modified.
+static func triangulate_polygon_with_holes(outer, holes):
+	var rings := [_open_ring(outer)]
+	for hole in holes:
+		rings.append(_open_ring(hole))
+	var xs := PackedFloat32Array()
+	for ring in rings:
+		for p in ring:
+			xs.append(p.x)
+	xs.sort()
+	var bounds: Variant = [ ]
+	for x in xs:
+		if bounds.is_empty() || not is_equal_approx(x, bounds[bounds.size()-1]):
+			bounds.append(x)
+	var triangles := PackedVector2Array()
+	for s in range(bounds.size()-1):
+		var x0: float = bounds[s]
+		var x1: float = bounds[s+1]
+		var xm := 0.5*(x0+x1)
+		var crossings := [ ]
+		for ring in rings:
+			for i in range(ring.size()):
+				var a: Variant = ring[i]
+				var b: Variant = ring[(i+1) % ring.size()]
+				if minf(a.x, b.x) < xm && xm < maxf(a.x, b.x):
+					crossings.append([a, b])
+		crossings.sort_custom(func(e1, e2): return _edge_y_at(e1, xm) < _edge_y_at(e2, xm))
+		var i := 0
+		while i+1 < crossings.size():
+			var low: Variant = crossings[i]
+			var high: Variant = crossings[i+1]
+			var bl := Vector2(x0, _edge_y_at(low, x0))
+			var br := Vector2(x1, _edge_y_at(low, x1))
+			var tr := Vector2(x1, _edge_y_at(high, x1))
+			var tl := Vector2(x0, _edge_y_at(high, x0))
+			_append_triangle_ccw(triangles, bl, br, tr)
+			_append_triangle_ccw(triangles, bl, tr, tl)
+			i += 2
+	return triangles
+
+## Returns a copy of `ring` without a duplicated closing vertex, if present.
+static func _open_ring(ring):
+	var r: Variant = ring.duplicate()
+	if r.size() > 1 && r[0].distance_to(r[r.size()-1]) < 0.0001:
+		r.remove_at(r.size()-1)
+	return r
+
+## Returns the y coordinate of the non-vertical edge `edge` (`[a, b]`) at
+## abscissa `x`, by linear interpolation.
+static func _edge_y_at(edge, x: float) -> float:
+	var a: Variant = edge[0]
+	var b: Variant = edge[1]
+	return a.y + (x-a.x)/(b.x-a.x)*(b.y-a.y)
+
+## Appends triangle (`a`, `b`, `c`) wound counter-clockwise in 2D, skipping
+## degenerate zero-area triangles.
+static func _append_triangle_ccw(triangles, a: Vector2, b: Vector2, c: Vector2):
+	var cross := (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x)
+	if absf(cross) < 0.0000001:
+		return
+	if cross < 0:
+		var tmp := b
+		b = c
+		c = tmp
+	triangles.append(a)
+	triangles.append(b)
+	triangles.append(c)
+
 ## Circular doubly linked list used internally by the straight-skeleton algorithm.
 class PointList:
 	var p: Variant = null

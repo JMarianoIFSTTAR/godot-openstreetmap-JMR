@@ -40,10 +40,11 @@ func _write_ring(file: FileAccess, points: Array) -> void:
 func _write_fixture(path: String) -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_16(7938)
-	file.store_8(18)
+	file.store_8(19)
 	file.store_16(1)
 	file.store_8(7)
 	_write_ring(file, BUILDING)
+	file.store_8(0)
 	# One grass polygon, then empty water and parking sections.
 	file.store_16(1)
 	_write_ring(file, [Vector2(0, 0), Vector2(2, 0), Vector2(0, 2)])
@@ -72,7 +73,7 @@ func _read_fixture() -> Dictionary:
 
 func test_read_tile_reads_binary_sections() -> void:
 	var data: Dictionary = _read_fixture()
-	assert_int(data["version"]).is_equal(18)
+	assert_int(data["version"]).is_equal(19)
 	var buildings: Array = data["buildings"]
 	assert_int(buildings.size()).is_equal(1)
 	var building: Dictionary = buildings[0]
