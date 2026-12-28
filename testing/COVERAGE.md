@@ -19,7 +19,7 @@ and exit code `0`. Log: `testing/logs/tests.log`; XML reports:
 scene. File-based tests use gdUnit4 temporary fixtures; the real
 `user://savedata.bin` file is not touched.
 
-A separate `gdcov` run with the same 127 tests produced this snapshot for the 40
+A separate `gdcov` run with the same 127 tests produced this global snapshot for the 40
 first-party files in scope:
 
 | Metric | Covered / total | Percent |
@@ -28,9 +28,19 @@ first-party files in scope:
 | Branches | 282 / 690 | 40.9% |
 | Functions | 129 / 215 | 60.0% |
 
-![Line and branch coverage: baseline versus current](../docs/coverage-lines-branches.svg)
+### Addon-only line and branch coverage
 
-The generated tracefile is `testing/results/coverage.lcov`; the earlier baseline
+Only the 24 GDScript files under `addons/openstreetmap/` are included in this
+chart and its accompanying values:
+
+| Metric | Baseline | Current |
+|---|---:|---:|
+| Lines | 1336 / 1833 (72.9%) | 1426 / 1864 (76.5%) |
+| Branches | 242 / 458 (52.8%) | 265 / 470 (56.4%) |
+
+![Addon line and branch coverage: baseline versus current](../docs/coverage-lines-branches.svg)
+
+The generated tracefile is `testing/results/coverage.lcov`; the earlier global baseline
 is `testing/results/coverage-baseline.lcov` (52.8% lines, 38.2% branches). Both
 are ignored generated artifacts, not versioned fixtures.
 
