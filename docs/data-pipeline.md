@@ -4,12 +4,13 @@ Lifecycle of one 3D tile, driven by `addons/openstreetmap/scripts/tile3d.gd`.
 
 ## Tile states
 
-`tile3d.tscn` carries a `State` node with four billboard sprites; only one is
-shown at a time (`set_state()`):
+`tile3d.tscn` carries a `State` node with four billboard sprites and an error
+label; only one is shown at a time (`set_state()`):
 
 | State | Meaning |
 |---|---|
-| `Downloading` | OSM XML is being fetched from the network. |
+| `Downloading` | OSM XML is being fetched or awaiting a bounded retry. |
+| `Error` | Download retries were exhausted or the downloaded XML was invalid; the map shows a notification and uses valid cached data when available. |
 | `Converting` | OSM XML is being parsed and written as `.twm` (`osm.gen_twm`). |
 | `Loading` | The `.twm` file is being read and the tile meshes built. |
 | `Waiting` | Queued upstream of a conversion; also the resting state. |
@@ -32,7 +33,7 @@ and CA bundle renewal, see [Tile cache and TLS certificates](../README.md#tile-c
 
 ## Step 1 — download (`update_tile`)
 
-If neither the TWM nor a valid OSM file exists, the tile is downloaded:
+If neither a valid TWM nor valid OSM XML is cached, the tile is downloaded:
 
 ```
 https://api.openstreetmap.org/api/0.6/map?bbox=minlon,minlat,maxlon,maxlat
@@ -47,17 +48,26 @@ https://api.openstreetmap.org/api/0.6/map?bbox=minlon,minlat,maxlon,maxlat
 
 `global/http.gd` is a serial queue on top of a single `HTTPRequest`:
 
-- `download(url, file, object, method, args)` — enqueues; identical
-  `(url, file)` pairs are de-duplicated by appending their `(object, method,
-  args)` callback to the existing entry.
+- `download(url, file, object, method, args, failure_method, failure_args,
+  max_attempts, retry_delay)` — enqueues; identical `(url, file)` pairs are
+  de-duplicated by appending their callbacks to the existing entry. The optional
+  failure callback receives the error message as its final argument. The default
+  policy is one attempt; tile downloads explicitly use three attempts with a
+  one-second delay.
 - Only one download runs at a time; the file is written to the temporary
-  `user://http_download` and **renamed** to its final name on success (on
-  failure the file is left and the tile stays in `Downloading` until queued
-  again).
-- On success, every registered callback (`method` on `object`, with `args`) is
-  invoked — `tile3d.gd` re-enters `update_tile`, which then finds the file.
-- `cancel()` aborts the current request and empties the queue (used by
-  `map.set_center` when the camera jumps).
+  `user://http_download` and **renamed** to its final name on success.
+- Transport/start failures, HTTP 408/429/5xx, and missing or truncated buffers
+  are retried while attempts remain. Other HTTP statuses, redirects, HTTPS
+  validation failures, and local rename failures are terminal immediately.
+- On success, every registered success callback is invoked. The tile uses
+  `finish_download()`, which validates the XML before conversion rather than
+  re-entering the download path indefinitely.
+- A terminal failure invokes the registered failure callbacks. The tile rechecks
+  for a valid TWM or OSM cache, loads it when available, and otherwise shows
+  `Error`; `map.gd` displays the error and cache-fallback result in a CanvasLayer
+  notification.
+- `cancel()` aborts the current request, empties the queue, and invalidates any
+  pending retry (used by `map.set_center` when the camera jumps).
 
 ## Step 2 — validation (`osm.is_valid`)
 
@@ -65,7 +75,8 @@ Before converting, the OSM file is scanned with `XMLParser`:
 
 - if the root element is `<osm>`, the file is considered valid;
 - if the root is `<html>` (e.g. an API error page), the file is deleted and
-  the tile stays pending.
+  `finish_download()` reports a terminal error instead of requeueing the same
+  request indefinitely. A valid cached TWM or OSM file is used when available.
 
 ## Step 3 — conversion (`osm.gen_twm`)
 

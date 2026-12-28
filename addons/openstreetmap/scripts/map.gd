@@ -80,6 +80,8 @@ func set_center(p):
 			if free_tiles.is_empty():
 				tile = tile_class.instantiate()
 				add_child(tile)
+				if tile.has_signal("download_failed"):
+					tile.download_failed.connect(_on_tile_download_failed)
 				tiles.append(tile)
 				for o in map_objects:
 					tile.add_child(o.instantiate())
@@ -90,6 +92,19 @@ func set_center(p):
 			tile.show()
 	for t in tiles:
 		t.set_center(p-Vector2(t.position.x, t.position.z))
+
+
+func _on_tile_download_failed(tile, message: String, cache_used: bool) -> void:
+	var label := get_node_or_null("DownloadNotification/Label") as Label
+	if label == null:
+		return
+	var fallback := (
+		"Using cached data." if cache_used
+		else "No usable cached data. Move to another area or reload to retry."
+	)
+	label.text = "Tile %d_%d download failed: %s\n%s" % [tile.x, tile.y, message, fallback]
+	label.show()
+
 
 var ground_texture_queue := []
 

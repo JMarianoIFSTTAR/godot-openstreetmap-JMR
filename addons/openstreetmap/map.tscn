@@ -14,3 +14,23 @@ render_target_update_mode = 3
 [node name="DrawGround" type="Node2D" parent="GroundTextureGenerator"]
 scale = Vector2(1.67598, 1.67598)
 script = ExtResource("2")
+
+[node name="DownloadNotification" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Label" type="Label" parent="DownloadNotification"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 116.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.35, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 4
+text = "Tile download failed"
+autowrap_mode = 3

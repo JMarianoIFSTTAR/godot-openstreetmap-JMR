@@ -95,7 +95,7 @@ func test_download_conversion_and_rendering_pipeline() -> void:
 	add_child(client)
 	await get_tree().process_frame
 
-	client.download("https://fake/tile", osm_path, tile, "update_tile", [twm_path, osm_path])
+	client.download("https://fake/tile", osm_path, tile, "finish_download", [twm_path, osm_path])
 	assert_int(client.requested_urls.size()).is_equal(1)
 	assert_str(client.requested_urls[0]).is_equal("https://fake/tile")
 	assert_int(client.queue.size()).is_equal(1)

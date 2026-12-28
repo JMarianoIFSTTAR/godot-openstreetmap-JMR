@@ -60,9 +60,10 @@ Node3D                     scene script (simple/test.gd or equivalent)
 └── Locations               locations.tscn: country/city picker + lat/lon display
 ```
 
-The addon's own `map.tscn` only contains the `Map` node (script `map.gd`) and
-the `GroundTextureGenerator` sub-viewport. Everything that renders a tile is
-provided **by the demo** through the `map_objects` export.
+The addon's own `map.tscn` contains the `Map` node (script `map.gd`), the
+`GroundTextureGenerator` sub-viewport, and a `DownloadNotification` CanvasLayer
+for terminal tile-download errors. Everything that renders a tile is provided
+**by the demo** through the `map_objects` export.
 
 ## Data flow (one tile)
 
@@ -78,8 +79,15 @@ twm cache hit ?  ──yes──▶  load_twm() → render
 osm cache hit ?  ──yes──▶  background.run(osm.gen_twm) → deferred finish_update() → load_twm()
   │ no
 http.download(url)  ──▶  api.openstreetmap.org/api/0.6/map?bbox=…
+  │                         (bounded retries for transient failures)
   ▼
-OSM XML saved → validate (osm.is_valid) → background conversion → load_twm()
+OSM XML saved → finish_download() → validate (osm.is_valid)
+  │                                      │
+  │                                      ├─valid──▶ background conversion → load_twm()
+  │                                      │
+  └─terminal failure ─▶ valid cache? ─yes─▶ load cached TWM/OSM
+                         │ no
+                         └───────▶ Error indicator + map notification
 ```
 
 The `.twm` binary holds all geometry for one tile; the renderer children
