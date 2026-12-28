@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 20
+const TWM_VERSION = 21
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -176,6 +176,10 @@ static func gen_twm(in_file, out_file, x, y):
 	# Way geometry kept by id so that multipolygon relations (which come after
 	# the ways and reference them) can assemble their outer rings.
 	var way_points := { }
+	# Way ids that are members of a building multipolygon relation: their
+	# standalone building records are dropped because the relation represents
+	# them (a tagged member way would otherwise fill its courtyard twice).
+	var building_relation_members := { }
 	var stack := [ ]
 	var count := 0
 	var last_node: Variant
@@ -225,13 +229,17 @@ static func gen_twm(in_file, out_file, x, y):
 				var ref: Variant = parser.get_named_attribute_value("ref")
 				if nodes.has(ref):
 					var node: Variant = nodes[ref]
-					if last_node == null || (node-last_node).length() > 2:
-						if last_node2 != null && abs((last_node - last_node2).angle_to(node-last_node)) < 0.1:
-							stack[stack.size()-2].nodes.pop_back()
+					# A node equal to the first collected one closes the ring:
+					# always keep it so thinning cannot open the ring.
+					var way_nodes: Variant = stack[stack.size()-2].nodes
+					var ring_closing: Variant = not way_nodes.is_empty() && node == way_nodes[0]
+					if last_node == null || (node-last_node).length() > 2 || ring_closing:
+						if not ring_closing && last_node2 != null && abs((last_node - last_node2).angle_to(node-last_node)) < 0.1:
+							way_nodes.pop_back()
 						else:
 							last_node2 = last_node
 						last_node = node
-						stack[stack.size()-2].nodes.append(node)
+						way_nodes.append(node)
 			elif name == "tag":
 				var stack_size := stack.size()
 				var k := parser.get_named_attribute_value("k")
@@ -319,7 +327,7 @@ static func gen_twm(in_file, out_file, x, y):
 				# Keep the (processed) geometry for multipolygon relations.
 				way_points[stack.back().id] = way_nodes
 				if stack.back().type == "building":
-					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0))
+					add_building(buildings, rect, way_nodes, stack.back().get("height", 0), stack.back().get("height_m", 0.0), [ ], stack.back().id)
 				elif stack.back().type == "grassland":
 					var grassland_nodes: Variant = GEOMETRY.fix_polygon(way_nodes)
 					if GEOMETRY.polygon_has_problems(grassland_nodes) == 0:
@@ -398,6 +406,9 @@ static func gen_twm(in_file, out_file, x, y):
 				# This covers stadiums, hospitals, schools, courtyarded blocks,
 				# etc. whose footprint lives on a relation instead of a plain way.
 				if stack.back().type == "building":
+					for m in stack.back().members:
+						if m.type == "way":
+							building_relation_members[m.ref] = true
 					var outer_ways := [ ]
 					var inner_ways := [ ]
 					for m in stack.back().members:
@@ -424,8 +435,12 @@ static func gen_twm(in_file, out_file, x, y):
 		return false
 	out.store_16(TWM_ID)
 	out.store_8(TWM_VERSION)
-	out.store_16(buildings.size())
+	var out_buildings := [ ]
 	for b in buildings:
+		if not building_relation_members.has(b.get("source_way", "")):
+			out_buildings.append(b)
+	out.store_16(out_buildings.size())
+	for b in out_buildings:
 		out.store_8(b.height)
 		out.store_16(b.polygon.size())
 		for v in b.polygon:
@@ -612,19 +627,21 @@ static func assemble_rings(ways):
 ## checks pass, up to ten jittered copies are prepared. Skeleton triangulation
 ## is checked for empty output on `building_nodes`, not on each jittered
 ## `fixed_nodes` copy; the last `fixed_nodes` is appended regardless of the
-## retry outcome. The input ring can be modified. `holes` is an array of inner
+## retry outcome. The input ring is not modified. `holes` is an array of inner
 ## rings (courtyards) contained in the footprint; each hole is normalized and
 ## kept only when it has at least three points and no self-intersections. Mesh
-## extrusion is performed by the renderer.
-static func add_building(buildings, rect, ring, height_storeys, height_m, holes = [ ]):
-	var building_nodes: Variant = GEOMETRY.fix_polygon(ring)
+## extrusion is performed by the renderer. `source_way` optionally records the
+## OSM way id the footprint comes from, so callers can filter records later.
+static func add_building(buildings, rect, ring, height_storeys, height_m, holes = [ ], source_way = ""):
+	var normalized: Variant = ring.duplicate()
+	var building_nodes: Variant = GEOMETRY.fix_polygon(normalized)
 	if !rect.has_point(way_center(building_nodes)):
 		return
-	var area: Variant = GEOMETRY.polygon_area(ring)
+	var area: Variant = GEOMETRY.polygon_area(building_nodes)
 	if area < 0:
 		area = -area
 	else:
-		GEOMETRY.reverse_polygon(ring)
+		GEOMETRY.reverse_polygon(building_nodes)
 	var height := building_levels(height_storeys, height_m, area)
 	if height > 0 && GEOMETRY.polygon_has_problems(building_nodes) == 0:
 		var fixed_holes := [ ]
@@ -646,7 +663,7 @@ static func add_building(buildings, rect, ring, height_storeys, height_m, holes 
 					retry = true
 			if !retry:
 				break
-		buildings.append({ height = height, polygon = fixed_nodes, holes = fixed_holes})
+		buildings.append({ height = height, polygon = fixed_nodes, holes = fixed_holes, source_way = source_way})
 
 ## Appends `item` to `list` unless an existing point is closer than `min_dist`.
 ##

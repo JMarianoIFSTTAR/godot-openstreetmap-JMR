@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 20          (TWM_VERSION)
+version u8  = 21          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -26,7 +26,11 @@ v19 adds a per-building inner ring (courtyard hole) section: each building
 record now ends with a hole count followed by the hole rings. v20 revalidates
 caches without changing the layout: multipolygon member ways are now assembled
 into closed rings before extrusion (a ring split into several ways previously
-produced one bogus building per segment).
+produced one bogus building per segment). v21 revalidates caches without
+changing the layout: way thinning never drops a ring's closing node,
+`add_building()` no longer mutates the shared member-way geometry, and ways
+that are members of a building multipolygon relation are no longer extruded as
+standalone buildings (they would fill their courtyard twice).
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
