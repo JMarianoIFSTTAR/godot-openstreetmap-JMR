@@ -33,7 +33,7 @@ is documented in the main README.
 | `geometry` | `global/geometry.gd` | Polygon utilities: `fix_polygon`, `polygon_is_convex`, `polygon_has_problems`, `polygon_area`, `reverse_polygon`, `clamp_polygon`, `create_straight_skeleton` (roofs). |
 | `meshes` | `global/meshes.gd` | ArrayMesh builders used by the renderers: `BaseMesh`, `Polygons`, `Walls`, `Roofs`, `ConvexRoofs`… |
 | `http` | `global/http.gd` | Serial HTTP download queue (`download`, `cancel`, `process_queue`). |
-| `game_state` | `global/game_state.gd` | Save/load of `user://savedata.bin`. Mostly disabled (`set_var` is a no-op). |
+| `game_state` | `global/game_state.gd` | In-memory dictionary with explicit `write()`/`read()`/`reset()` persistence to `user://savedata.bin`; `set_var()` does not write to disk automatically. |
 | `background` | `global/background.gd` | Runs pure callables on one worker thread and defers completion callbacks to the main thread. Used for TWM conversion. |
 
 `factory.gd` is not registered and is not referenced at runtime; it is an

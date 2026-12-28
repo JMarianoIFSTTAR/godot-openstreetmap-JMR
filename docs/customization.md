@@ -94,9 +94,14 @@ warnings and resolves them by text path.
 - The [tile cache and TLS certificate renewal procedure](../README.md#tile-cache-and-tls-certificates)
   is documented in the main README.
 
+## Save data
+
+- `game_state.set_var()` updates the in-memory dictionary; call `write()` to
+  persist it to `user://savedata.bin`.
+- Set `game_state.variables_file_name` before `read()` or `write()` to use a
+  different save path. Tests use an isolated path rather than the real user save.
+
 ## Known non-customizable (for now)
 
-- The `game_state` autoload: `set_var` is a no-op with a `TODO`; save/load of
-  `user://savedata.bin` is effectively disabled.
 - Lat/Lon fields of the location picker do not emit `new_location` (display
   only) — editing them has no effect until you connect a signal.

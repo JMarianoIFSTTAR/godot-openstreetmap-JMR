@@ -58,10 +58,10 @@ English is the project's default language unless explicitly stated otherwise.
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
 - The gdUnit4 headless suite passes (206/206 test cases under Godot 4.7.2).
-- Notable leftovers: a disabled save system
-  (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
-  fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
-  large binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
+- Save changes remain in memory until `game_state.write()` is called. Other
+  notable leftovers: some invalid `ext_resource` UID hints that fall back to text
+  paths, "Polygon broken" warnings from `draw_ground.gd`, and large binary assets
+  in Git history (~66 MB worktree, ~50 MB `.git`).
 - Git: branch `master`.
 
 ## Documentation

@@ -47,7 +47,7 @@ implementation, and automated test link.
 | ID | Specification | Implementation | Automated evidence | Status and remaining gap |
 |---|---|---|---|---|
 | DEMO-MENU | [Main menu](../docs/demos.md) | [`menu.gd`](../openstreetmap_demos/menu.gd) | None | **Gap** — scene switching and button wiring need a smoke test. |
-| DEMO-LOCATIONS | [Location picker](../docs/demos.md#locations-tscn-location-picker) | [`locations.gd`](../openstreetmap_demos/locations.gd) | None | **Gap** — JSON loading, country/city selection, and `new_location` need tests. |
+| DEMO-LOCATIONS | [Location picker](../docs/demos.md#locationstscn-location-picker) | [`locations.gd`](../openstreetmap_demos/locations.gd) | None | **Gap** — JSON loading, country/city selection, and `new_location` need tests. |
 | DEMO-SIMPLE | [Simple demo](../docs/demos.md#simple-demo--simpletesttscn-works) | [`simple/test.gd`](../openstreetmap_demos/simple/test.gd), [`simple/camera.gd`](../openstreetmap_demos/simple/camera.gd) | None | **Gap** — teleport, click movement, and map recentering need smoke tests. |
 | DEMO-CAR | [Vehicle demo](../docs/demos.md#vehicle-demo--cartesttscn-works) | [`vehicle.gd`](../openstreetmap_demos/car/vehicle.gd), [`follow_camera.gd`](../openstreetmap_demos/car/follow_camera.gd) | None | **Gap** — steering, engine/brake input, follow camera, and demo wiring need smoke tests. |
 | DEMO-THIRD-PERSON | [Third-person demo](../docs/demos.md#third-person-demo--third_persontesttscn-works) | [`player.gd`](../openstreetmap_demos/third_person/player.gd), [`human.gd`](../openstreetmap_demos/third_person/human.gd) | None | **Gap** — movement, jumping, animation, and demo wiring need smoke tests. |
