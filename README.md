@@ -54,7 +54,7 @@
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
 - The gdUnit4 headless suite passes (64/64 test cases under Godot 4.7.2).
-- Notable leftovers: plain-HTTP OSM download, a disabled save system
+- Notable leftovers: a disabled save system
   (`game_state.set_var` is a no-op), some invalid `ext_resource` UID hints that
   fall back to text paths, "Polygon broken" warnings from `draw_ground.gd`, and
   large binary assets in Git history (~66 MB worktree, ~50 MB `.git`).
@@ -75,9 +75,33 @@ For a user-focused installation and scene-setup guide, see
 1. Open the project with **Godot 4.7.2** and run the main scene (F5).
 2. Pick a demo. The simple demo downloads OSM data on demand: an internet
    connection is required on first view of an area.
-3. Tile data is cached under `user://` (`tiles3d/osm/…`, `tiles3d/twm/…`); the
-   TLS bundle is shipped in `ca-certificates.crt` and must be renewed when it
-   expires or if certificates change.
+3. Tile data is cached under `user://tiles3d/`; see
+   [Tile cache and TLS certificates](#tile-cache-and-tls-certificates).
+
+### Tile cache and TLS certificates
+
+The addon uses the following paths:
+
+| Path | Contents |
+|---|---|
+| `user://tiles3d/osm/` | Raw OpenStreetMap XML files (`.osm`). |
+| `user://tiles3d/twm/` | Converted binary tile data (`.twm`). |
+| `user://http_download` | Temporary buffer used while a download is active. |
+
+A valid cached TWM file can be loaded without network access. To force a fresh
+download, close the project and delete `user://tiles3d/`. Clearing the cache is
+also useful after changing the zoom or TWM format version.
+
+The project uses HTTPS and sets `network/tls/certificate_bundle_override` to
+`res://ca-certificates.crt`. To renew the certificate bundle:
+
+1. Obtain a current CA bundle in PEM format from a trusted source.
+2. Replace `ca-certificates.crt` at the project root, keeping the same
+   filename, or update the override to point to the new bundle.
+3. Restart Godot and test an uncached HTTPS download. If errors remain, check
+   the bundle path and that it contains current root certificates.
+
+Clearing the tile cache is not required to renew the certificate bundle.
 
 ## License
 

@@ -18,9 +18,12 @@ addons/openstreetmap/        The rendering addon
                              map2polygons
 openstreetmap_demos/         Demos: menu.tscn, locations.tscn, cities.json,
                              demo_interface.tscn, and simple/ car/ third_person/
-ca-certificates.crt          Shipped TLS bundle (legacy; downloads use plain http)
+ca-certificates.crt          Shipped TLS bundle for HTTPS downloads
 LICENSE                      MIT, © 2017 Rodolphe Suescun
 ```
+
+The [tile cache and TLS certificate renewal procedure](../README.md#tile-cache-and-tls-certificates)
+is documented in the main README.
 
 ## Autoloads (`project.godot`)
 

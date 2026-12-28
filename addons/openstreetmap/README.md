@@ -199,6 +199,9 @@ A valid cached TWM file can be loaded without network access. To force a fresh
 download, close the project and delete `user://tiles3d/`. Clearing the cache is
 also a good first step after changing the zoom or TWM format version.
 
+For the full cache layout and CA bundle renewal steps, see
+[Tile cache and TLS certificates](../../README.md#tile-cache-and-tls-certificates).
+
 Downloads are processed serially. The addon does not set a custom
 `User-Agent`; review the [OSM API usage policy](https://operations.osmfoundation.org/policies/api/)
 before using it for heavier or automated workloads.

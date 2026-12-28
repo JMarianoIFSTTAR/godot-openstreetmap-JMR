@@ -87,9 +87,12 @@ warnings and resolves them by text path.
 - Delete the folder to force a full re-download (e.g. after changing `ZOOM`,
   since cache keys embed the zoom).
 - `map.gd` creates these directories on `_ready()`.
-- Downloads are plain `http://` against `api.openstreetmap.org` with no custom
-  `User-Agent`. For heavier use, consider switching to `https://` and a
-  descriptive `User-Agent` (see OSM [usage policy](https://operations.osmfoundation.org/policies/api/)).
+- Downloads use `https://` against `api.openstreetmap.org` with no custom
+  `User-Agent`. For heavier use, review the OSM
+  [usage policy](https://operations.osmfoundation.org/policies/api/) and consider
+  a descriptive `User-Agent`.
+- The [tile cache and TLS certificate renewal procedure](../README.md#tile-cache-and-tls-certificates)
+  is documented in the main README.
 
 ## Known non-customizable (for now)
 

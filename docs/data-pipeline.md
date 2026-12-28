@@ -27,13 +27,15 @@ user://tiles3d/osm/tile_16_<ox>_<oy>.osm   # raw OSM XML (intermediate)
 Note the two file names use **different indices**: `OSM_SIZE = 1`, so each 3D
 tile maps 1:1 to one OSM tile here, but the OSM file is keyed by
 `osm_x = int(x/OSM_SIZE)*OSM_SIZE` while the TWM file is keyed by the tile `x, y`.
+The temporary download buffer is `user://http_download`. For cache maintenance
+and CA bundle renewal, see [Tile cache and TLS certificates](../README.md#tile-cache-and-tls-certificates).
 
 ## Step 1 — download (`update_tile`)
 
 If neither the TWM nor a valid OSM file exists, the tile is downloaded:
 
 ```
-http://api.openstreetmap.org/api/0.6/map?bbox=minlon,minlat,maxlon,maxlat
+https://api.openstreetmap.org/api/0.6/map?bbox=minlon,minlat,maxlon,maxlat
 ```
 
 - The bbox is computed from `osm.tile2pos(osm_x, osm_y)` and
