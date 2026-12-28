@@ -61,33 +61,44 @@ func _draw():
 			draw_colored_polygon(g.points, Color(0, 0, 0), empty_vec2_array, null) # Careful: antialiasing 
 	if data.has("roads"):
 		for r in data.roads:
-			var is_cycleway: Variant = r.get("road_type", osm.ROAD_TYPE_NORMAL) == osm.ROAD_TYPE_CYCLEWAY
-			var width: Variant = (max(1, r.width) * 0.5 + 1) * (0.25 if is_cycleway else 1.0)
-			var point_count: Variant = r.points.size()
-			var normals := PackedVector2Array()
-			for j in range(point_count):
-				normals.append(Vector2(0, 0))
-			for j in range(point_count-1):
-				var n: Variant = (r.points[j+1]-r.points[j]).rotated(0.5*PI).normalized()
-				normals[j] += n 
-				normals[j+1] += n
-			var a2: Variant
-			var n2: Variant
-			for j in range(point_count):
-				var polygon := PackedVector2Array()
-				var a1: Variant = r.points[j]
-				var n1: Variant = normals[j].normalized()*width
-				if j != 0:
-					polygon.append(a1-n1)
-					polygon.append(a1+n1)
-					polygon.append(a2+n2)
-					polygon.append(a2-n2)
+			var geometry := build_road_geometry(r)
+			for polygon in geometry.polygons:
+				draw_colored_polygon(polygon, Color(1, 0, 0), empty_vec2_array, null) # Careful: antialiasing
+			for cap in geometry.caps:
+				draw_circle(cap, geometry.width, Color(1, 0, 0))
 
-					if Geometry2D.triangulate_polygon(polygon).is_empty():
-						pass
-					else:
-						draw_colored_polygon(polygon, Color(1, 0, 0), empty_vec2_array, null) # Careful: antialiasing
-				a2 = a1
-				n2 = n1
-			draw_circle(r.points[0], width, Color(1, 0, 0))
-			draw_circle(r.points[point_count-1], width, Color(1, 0, 0))
+
+func build_road_geometry(r) -> Dictionary:
+	var point_count: Variant = r.points.size()
+	if point_count < 2:
+		return {"polygons": [], "caps": [], "width": 0.0}
+	var is_cycleway: Variant = r.get("road_type", osm.ROAD_TYPE_NORMAL) == osm.ROAD_TYPE_CYCLEWAY
+	var width: Variant = (max(1, r.width) * 0.5 + 1) * (0.25 if is_cycleway else 1.0)
+	var normals := PackedVector2Array()
+	for j in range(point_count):
+		normals.append(Vector2(0, 0))
+	for j in range(point_count-1):
+		var n: Variant = (r.points[j+1]-r.points[j]).rotated(0.5*PI).normalized()
+		normals[j] += n
+		normals[j+1] += n
+	var polygons := []
+	var a2: Variant
+	var n2: Variant
+	for j in range(point_count):
+		var a1: Variant = r.points[j]
+		var n1: Variant = normals[j].normalized()*width
+		if j != 0:
+			var polygon := PackedVector2Array()
+			polygon.append(a1-n1)
+			polygon.append(a1+n1)
+			polygon.append(a2+n2)
+			polygon.append(a2-n2)
+			if not Geometry2D.triangulate_polygon(polygon).is_empty():
+				polygons.append(polygon)
+		a2 = a1
+		n2 = n1
+	return {
+		"polygons": polygons,
+		"caps": [r.points[0], r.points[point_count-1]],
+		"width": width,
+	}
