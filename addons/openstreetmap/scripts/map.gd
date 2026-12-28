@@ -24,15 +24,14 @@ func _ready():
 		if !DirAccess.dir_exists_absolute(d):
 			DirAccess.make_dir_absolute(d)
 
-## Returns the scalar ordering metric for tile `t`.
+## Returns the squared Euclidean distance between the map center and tile `t`.
 ##
-## The implemented expression is `sqrt(t.x - x) * (t.x - x) + (t.y - y) * (t.y - y)`.
-## It is not a symmetric Euclidean distance: negative X deltas are outside the
-## real square-root domain, and X and Y are weighted differently.
+## Squared distance preserves the ordering of Euclidean distances while avoiding
+## a square root. Negative X or Y offsets are handled normally.
 ## [param t] Dictionary with `x` and `y` tile coordinates.
-## [return] The current scalar ordering metric.
+## [return] Squared distance in tile-coordinate units.
 func tile_distance(t):
-	return sqrt(t.x-x)*(t.x-x)+(t.y-y)*(t.y-y)
+	return Vector2(t.x-x, t.y-y).length_squared()
 
 ## Compares two tiles using `tile_distance()`.
 ## [param t1] First tile dictionary.
