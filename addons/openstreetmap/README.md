@@ -77,10 +77,12 @@ background="*res://addons/openstreetmap/global/background.gd"
 | `background` | Runs TWM conversion on a worker thread. |
 | `game_state` | Optional dictionary persistence in `user://savedata.bin`. |
 
-The current tile downloader uses **HTTPS**. If certificate errors occur,
-configure a current CA bundle. The bundled project includes
-`ca-certificates.crt` and the corresponding
-`network/tls/certificate_bundle_override` setting as a starting point.
+The downloader accepts only `https://` URLs, rejects non-2xx responses, and
+disables automatic redirects to prevent HTTPS-to-HTTP downgrades. TLS certificate
+validation uses a current CA bundle. If certificate errors occur, configure a
+current bundle. The bundled project includes `ca-certificates.crt` and the
+corresponding `network/tls/certificate_bundle_override` setting as a starting
+point.
 
 ### 3. Create a map scene
 
