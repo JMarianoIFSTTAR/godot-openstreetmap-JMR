@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 21
+const TWM_VERSION = 22
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -96,6 +96,22 @@ static func pos2tile(lon, lat):
 	var a: Variant = lat * PI / 180.0
 	var y := n * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
 	return Vector2(x, y)
+
+## Converts longitude and latitude in degrees to tile-local world units
+## relative to tile (`tx`, `ty`).
+##
+## The projection, the origin subtraction and the scaling are computed in
+## double precision before the `Vector2` is built. Storing the absolute
+## fractional tile coordinate (about 2^15 at `ZOOM` 16) in a `Vector2`
+## would quantize it to float32 steps of about 0.004 tiles (2.4 m) and
+## shift every node by up to ~1 m; local coordinates are small enough to
+## be stored exactly.
+static func pos2local(lon, lat, tx, ty):
+	var n := 1 << ZOOM
+	var fx: Variant = n * (lon / 360.0 + 0.5)
+	var a: Variant = lat * PI / 180.0
+	var fy: Variant = n * (1 - (log(tan(a) + 1.0/cos(a)) / PI)) * 0.5
+	return Vector2((fx - tx) * TILE_SIZE, (fy - ty) * TILE_SIZE)
 
 ## Converts fractional tile coordinates to longitude and latitude in degrees.
 ##
@@ -195,12 +211,11 @@ static func gen_twm(in_file, out_file, x, y):
 			stack.append( { name = name } )
 			# Operations that must be executed when entering an XML node
 			if name == "node":
-				var pos: Vector2 = pos2tile(
+				var pos: Vector2 = pos2local(
 					float(parser.get_named_attribute_value("lon")),
-					float(parser.get_named_attribute_value("lat"))
+					float(parser.get_named_attribute_value("lat")),
+					x, y
 				)
-				pos -= Vector2(x, y)
-				pos *= TILE_SIZE
 				var id := parser.get_named_attribute_value("id")
 				if nodes.has(id):
 					push_warning("tile "+str(x)+"_"+str(y)+": duplicate node "+id)
@@ -357,12 +372,7 @@ static func gen_twm(in_file, out_file, x, y):
 						push_warning("tile "+str(x)+"_"+str(y)+": sport polygon has problems")
 				elif stack.back().type == "road":
 					var road_nodes := way_nodes
-					var visible := false
-					for n in road_nodes:
-						if rect.has_point(n):
-							visible = true
-							break
-					if visible:
+					if polyline_crosses_rect(road_nodes, rect):
 						var lanes: Variant = 1
 						if stack.back().has("lanes"):
 							lanes = stack.back().lanes
@@ -380,12 +390,7 @@ static func gen_twm(in_file, out_file, x, y):
 						})
 				elif stack.back().type == "railway":
 					var railway_nodes := way_nodes
-					var visible := false
-					for n in railway_nodes:
-						if rect.has_point(n):
-							visible = true
-							break
-					if visible:
+					if polyline_crosses_rect(railway_nodes, rect):
 						railways.append({
 							nodes = railway_nodes,
 							railway_class = stack.back().get("railway_class", RAILWAY_RAIL)
@@ -573,6 +578,43 @@ static func way_center(points):
 	for p in points:
 		c += p
 	return c / points.size()
+
+## Liang-Barsky clip test: returns true when the segment `a`-`b` intersects
+## the rectangle `rect`, including when it crosses it with both endpoints
+## outside.
+static func segment_intersects_rect(a: Vector2, b: Vector2, rect: Rect2) -> bool:
+	var t0 := 0.0
+	var t1 := 1.0
+	var dx := b.x - a.x
+	var dy := b.y - a.y
+	var p := [-dx, dx, -dy, dy]
+	var q := [a.x - rect.position.x, rect.end.x - a.x, a.y - rect.position.y, rect.end.y - a.y]
+	for i in range(4):
+		if p[i] == 0:
+			if q[i] < 0:
+				return false
+		else:
+			var t: Variant = q[i] / p[i]
+			if p[i] < 0:
+				t0 = maxf(t0, t)
+			else:
+				t1 = minf(t1, t)
+			if t0 > t1:
+				return false
+	return true
+
+## Returns true when the polyline crosses or touches the rectangle `rect`:
+## either a vertex lies inside it, or one of its segments intersects it. A
+## simplified polyline can keep every vertex outside the tile while the line
+## still crosses it; testing only vertices would drop such ways.
+static func polyline_crosses_rect(points, rect: Rect2) -> bool:
+	for p in points:
+		if rect.has_point(p):
+			return true
+	for i in range(points.size() - 1):
+		if segment_intersects_rect(points[i], points[i + 1], rect):
+			return true
+	return false
 
 ## Joins multipolygon member ways into closed rings.
 ##
