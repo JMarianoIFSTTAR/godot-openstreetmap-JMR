@@ -32,7 +32,7 @@ func _draw():
 		return
 	if data.has("water"):
 		for w in data.water:
-			draw_colored_polygon(w, Color(0, 0, 1), empty_vec2_array, null) # Careful: antialiasing 
+			draw_colored_polygon(w, Color(0.667, 0.827, 0.875), empty_vec2_array, null) # Careful: antialiasing
 	if data.has("grass"):
 		for g in data.grass:
 			draw_colored_polygon(g, Color(0, 1, 0), empty_vec2_array, null) # Careful: antialiasing 

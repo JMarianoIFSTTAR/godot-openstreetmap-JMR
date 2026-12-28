@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/zones_poly.tscn" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
-albedo_color = Color(0, 0.0390625, 1, 1)
+albedo_color = Color(0.667, 0.827, 0.875, 1)
 metallic = 0.5
 
 [node name="MeshInstance" instance=ExtResource("1")]
