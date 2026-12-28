@@ -13,7 +13,7 @@ Status: **in progress — issue #57 remains open while any row is Partial or Gap
 - Key scripts carry comments in the form `Traceability: ID`; those IDs resolve
   to rows in this matrix.
 
-Current result: **15 Covered, 5 Partial, 7 Gap** across 27 documented features.
+Current result: **16 Covered, 9 Partial, 2 Gap** across 27 documented features.
 The closure criterion for issue #57 is that every row is Covered with a spec,
 implementation, and automated test link.
 
@@ -46,13 +46,13 @@ implementation, and automated test link.
 
 | ID | Specification | Implementation | Automated evidence | Status and remaining gap |
 |---|---|---|---|---|
-| DEMO-MENU | [Main menu](../docs/demos.md) | [`menu.gd`](../openstreetmap_demos/menu.gd) | None | **Gap** — scene switching and button wiring need a smoke test. |
-| DEMO-LOCATIONS | [Location picker](../docs/demos.md#locationstscn-location-picker) | [`locations.gd`](../openstreetmap_demos/locations.gd) | None | **Gap** — JSON loading, country/city selection, and `new_location` need tests. |
-| DEMO-SIMPLE | [Simple demo](../docs/demos.md#simple-demo--simpletesttscn-works) | [`simple/test.gd`](../openstreetmap_demos/simple/test.gd), [`simple/camera.gd`](../openstreetmap_demos/simple/camera.gd) | None | **Gap** — teleport, click movement, and map recentering need smoke tests. |
-| DEMO-CAR | [Vehicle demo](../docs/demos.md#vehicle-demo--cartesttscn-works) | [`vehicle.gd`](../openstreetmap_demos/car/vehicle.gd), [`follow_camera.gd`](../openstreetmap_demos/car/follow_camera.gd) | None | **Gap** — steering, engine/brake input, follow camera, and demo wiring need smoke tests. |
-| DEMO-THIRD-PERSON | [Third-person demo](../docs/demos.md#third-person-demo--third_persontesttscn-works) | [`player.gd`](../openstreetmap_demos/third_person/player.gd), [`human.gd`](../openstreetmap_demos/third_person/human.gd) | None | **Gap** — movement, jumping, animation, and demo wiring need smoke tests. |
+| DEMO-MENU | [Main menu](../docs/demos.md) | [`menu.gd`](../openstreetmap_demos/menu.gd) | Layout and stretch checks in [`test_demo_ui.gd`](../testing/tests/test_demo_ui.gd) | **Partial** — full-rect layout and stretch are covered; scene switching and button activation need smoke tests. |
+| DEMO-LOCATIONS | [Location picker](../docs/demos.md#locationstscn-location-picker) | [`locations.gd`](../openstreetmap_demos/locations.gd) | [`test_demo_ui.gd`](../testing/tests/test_demo_ui.gd) | **Covered** — JSON loading, initial and subsequent country/city selection, coordinate fields, and `new_location` emissions are covered. Real-window visual confirmation remains under GPU-VISUAL. |
+| DEMO-SIMPLE | [Simple demo](../docs/demos.md#simple-demo--simpletesttscn-works) | [`simple/test.gd`](../openstreetmap_demos/simple/test.gd), [`simple/camera.gd`](../openstreetmap_demos/simple/camera.gd) | Hosting and signal wiring in [`test_demo_ui.gd`](../testing/tests/test_demo_ui.gd) | **Partial** — location signal wiring is covered; teleport execution, click movement, and map recentering need smoke tests. |
+| DEMO-CAR | [Vehicle demo](../docs/demos.md#vehicle-demo--cartesttscn-works) | [`vehicle.gd`](../openstreetmap_demos/car/vehicle.gd), [`follow_camera.gd`](../openstreetmap_demos/car/follow_camera.gd) | Hosting and signal wiring in [`test_demo_ui.gd`](../testing/tests/test_demo_ui.gd) | **Partial** — location signal wiring is covered; steering, engine/brake input, follow camera, and runtime smoke tests remain. |
+| DEMO-THIRD-PERSON | [Third-person demo](../docs/demos.md#third-person-demo--third_persontesttscn-works) | [`player.gd`](../openstreetmap_demos/third_person/player.gd), [`human.gd`](../openstreetmap_demos/third_person/human.gd) | Hosting and signal wiring in [`test_demo_ui.gd`](../testing/tests/test_demo_ui.gd) | **Partial** — location signal wiring is covered; movement, jumping, animation, and runtime smoke tests remain. |
 | NATIVE-HTTP | [HTTP autoload](../docs/data-pipeline.md#the-http-autoload) | Native `HTTPRequest` transport | Fake transport only in [`test_http.gd`](../testing/tests/test_http.gd) | **Gap** — loopback-only native integration is needed for redirects, chunked transfers, and TLS behavior. |
-| GPU-VISUAL | [Rendering](../docs/rendering.md) and [demos](../docs/demos.md) | SubViewport capture, MultiMesh readback, shaders, and particles | Headless queue/fallback tests in [`test_map.gd`](../testing/tests/test_map.gd); no renderer-capable readback | **Gap** — renderer-capable pixel, transform, shader, particle, and visual checks remain. |
+| GPU-VISUAL | [Rendering](../docs/rendering.md) and [demos](../docs/demos.md) | SubViewport capture, MultiMesh readback, shaders, and particles | Headless queue/fallback tests in [`test_map.gd`](../testing/tests/test_map.gd) and layout tests in [`test_demo_ui.gd`](../testing/tests/test_demo_ui.gd); no renderer-capable readback | **Gap** — renderer-capable pixel, transform, shader, particle, and visual checks remain. |
 
 ## Maintaining the matrix
 

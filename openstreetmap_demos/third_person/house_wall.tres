@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=4 format=3]
 
-[ext_resource type="Shader" path="res://openstreetmap_demos/third_person/house_wall.gdshader" id="1_76n7c"]
+[ext_resource type="Shader" path="res://openstreetmap_demos/shaders/house_wall.gdshader" id="1_76n7c"]
 [ext_resource type="Texture2D" path="res://openstreetmap_demos/third_person/window.png" id="2"]
 [ext_resource type="Texture2D" path="res://openstreetmap_demos/third_person/paper_albedo.png" id="3"]
 

@@ -29,11 +29,14 @@ The demos mount (approximately, they differ slightly):
 
 Use: `ground.gd` applies it either as `albedo_texture` (`StandardMaterial3D`)
 or as the `splatmap` shader parameter (`ShaderMaterial`); `details.gd` uses it
-as the particle-placement splatmap. Demo `ground.tscn`/`ground.gdshader`
-customize this (e.g. `use_splatmap = false` in the simple demo, where
-`ground.gdshader` instead shades the ground with a perlin grey-beige
-urban-surface tone so built-up areas don't render as grass; parks are drawn
-on top by `grass.tscn`).
+as the particle-placement splatmap. Demo `ground.tscn` and
+`openstreetmap_demos/shaders/ground.gdshader` customize this (e.g.
+`use_splatmap = false` in the simple demo, where that shader instead shades the
+ground with a perlin grey-beige urban-surface tone so built-up areas don't render
+as grass; parks are drawn on top by `grass.tscn`).
+
+Standalone addon shaders live in `addons/openstreetmap/shaders/`; demo-specific
+shaders live in `openstreetmap_demos/shaders/`.
 
 `render_ground.gd` (an older 256×256, 2-bit-per-pixel terrain painter) is not
 referenced anywhere and is dead code.

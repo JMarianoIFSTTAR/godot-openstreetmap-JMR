@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://openstreetmap_demos/car/materials/mat_building_wall.gdshader" id="1"]
+[ext_resource type="Shader" path="res://openstreetmap_demos/shaders/mat_building_wall.gdshader" id="1"]
 
 [ext_resource type="Texture2D" path="res://openstreetmap_demos/car/materials/interior.png" id="2"]
 

@@ -17,21 +17,21 @@ indirectly or partially, or has no dedicated test. Exact test names and counts
 are in [TESTS.md](TESTS.md).
 
 The last verified full run on 2026-12-28 (UTC) used Godot
-`4.7.2.stable.official.ed1daf0bf` and passed **206/206 test cases across 31
+`4.7.2.stable.official.ed1daf0bf` and passed **212/212 test cases across 32
 suites**, with `0 errors`, `0 failures`, and exit code `0`. Log:
 `testing/logs/tests.log`; XML reports: `testing/results/`.
 The tests do not use external network access or require a graphical renderer.
 File-based tests use gdUnit4 temporary fixtures; the real `user://savedata.bin`
 file is not touched.
 
-The post-merge `gdcov` CI run `52399680120` with 206 tests produced this
-snapshot for all 43 first-party files on 2026-12-28 (UTC). Local log:
+The current local `gdcov` run with 212 tests produced this snapshot for all
+43 first-party files on 2026-12-28 (UTC). Log:
 `testing/logs/gdunit4-coverage-map.log`; tracefile:
 `testing/results/coverage.lcov`.
 
 | Scope | Lines | Branches | Functions |
 |---|---:|---:|---:|
-| All 43 files | 2502 / 3566 (70.2%) | 554 / 913 (60.7%) | 200 / 280 (71.4%) |
+| All 43 files | 2553 / 3565 (71.6%) | 554 / 913 (60.7%) | 206 / 281 (73.3%) |
 | Addon only (27 files) | 2390 / 2648 (90.3%) | 537 / 693 (77.5%) | 192 / 205 (93.7%) |
 | `addons/openstreetmap/scripts/map.gd` | 90 / 91 (98.9%) | 19 / 20 (95.0%) | 9 / 9 (100%) |
 
@@ -54,10 +54,10 @@ this global snapshot for the 40 first-party files in scope at that time. Log:
 
 Only GDScript files under `addons/openstreetmap/` are included in this chart.
 The baseline is the earlier 127-test snapshot covering 24 files; the current
-column covers 27 files with 206 tests. The changed scope means the baseline is
+column covers 27 files with 212 tests. The changed scope means the baseline is
 historical context, not a like-for-like target.
 
-| Metric | Historical baseline (127 tests, 24 files) | Current (206 tests, 27 files) |
+| Metric | Historical baseline (127 tests, 24 files) | Current (212 tests, 27 files) |
 |---|---:|---:|
 | Lines | 1336 / 1833 (72.9%) | 2390 / 2648 (90.3%) |
 | Branches | 242 / 458 (52.8%) | 537 / 693 (77.5%) |
@@ -72,9 +72,9 @@ are ignored generated artifacts, not versioned fixtures.
 
 | Coverage category | File count | Files |
 |---|---:|---|
-| Dedicated test suite | 28 | 27 addon scripts plus `tools/check_roof_holes.gd` |
-| Partial or indirect coverage | 0 | None |
-| No dedicated test | 15 | 11 demo scripts and 4 remaining tools |
+| Dedicated test suite | 31 | 27 addon scripts, `tools/check_roof_holes.gd`, and 3 demo UI scripts |
+| Partial or indirect coverage | 6 | 6 demo scripts instantiated by the UI hosting tests |
+| No dedicated test | 6 | 2 demo scripts and 4 remaining tools |
 | **Total** | **43** | |
 
 ## Detailed matrix for `addons/openstreetmap/`
@@ -115,9 +115,9 @@ behavioral or rendering coverage.
 
 ## Measured LCOV snapshot
 
-These per-file values come from the post-merge 206-test `gdcov` CI run
-`52399680120` on 2026-12-28 (UTC). They are a snapshot, not targets. A dash
-means that the file has no instrumented branches.
+These per-file values come from the current local 212-test `gdcov` run on
+2026-12-28 (UTC). They are a snapshot, not targets. A dash means that the file
+has no instrumented branches.
 
 | File | Lines | Branches | Functions |
 |---|---:|---:|---:|
@@ -148,22 +148,33 @@ means that the file has no instrumented branches.
 | `addons/openstreetmap/tools/polygon_clamp_test.gd` | 10 / 26 (38.5%) | 0 / 2 (0.0%) | 3 / 5 (60.0%) |
 | `addons/openstreetmap/tools/skeleton_test.gd` | 6 / 17 (35.3%) | 0 / 2 (0.0%) | 2 / 3 (66.7%) |
 | `addons/openstreetmap/zones_poly.gd` | 30 / 30 (100.0%) | 4 / 6 (66.7%) | 2 / 2 (100.0%) |
-| `openstreetmap_demos/car/follow_camera.gd` | 0 / 34 (0.0%) | 0 / 10 (0.0%) | 0 / 2 (0.0%) |
-| `openstreetmap_demos/car/vehicle.gd` | 0 / 36 (0.0%) | 0 / 20 (0.0%) | 0 / 2 (0.0%) |
-| `openstreetmap_demos/demo_interface.gd` | 0 / 9 (0.0%) | — | 0 / 3 (0.0%) |
-| `openstreetmap_demos/locations.gd` | 0 / 19 (0.0%) | — | 0 / 4 (0.0%) |
+| `openstreetmap_demos/car/follow_camera.gd` | 8 / 34 (23.5%) | 0 / 10 (0.0%) | 0 / 2 (0.0%) |
+| `openstreetmap_demos/car/vehicle.gd` | 4 / 36 (11.1%) | 0 / 20 (0.0%) | 0 / 2 (0.0%) |
+| `openstreetmap_demos/demo_interface.gd` | 4 / 8 (50.0%) | — | 2 / 4 (50.0%) |
+| `openstreetmap_demos/locations.gd` | 19 / 19 (100.0%) | — | 4 / 4 (100.0%) |
 | `openstreetmap_demos/menu.gd` | 0 / 4 (0.0%) | — | 0 / 2 (0.0%) |
 | `openstreetmap_demos/simple/buildings.gd` | 0 / 100 (0.0%) | 0 / 20 (0.0%) | 0 / 9 (0.0%) |
-| `openstreetmap_demos/simple/camera.gd` | 0 / 69 (0.0%) | 0 / 24 (0.0%) | 0 / 7 (0.0%) |
-| `openstreetmap_demos/simple/test.gd` | 0 / 28 (0.0%) | 0 / 14 (0.0%) | 0 / 3 (0.0%) |
-| `openstreetmap_demos/third_person/camera.gd` | 0 / 15 (0.0%) | 0 / 4 (0.0%) | 0 / 2 (0.0%) |
+| `openstreetmap_demos/simple/camera.gd` | 5 / 69 (7.2%) | 0 / 24 (0.0%) | 0 / 7 (0.0%) |
+| `openstreetmap_demos/simple/test.gd` | 6 / 28 (21.4%) | 0 / 14 (0.0%) | 0 / 3 (0.0%) |
+| `openstreetmap_demos/third_person/camera.gd` | 1 / 15 (6.7%) | 0 / 4 (0.0%) | 0 / 2 (0.0%) |
 | `openstreetmap_demos/third_person/human.gd` | 0 / 6 (0.0%) | 0 / 2 (0.0%) | 0 / 2 (0.0%) |
-| `openstreetmap_demos/third_person/player.gd` | 0 / 50 (0.0%) | 0 / 20 (0.0%) | 0 / 3 (0.0%) |
+| `openstreetmap_demos/third_person/player.gd` | 4 / 50 (8.0%) | 0 / 20 (0.0%) | 0 / 3 (0.0%) |
 | `tools/capture_city.gd` | 0 / 55 (0.0%) | 0 / 14 (0.0%) | 0 / 3 (0.0%) |
 | `tools/check_building_roofs.gd` | 0 / 162 (0.0%) | 0 / 34 (0.0%) | 0 / 12 (0.0%) |
 | `tools/check_roof_holes.gd` | 112 / 171 (65.5%) | 17 / 36 (47.2%) | 8 / 11 (72.7%) |
 | `tools/check_roof_mesh.gd` | 0 / 112 (0.0%) | 0 / 10 (0.0%) | 0 / 7 (0.0%) |
 | `tools/convert_twm.gd` | 0 / 48 (0.0%) | 0 / 12 (0.0%) | 0 / 3 (0.0%) |
+
+### Historical 206-test snapshot
+
+The post-merge CI run `52399680120` with 206 tests produced this earlier
+snapshot. It is retained as historical context, not as the current result.
+
+| Scope | Lines | Branches | Functions |
+|---|---:|---:|---:|
+| All 43 files | 2502 / 3566 (70.2%) | 554 / 913 (60.7%) | 200 / 280 (71.4%) |
+| Addon only (27 files) | 2390 / 2648 (90.3%) | 537 / 693 (77.5%) | 192 / 205 (93.7%) |
+| `addons/openstreetmap/scripts/map.gd` | 90 / 91 (98.9%) | 19 / 20 (95.0%) | 9 / 9 (100%) |
 
 ### Historical 127-test snapshot
 
@@ -187,7 +198,11 @@ retained only as historical context. That run predates the dedicated suites for
 | Module | Tests | Assessment and main gaps |
 |---|---:|---|
 | `tools/check_roof_holes.gd` | 7 direct | Binary reading, hole filtering and roof statistics are covered. The CLI and complete diagnostic workflow are not. |
-| Demo scripts — 11 files | No dedicated tests | Menu, locations, cameras, vehicle and player need smoke tests; see the appendix. |
+| `openstreetmap_demos/demo_interface.gd` | 2 direct | Overlay formatting, seconds-to-ms conversion, and bytes-to-MiB labeling are covered. Back/restart button behavior remains. |
+| `openstreetmap_demos/locations.gd` | 3 direct | JSON loading, country/city selection, signal emissions, CanvasLayer hosting, and headless layout are covered. Real-window visual confirmation remains. |
+| `openstreetmap_demos/menu.gd` | 1 direct | Full-rect layout and stretch configuration are covered. Scene switching, button activation, and quit behavior remain. |
+| Demo scripts — 6 files | Indirect | UI hosting tests instantiate these scripts, but their runtime behavior still needs smoke tests; see the appendix. |
+| Demo scripts — 2 files | No dedicated tests | `simple/buildings.gd` and `third_person/human.gd` remain without dedicated behavioral tests. |
 | Remaining tools — 4 files | No dedicated tests | `convert_twm.gd`, `capture_city.gd`, `check_building_roofs.gd` and `check_roof_mesh.gd`. |
 
 ## Prioritized gaps
@@ -202,25 +217,29 @@ retained only as historical context. That run predates the dedicated suites for
    ground renderer paths with deterministic geometries.
 4. **Renderer-capable and smoke tests:** check MultiMesh transforms, native
    `map.gd` SubViewport image readback, shaders, GPU particles and visual output
-   separately, and cover demo entry points and conversion/diagnostic tools such
-   as `convert_twm.gd` and `capture_city.gd`. Persistence now has isolated-path
-   tests and is no longer the first priority.
+   separately, confirm the location selector in a real window, and cover demo entry
+   points and conversion/diagnostic tools such as `convert_twm.gd` and
+   `capture_city.gd`. Persistence now has isolated-path tests and is no longer the
+   first priority.
 
 ## Appendix: files without dedicated tests
 
-### Demo scripts — 11 files
+### Demo scripts with indirect coverage — 6 files
+
+The UI hosting test instantiates these scripts but does not verify their runtime
+behavior:
 
 - `openstreetmap_demos/car/follow_camera.gd`
 - `openstreetmap_demos/car/vehicle.gd`
-- `openstreetmap_demos/demo_interface.gd`
-- `openstreetmap_demos/locations.gd`
-- `openstreetmap_demos/menu.gd`
-- `openstreetmap_demos/simple/buildings.gd`
 - `openstreetmap_demos/simple/camera.gd`
 - `openstreetmap_demos/simple/test.gd`
 - `openstreetmap_demos/third_person/camera.gd`
-- `openstreetmap_demos/third_person/human.gd`
 - `openstreetmap_demos/third_person/player.gd`
+
+### Demo scripts without dedicated tests — 2 files
+
+- `openstreetmap_demos/simple/buildings.gd`
+- `openstreetmap_demos/third_person/human.gd`
 
 ### Remaining tools — 4 files
 

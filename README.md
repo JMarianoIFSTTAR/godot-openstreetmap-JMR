@@ -57,7 +57,7 @@ English is the project's default language unless explicitly stated otherwise.
   scene renders the splatmap ground with its `VehicleBody3D` physics, and the
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
-- The gdUnit4 headless suite passes (206/206 test cases under Godot 4.7.2).
+- The gdUnit4 headless suite passes (212/212 test cases under Godot 4.7.2).
 - Save changes remain in memory until `game_state.write()` is called. Other
   notable leftovers: some invalid `ext_resource` UID hints that fall back to text
   paths, "Polygon broken" warnings from `draw_ground.gd`, and large binary assets

@@ -13,7 +13,7 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified full run on 2026-12-28 (UTC) used Godot
-`4.7.2.stable.official.ed1daf0bf` and passed **206/206 test cases across 31
+`4.7.2.stable.official.ed1daf0bf` and passed **212/212 test cases across 32
 suites**, with `0 errors`, `0 failures`, and exit code `0`. The log is
 `testing/logs/tests.log`. The tests do not require external network access or
 render a scene; file-based tests use gdUnit4 temporary fixtures.
@@ -27,6 +27,7 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | `test_catenary_masts.gd` | 4 |
 | `test_check_roof_holes.gd` | 7 |
 | `test_collider.gd` | 2 |
+| `test_demo_ui.gd` | 6 |
 | `test_details.gd` | 4 |
 | `test_draw_ground.gd` | 4 |
 | `test_factory.gd` | 3 |
@@ -53,7 +54,7 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | `test_skeleton_test.gd` | 1 |
 | `test_tile_download.gd` | 6 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **206** |
+| **Total** | **212** |
 
 ## `test_geometry.gd` — 30 tests
 
@@ -191,9 +192,9 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 
 ## Additional addon and integration suites
 
-These suites cover the remaining addon scripts, OSM traceability, pipeline
-integration, and tile-download recovery. Test names are written exactly as they
-appear in the GDScript sources.
+These suites cover the remaining addon scripts, demo UI, OSM traceability,
+pipeline integration, and tile-download recovery. Test names are written exactly
+as they appear in the GDScript sources.
 
 ### `test_buildings.gd` — 10 tests
 
@@ -225,6 +226,17 @@ appear in the GDScript sources.
 |---:|---|
 | 1 | `test_ready_creates_ground_shape_and_update_creates_wall_faces()` |
 | 2 | `test_collider_uses_heights_computed_by_buildings_renderer()` |
+
+### `test_demo_ui.gd` — 6 tests
+
+| # | Test case |
+|---:|---|
+| 1 | `test_overlay_format_converts_seconds_and_bytes()` |
+| 2 | `test_overlay_label_uses_consistent_units()` |
+| 3 | `test_locations_are_hosted_under_user_interface()` |
+| 4 | `test_locations_loads_cities_and_emits_selected_coordinates()` |
+| 5 | `test_locations_layout_stays_inside_viewport()` |
+| 6 | `test_stretch_settings_keep_menu_full_rect()` |
 
 ### `test_details.gd` — 4 tests
 

@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://djj0008dgdoeq"]
 
-[ext_resource type="Shader" path="res://openstreetmap_demos/simple/ground.gdshader" id="1_0utmu"]
+[ext_resource type="Shader" path="res://openstreetmap_demos/shaders/ground.gdshader" id="1_0utmu"]
 
 [resource]
 render_priority = 0
