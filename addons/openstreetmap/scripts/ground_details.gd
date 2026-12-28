@@ -22,6 +22,7 @@ func _ready():
 		for y in range(subdivide):
 			var multimesh_instance := MultiMeshInstance3D.new()
 			var multimesh := MultiMesh.new()
+			multimesh.transform_format = MultiMesh.TRANSFORM_3D
 			multimesh.set_mesh(mesh)
 			#multimesh.set_aabb(Rect3(Vector3(-subdivision_length*0.5, 0, -subdivision_length*0.5), Vector3(subdivision_length, 100, subdivision_length)))
 			multimesh_instance.set_multimesh(multimesh)

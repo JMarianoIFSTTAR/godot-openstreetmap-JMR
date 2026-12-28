@@ -53,4 +53,6 @@ func test_ready_configures_plane_and_duplicates_material() -> void:
 	assert_float(ground.mesh.size.x).is_equal_approx(osm.TILE_SIZE + 0.1, 1e-3)
 	assert_float(ground.mesh.size.y).is_equal_approx(osm.TILE_SIZE + 0.1, 1e-3)
 	assert_bool(ground.get_surface_override_material(0) != material).is_true()
+	# Avoid a Godot dummy-renderer cleanup error with duplicated materials.
+	ground.set_surface_override_material(0, null)
 	ground.free()

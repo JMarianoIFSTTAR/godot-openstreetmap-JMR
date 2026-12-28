@@ -19,6 +19,8 @@ func test_ready_creates_grid_of_multimesh_nodes() -> void:
 	assert_int(details.instances.size()).is_equal(4)
 	assert_int(details.subdivisions.size()).is_equal(4)
 	assert_int(details.get_child_count()).is_equal(4)
+	for subdivision in details.subdivisions:
+		assert_int(subdivision.get_multimesh().transform_format).is_equal(MultiMesh.TRANSFORM_3D)
 	details.free()
 
 
