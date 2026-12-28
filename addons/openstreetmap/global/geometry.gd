@@ -13,16 +13,34 @@ static func fix_polygon(polygon):
 		polygon.remove_at(polygon.size()-1)
 	return polygon
 
+## Returns true when two edge bounding boxes overlap or touch.
+static func _bounds_overlap(a: Rect2, b: Rect2) -> bool:
+	if a.end.x < b.position.x or b.end.x < a.position.x:
+		return false
+	if a.end.y < b.position.y or b.end.y < a.position.y:
+		return false
+	return true
+
 ## Counts intersections between non-adjacent polygon edges.
 ##
 ## Adjacent edges are skipped. The return value is the number of intersecting
 ## edge pairs; zero indicates a simple polygon according to this check.
 static func polygon_has_problems(polygon):
 	var problems := 0
-	var s: Variant = polygon.size()
+	var s: int = polygon.size()
+	var bounds: Array[Rect2] = []
 	for i in range(s):
-		for j in range(i+2, polygon.size()):
-			if (j+1) % s == i:
+		var a: Vector2 = polygon[i]
+		var b: Vector2 = polygon[(i + 1) % s]
+		bounds.append(Rect2(
+			Vector2(minf(a.x, b.x), minf(a.y, b.y)),
+			Vector2(absf(a.x - b.x), absf(a.y - b.y))
+		))
+	for i in range(s):
+		for j in range(i + 2, s):
+			if (j + 1) % s == i:
+				continue
+			if not _bounds_overlap(bounds[i], bounds[j]):
 				continue
 			var p := Geometry2D.segment_intersects_segment(polygon[i], polygon[(i+1) % s], polygon[j], polygon[(j+1) % s])
 			if p != null:

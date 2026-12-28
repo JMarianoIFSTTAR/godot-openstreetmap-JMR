@@ -21,6 +21,56 @@ const SURFACE_ASPHALT = 3
 const SURFACE_ARTIFICIAL_TURF = 4
 const SURFACE_GRASS = 5
 
+# Minimum spacing used for point-of-interest deduplication, in world units.
+const SMALL_POINT_MIN_DIST = 0.05
+const LARGE_POINT_MIN_DIST = 0.5
+const MIN_GRID_CELL_SIZE = 0.000001
+
+## Spatial hash used to avoid scanning every existing point for each insertion.
+class PointGrid:
+	var cell_size: float
+	var cells: Dictionary = {}
+
+	func _init(p_cell_size: float, points: Array = []) -> void:
+		cell_size = maxf(p_cell_size, MIN_GRID_CELL_SIZE)
+		for index in range(points.size()):
+			_insert(points[index], index)
+
+	func _key(point: Vector2) -> Vector2i:
+		return Vector2i(
+			floori(point.x / cell_size),
+			floori(point.y / cell_size)
+		)
+
+	func _insert(point: Vector2, index: int) -> void:
+		var key := _key(point)
+		if not cells.has(key):
+			cells[key] = []
+		cells[key].append(index)
+
+	func _cell_has_close_point(key: Vector2i, point: Vector2, points: Array, min_dist: float) -> bool:
+		if not cells.has(key):
+			return false
+		for index in cells[key]:
+			if (points[index] - point).length() < min_dist:
+				return true
+		return false
+
+	func has_close_point(point: Vector2, points: Array, min_dist: float) -> bool:
+		var center := _key(point)
+		var radius := int(ceil(min_dist / cell_size))
+		for dx in range(-radius, radius + 1):
+			for dy in range(-radius, radius + 1):
+				var key := Vector2i(center.x + dx, center.y + dy)
+				if _cell_has_close_point(key, point, points, min_dist):
+					return true
+		return false
+
+	func append(point: Vector2, points: Array) -> void:
+		var index := points.size()
+		points.append(point)
+		_insert(point, index)
+
 ## Converts longitude and latitude in degrees to fractional tile coordinates.
 ##
 ## Returns `Vector2(x, y)`, where X increases east and Y increases south at the
@@ -91,6 +141,13 @@ static func gen_twm(in_file, out_file, x, y):
 	var bus_stops := [ ]
 	var street_lamps := [ ]
 	var benches := [ ]
+	var trees_grid := PointGrid.new(SMALL_POINT_MIN_DIST)
+	var rocks_grid := PointGrid.new(SMALL_POINT_MIN_DIST)
+	var post_boxes_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var fountains_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var bus_stops_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var street_lamps_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
+	var benches_grid := PointGrid.new(LARGE_POINT_MIN_DIST)
 	# Way geometry kept by id so that multipolygon relations (which come after
 	# the ways and reference them) can assemble their outer rings.
 	var way_points := { }
@@ -158,21 +215,21 @@ static func gen_twm(in_file, out_file, x, y):
 					var pos: Variant = stack[stack_size-2].pos
 					if rect.has_point(pos):
 						if k == "natural" && v == "tree":
-							add_item(trees, pos, 0.05)
+							add_item(trees, pos, SMALL_POINT_MIN_DIST, trees_grid)
 						elif (k == "crossing" && v == "traffic_signals") || (k == "highway" && v == "traffic_signals"):
-							add_item(rocks, pos, 0.05)
+							add_item(rocks, pos, SMALL_POINT_MIN_DIST, rocks_grid)
 						elif k == "amenity":
 							if v == "post_box":
-								add_item(post_boxes, pos, 0.5)
+								add_item(post_boxes, pos, LARGE_POINT_MIN_DIST, post_boxes_grid)
 							elif v == "fountain" || v == "drinking_water":
-								add_item(fountains, pos, 0.5)
+								add_item(fountains, pos, LARGE_POINT_MIN_DIST, fountains_grid)
 							elif v == "bench":
-								add_item(benches, pos, 0.5)
+								add_item(benches, pos, LARGE_POINT_MIN_DIST, benches_grid)
 						elif k == "highway":
 							if v == "bus_stop":
-								add_item(bus_stops, pos, 0.5)
+								add_item(bus_stops, pos, LARGE_POINT_MIN_DIST, bus_stops_grid)
 							elif v == "street_lamp":
-								add_item(street_lamps, pos, 0.5)
+								add_item(street_lamps, pos, LARGE_POINT_MIN_DIST, street_lamps_grid)
 				if k == "building":
 					stack[stack.size()-2].type = "building"
 				elif (k == "landuse" && v == "grass") || (k == "natural" && v == "grassland"):
@@ -387,7 +444,7 @@ static func add_building(buildings, rect, ring, height_storeys, height_m):
 	var height := building_levels(height_storeys, height_m, area)
 	if height > 0 && GEOMETRY.polygon_has_problems(building_nodes) == 0:
 		var fixed_nodes: Variant
-		for i in range(10):
+		for _i in range(10):
 			var retry := false
 			fixed_nodes = [ ]
 			for n in building_nodes:
@@ -403,9 +460,24 @@ static func add_building(buildings, rect, ring, height_storeys, height_m):
 ## Appends `item` to `list` unless an existing point is closer than `min_dist`.
 ##
 ## The list is modified in place. A point exactly `min_dist` away is kept.
-static func add_item(list, item, min_dist):
-	for i in list:
-		if (i - item).length() < min_dist:
+## When `grid` is supplied, it must be a `PointGrid` initialized for `list` and
+## reused across calls. Without a grid, a linear scan with AABB rejection is used.
+static func add_item(list, item, min_dist, grid = null):
+	if grid != null:
+		if min_dist <= 0.0:
+			grid.append(item, list)
+			return
+		if grid.has_close_point(item, list, min_dist):
+			return
+		grid.append(item, list)
+		return
+	for existing in list:
+		if (
+			absf(existing.x - item.x) >= min_dist
+			or absf(existing.y - item.y) >= min_dist
+		):
+			continue
+		if (existing - item).length() < min_dist:
 			return
 	list.append(item)
 
