@@ -613,3 +613,43 @@ func test_gen_twm_stores_road_class_per_highway_value() -> void:
 			file.get_float()
 			file.get_float()
 	file.close()
+
+
+const INCOMPLETE_WAYS_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001' lat='-0.0001'/>
+  <way id='10'><nd ref='999'/><tag k='building' v='yes'/></way>
+  <way id='11'><nd ref='999'/><tag k='natural' v='grassland'/></way>
+  <way id='12'><nd ref='999'/><tag k='natural' v='water'/></way>
+  <way id='13'><nd ref='999'/><tag k='amenity' v='parking'/></way>
+  <way id='14'><nd ref='999'/><tag k='leisure' v='pitch'/></way>
+  <way id='15'><nd ref='999'/><tag k='highway' v='residential'/></way>
+  <way id='16'><nd ref='999'/><tag k='railway' v='rail'/></way>
+  <way id='17'><nd ref='999'/><tag k='railway' v='platform'/></way>
+  <way id='18'><nd ref='999'/></way>
+  <way id='19'><nd ref='1'/><tag k='highway' v='residential'/></way>
+  <way id='20'><nd ref='1'/><nd ref='1'/><tag k='natural' v='water'/></way>
+  <relation id='30'>
+    <member type='way' ref='18' role='outer'/>
+    <tag k='building' v='yes'/>
+    <tag k='building:levels' v='3'/>
+  </relation>
+</osm>
+"""
+
+
+func test_gen_twm_skips_ways_with_insufficient_geometry() -> void:
+	var input = _write_fixture("incomplete-ways.osm", INCOMPLETE_WAYS_FIXTURE)
+	var output = input.get_base_dir() + "/incomplete-ways.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	assert_int(file.get_16()).is_equal(osm.TWM_ID)
+	assert_int(file.get_8()).is_equal(osm.TWM_VERSION)
+	for i in range(19):
+		assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_position()).is_equal(file.get_length())
+	file.close()
