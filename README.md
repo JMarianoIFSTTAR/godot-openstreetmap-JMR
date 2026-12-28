@@ -99,10 +99,24 @@ also useful after changing the zoom or TWM format version.
 The project uses HTTPS and sets `network/tls/certificate_bundle_override` to
 `res://ca-certificates.crt`. To renew the certificate bundle:
 
-1. Obtain a current CA bundle in PEM format from a trusted source.
-2. Replace `ca-certificates.crt` at the project root, keeping the same
-   filename, or update the override to point to the new bundle.
-3. Restart Godot and test an uncached HTTPS download. If errors remain, check
+1. From the project root, download a current PEM bundle from a trusted source.
+   For example, use the Mozilla bundle distributed by curl:
+   ```bash
+   curl --fail --location https://curl.se/ca/cacert.pem --output ca-certificates.crt.new
+   ```
+2. Validate the downloaded file and inspect its certificates before replacing
+   the active bundle:
+   ```bash
+   openssl crl2pkcs7 -nocrl -certfile ca-certificates.crt.new |
+     openssl pkcs7 -print_certs -noout
+   ```
+3. Replace `ca-certificates.crt` at the project root, keeping the same filename:
+   ```bash
+   mv ca-certificates.crt.new ca-certificates.crt
+   ```
+   Alternatively, keep the new filename and update
+   `network/tls/certificate_bundle_override` to point to it.
+4. Restart Godot and test an uncached HTTPS download. If errors remain, check
    the bundle path and that it contains current root certificates.
 
 Clearing the tile cache is not required to renew the certificate bundle.
