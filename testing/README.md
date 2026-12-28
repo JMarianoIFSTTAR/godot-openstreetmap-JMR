@@ -67,7 +67,7 @@ Exit code is `0` only when every test passes.
 ## Validated run
 
 The suite was run headless with Godot 4.7.2
-(`4.7.2.stable.official.ed1daf0bf`): **58/58 test cases passed, exit code 0** (test suites
+(`4.7.2.stable.official.ed1daf0bf`): **64/64 test cases passed, exit code 0** (test suites
 `test_geometry.gd`, `test_osm.gd`, `test_check_roof_holes.gd`,
 `test_background.gd`, `test_map.gd` and `test_objects.gd`). No test exercises
 network access or renders a scene.
@@ -81,7 +81,7 @@ The project target is Godot 4.7.2.
 
 ## What is covered
 
-See [TESTS.md](TESTS.md) for the complete list of all 58 test cases.
+See [TESTS.md](TESTS.md) for the complete list of all 64 test cases.
 
 - `tests/test_geometry.gd` — polygon helpers of the `geometry` autoload:
   `polygon_area`, `reverse_polygon`, `fix_polygon`, `polygon_has_problems`,
@@ -98,15 +98,16 @@ See [TESTS.md](TESTS.md) for the complete list of all 58 test cases.
   runs on a worker and its callback is deferred to the main thread; a missing
   TWM is converted in the background and the tile children plus ground-texture
   request are updated on the main thread.
-- `tests/test_map.gd` — squared-distance tile ordering, including negative
-  offsets that previously produced NaN.
-- `tests/test_objects.gd` — pooled object transform reset and pool bounds.
+- `tests/test_map.gd` — squared-distance and symmetric tile metrics, real
+  ordering, local-center forwarding, and hidden-tile grid reuse.
+- `tests/test_objects.gd` — transform reset, independent scene pools, pool
+  bounds, and object-type data selection.
 
-The geometry and map tests use only pure functions. The object tests use
-lightweight scene instances. The OSM, roof-hole and background tests use
-gdUnit4 temporary files for serialization, XML validation and binary fixtures;
-no test exercises network access or renders a scene, so all suites are safe
-under `--headless`.
+The geometry tests use only pure functions. The map and object tests use
+lightweight test doubles. The OSM, roof-hole and background tests use gdUnit4
+temporary files for serialization, XML validation and binary fixtures; no test
+exercises network access or renders a scene, so all suites are safe under
+`--headless`.
 
 ## Conventions
 

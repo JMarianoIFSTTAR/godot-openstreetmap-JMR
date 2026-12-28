@@ -13,8 +13,8 @@ GODOT_BIN=/path/to/godot-4.7.2 ./testing/run_tests.sh
 ```
 
 The last verified run used Godot `4.7.2.stable.official.ed1daf0bf` and passed
-**58/58 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
-is `testing/logs/t19-tests-final.log`. The tests do not use the network or
+**64/64 test cases**, with `0 errors`, `0 failures`, and exit code `0`. The log
+is `testing/logs/objects-tests.log`. The tests do not use the network or
 render a scene; file-based tests use gdUnit4 temporary fixtures.
 
 ## Summary
@@ -25,9 +25,9 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | `test_osm.gd` | 23 |
 | `test_check_roof_holes.gd` | 7 |
 | `test_background.gd` | 2 |
-| `test_map.gd` | 1 |
-| `test_objects.gd` | 1 |
-| **Total** | **58** |
+| `test_map.gd` | 5 |
+| `test_objects.gd` | 3 |
+| **Total** | **64** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -105,14 +105,20 @@ render a scene; file-based tests use gdUnit4 temporary fixtures.
 | 1 | `test_background_action_runs_off_main_thread_and_defers_callback()` | A pure action runs on a worker and its callback returns to the main thread. |
 | 2 | `test_missing_twm_is_converted_and_loaded_on_main_thread()` | A missing TWM is converted in the background and loaded on the main thread. |
 
-## `test_map.gd` — 1 test
+## `test_map.gd` — 5 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_tile_distance_handles_negative_offsets()` | Squared tile distances and ordering work for negative offsets without NaN. |
+| 2 | `test_tile_distance_is_zero_and_symmetric()` | The center has zero distance and opposite offsets have equal distances. |
+| 3 | `test_tile_order_sorts_tiles_by_distance()` | `sort_custom()` orders tiles from nearest to farthest. |
+| 4 | `test_set_center_forwards_local_center_without_reloading()` | An unchanged center forwards tile-local offsets without reloading tiles. |
+| 5 | `test_set_center_reuses_hidden_tiles_for_new_grid()` | A center change reuses hidden tiles to build the expected 3×3 grid. |
 
-## `test_objects.gd` — 1 test
+## `test_objects.gd` — 3 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_reused_instances_reset_transform_and_bound_pool()` | Reused instances reset position, rotation and scale; unused pool entries are freed. |
+| 2 | `test_scene_selection_and_pool_bounds()` | Points select the expected scene pool, and unused pools are released independently. |
+| 3 | `test_object_type_uses_matching_data_key()` | `object_type` selects the matching tile-data key and ignores other categories. |
