@@ -5,6 +5,10 @@
 3D rendering of OpenStreetMap data in Godot 4. Fork of
 `github.com/RodZill4/godot-openstreetmap`, restored to run under Godot 4.7.2.
 
+## Language
+
+English is the project's default language unless explicitly stated otherwise.
+
 ## Object / Objectives
 
 - Fetch OSM extracts tile by tile over the network and convert them to a custom

@@ -26,7 +26,7 @@
 |  | `leisure=stadium`, `pitch`, `sports_centre`, `sports_hall` | `sport` | Flat surface + `surface` tag → surface ID. |
 |  | `highway=*` (excl. `footway`, `path`) | `roads` | Road ribbon; width = `SPLAT_SIZE·lanes/128`. |
 |  | `highway=footpath` / `highway=path` | **not represented** | Deliberately ignored. |
-|  | `railway=tram` | `roads` (folded) | Treated as a small road. |
+|  | `railway=rail`, `light_rail`, `subway`, `tram`, `narrow_gauge` | `railways` | Dedicated linear railway section with a compact class ID. |
 | **Relation** | *any* (multipolygon, etc.) | **not represented** | All relations are ignored; no areas with holes or multi-part shapes. |
 
 ## 3️⃣ Quantitative coverage evaluation

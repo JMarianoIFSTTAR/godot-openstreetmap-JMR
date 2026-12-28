@@ -73,7 +73,7 @@ dedicated suite does not imply complete behavioral or rendering coverage.
 | `addons/openstreetmap/global/geometry.gd` | Dedicated | 24 tests in `test_geometry.gd` | Complex straight skeletons and additional edge cases remain. |
 | `addons/openstreetmap/global/http.gd` | Dedicated | 9 tests in `test_http.gd` | Native HTTPRequest network integration, redirects, response codes and chunked transfers remain; native response-header handling is covered. |
 | `addons/openstreetmap/global/meshes.gd` | Dedicated | 5 tests in `test_meshes.gd` | Wall/roof edge cases and full renderer integration remain. |
-| `addons/openstreetmap/global/osm.gd` | Dedicated | 23 tests in `test_osm.gd`, 3 conversion tests in `test_osm_conversion.gd`, and indirect coverage in `test_background.gd` | Complete XML fixtures for relations and additional feature categories remain; missing-node handling has a regression test. |
+| `addons/openstreetmap/global/osm.gd` | Dedicated | 25 tests in `test_osm.gd`, 4 conversion tests in `test_osm_conversion.gd`, and indirect coverage in `test_background.gd` | Complete XML fixtures for relations and additional feature categories remain; missing-node handling has a regression test. |
 | `addons/openstreetmap/ground.gd` | Dedicated | 4 tests in `test_ground.gd` | Generated-texture integration remains; `_ready()` plane setup and material duplication are covered. |
 | `addons/openstreetmap/multi_mesh.gd` | Dedicated | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test; headless Godot returns identity transforms. |
 | `addons/openstreetmap/objects.gd` | Dedicated | 4 tests in `test_objects.gd` | Other object categories, distinct scene contents and invalid inputs remain; car tree ground collision is covered. |

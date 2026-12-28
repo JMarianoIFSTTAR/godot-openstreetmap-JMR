@@ -31,6 +31,22 @@ const MISSING_NODE_FIXTURE = """
 </osm>
 """
 
+const RAILWAY_FIXTURE = """
+<osm>
+  <node id='20' lon='0.0001' lat='-0.0001'/>
+  <node id='21' lon='0.0002' lat='-0.0001'/>
+  <node id='22' lon='0.0003' lat='-0.0001'/>
+  <way id='30'>
+    <nd ref='20'/><nd ref='21'/><nd ref='22'/>
+    <tag k='railway' v='rail'/>
+  </way>
+  <way id='31'>
+    <nd ref='20'/><nd ref='21'/>
+    <tag k='railway' v='tram'/>
+  </way>
+</osm>
+"""
+
 
 func _write_fixture(name: String, content: String) -> String:
 	var path = create_temp_dir("osm_conversion") + "/" + name
@@ -77,3 +93,52 @@ func test_gen_twm_missing_input_reports_error() -> void:
 		func(): _convert(input, output)
 	).is_push_error("Cannot open OSM file " + input)
 	assert_bool(not FileAccess.file_exists(output)).is_true()
+
+
+func test_gen_twm_writes_supported_railways_outside_roads() -> void:
+	var input = _write_fixture("railways.osm", RAILWAY_FIXTURE)
+	var output = input.get_base_dir() + "/railways.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	file.get_16()
+	file.get_8()
+
+	var building_count := file.get_16()
+	for i in range(building_count):
+		file.get_8()
+		var point_count := file.get_16()
+		for j in range(point_count):
+			file.get_float()
+			file.get_float()
+	for area in range(3):
+		var count := file.get_16()
+		for i in range(count):
+			var point_count := file.get_16()
+			for j in range(point_count):
+				file.get_float()
+				file.get_float()
+	var sport_count := file.get_16()
+	for i in range(sport_count):
+		file.get_8()
+		var point_count := file.get_16()
+		for j in range(point_count):
+			file.get_float()
+			file.get_float()
+
+	assert_int(file.get_16()).is_equal(0)
+	var railway_count := file.get_16()
+	assert_int(railway_count).is_equal(2)
+	var classes := []
+	for i in range(railway_count):
+		classes.append(file.get_8())
+		var point_count := file.get_16()
+		for j in range(point_count):
+			file.get_float()
+			file.get_float()
+	assert_int(classes[0]).is_equal(osm.RAILWAY_RAIL)
+	assert_int(classes[1]).is_equal(osm.RAILWAY_TRAM)
+	file.close()

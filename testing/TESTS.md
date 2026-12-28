@@ -39,14 +39,14 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | `test_meshes.gd` | 5 |
 | `test_multi_mesh.gd` | 3 |
 | `test_objects.gd` | 4 |
-| `test_osm.gd` | 23 |
-| `test_osm_conversion.gd` | 3 |
+| `test_osm.gd` | 25 |
+| `test_osm_conversion.gd` | 4 |
 | `test_polygon_clamp_test.gd` | 2 |
 | `test_render_ground.gd` | 3 |
 | `test_roads_poly.gd` | 6 |
 | `test_skeleton_test.gd` | 1 |
 | `test_zones_poly.gd` | 2 |
-| **Total** | **130** |
+| **Total** | **133** |
 
 ## `test_geometry.gd` — 24 tests
 
@@ -77,7 +77,7 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | 23 | `test_polygon_area_degenerate_polygon_is_zero()` | A collinear degenerate polygon has zero area. |
 | 24 | `test_triangles_area_clockwise_triangle_is_positive()` | A clockwise triangle has a positive absolute area. |
 
-## `test_osm.gd` — 23 tests
+## `test_osm.gd` — 25 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
@@ -96,22 +96,25 @@ network access or render a scene; file-based tests use gdUnit4 temporary fixture
 | 13 | `test_building_levels_zero_without_height()` | A tiny footprint can produce zero fallback levels. |
 | 14 | `test_surface_id_maps_supported_surfaces()` | Supported sport surfaces map to their TWM IDs. |
 | 15 | `test_surface_id_returns_zero_for_unknown_surface()` | Unknown surfaces map to ID zero. |
-| 16 | `test_building_levels_rounds_height_to_nearest_storey()` | Metric height is rounded to the nearest storey. |
-| 17 | `test_building_levels_area_fallback_for_larger_footprint()` | A larger footprint produces the expected fallback levels. |
-| 18 | `test_way_center_single_point()` | A single-point way returns that point as its center. |
-| 19 | `test_add_item_keeps_point_at_exact_minimum_distance()` | A point exactly at the minimum distance is kept. |
-| 20 | `test_store_list_writes_points()` | Point lists are serialized and read back correctly. |
-| 21 | `test_store_list_writes_empty_list()` | An empty point list is serialized as a zero count. |
-| 22 | `test_is_valid_accepts_osm_xml()` | Valid OSM XML is accepted. |
-| 23 | `test_is_valid_returns_false_for_missing_file()` | A missing OSM file is rejected. |
+| 16 | `test_railway_id_maps_supported_classes()` | Supported railway values map to their TWM IDs. |
+| 17 | `test_railway_id_returns_zero_for_unsupported_value()` | Unsupported railway values map to ID zero. |
+| 18 | `test_building_levels_rounds_height_to_nearest_storey()` | Metric height is rounded to the nearest storey. |
+| 19 | `test_building_levels_area_fallback_for_larger_footprint()` | A larger footprint produces the expected fallback levels. |
+| 20 | `test_way_center_single_point()` | A single-point way returns that point as its center. |
+| 21 | `test_add_item_keeps_point_at_exact_minimum_distance()` | A point exactly at the minimum distance is kept. |
+| 22 | `test_store_list_writes_points()` | Point lists are serialized and read back correctly. |
+| 23 | `test_store_list_writes_empty_list()` | An empty point list is serialized as a zero count. |
+| 24 | `test_is_valid_accepts_osm_xml()` | Valid OSM XML is accepted. |
+| 25 | `test_is_valid_returns_false_for_missing_file()` | A missing OSM file is rejected. |
 
-## `test_osm_conversion.gd` — 3 tests
+## `test_osm_conversion.gd` — 4 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_gen_twm_converts_building_fixture()` | A complete building/road XML fixture is converted to a TWM file with the expected header. |
 | 2 | `test_gen_twm_skips_missing_node_references()` | A way referencing an absent node does not abort conversion. |
 | 3 | `test_gen_twm_missing_input_reports_error()` | A missing input file reports an error and creates no output. |
+| 4 | `test_gen_twm_writes_supported_railways_outside_roads()` | Supported railway ways are serialized in the dedicated section. |
 
 ## `test_check_roof_holes.gd` — 7 tests
 

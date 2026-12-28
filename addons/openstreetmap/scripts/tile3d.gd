@@ -126,7 +126,8 @@ func finish_update(success: bool, twm_file_name: String, osm_file_name: String) 
 ##
 ## Binary sections are read in this order: buildings; grass, water, and parking
 ## polygons; sports polygons with inline surface IDs on disk; road polylines;
-## then point lists for trees, traffic lights, postboxes, fountains, bus stops,
+## railway polylines with inline railway class IDs; then point lists for trees,
+## traffic lights, postboxes, fountains, bus stops,
 ## street lamps, and benches. Loaded sport polygons and surface IDs are exposed
 ## as parallel `data.sport` and `data.sport_surface` arrays. Coordinates are
 ## tile-local world-unit Vector2 values (X east, Y south). Road width is
@@ -228,6 +229,21 @@ func load_twm(twm_file_name, osm_file_name):
 			parking_aisle = is_parking_aisle,
 			road_type = road_type
 		})
+	#
+	# Read and create railways
+	#
+	data.railways = []
+	var railways_count := file.get_16()
+	for i in range(railways_count):
+		var railway_class := file.get_8()
+		var line := PackedVector2Array()
+		var point_count := file.get_16()
+		for j in range(point_count):
+			var x: Variant = file.get_float()
+			var y: Variant = file.get_float()
+			line.append(Vector2(x, y))
+		if line.size() > 1:
+			data.railways.append({ railway_class = railway_class, points = line })
 	#
 	# Read and create trees, traffic_lights, postboxes and fountains
 	#

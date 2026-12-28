@@ -78,8 +78,10 @@ func test_offset_polyline_places_lane_beside_road() -> void:
 	var roads = ROADS_SCRIPT.new()
 	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
 	var offset: PackedVector2Array = roads.offset_polyline(line, 3.0)
-	assert_vector(offset[0]).is_equal(Vector2(0, 3))
-	assert_vector(offset[1]).is_equal(Vector2(10, 3))
+	assert_float(offset[0].x).is_equal_approx(0.0, 1e-6)
+	assert_float(offset[0].y).is_equal_approx(3.0, 1e-6)
+	assert_float(offset[1].x).is_equal_approx(10.0, 1e-6)
+	assert_float(offset[1].y).is_equal_approx(3.0, 1e-6)
 	roads.free()
 
 

@@ -15,9 +15,9 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	# Current .twm format version (bumped 6→13 "TWM v13", 13→14, then 14→15).
+	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, then 15→16).
 	# Keep in sync with every TWM_VERSION bump in global/osm.gd.
-	assert_int(osm.TWM_VERSION).is_equal(15)
+	assert_int(osm.TWM_VERSION).is_equal(16)
 
 
 func test_tile_size_is_about_611_meters() -> void:
@@ -97,6 +97,18 @@ func test_surface_id_maps_supported_surfaces() -> void:
 
 func test_surface_id_returns_zero_for_unknown_surface() -> void:
 	assert_int(osm.surface_id("unknown")).is_equal(0)
+
+
+func test_railway_id_maps_supported_classes() -> void:
+	assert_int(osm.railway_id("rail")).is_equal(1)
+	assert_int(osm.railway_id("light_rail")).is_equal(2)
+	assert_int(osm.railway_id("subway")).is_equal(3)
+	assert_int(osm.railway_id("tram")).is_equal(4)
+	assert_int(osm.railway_id("narrow_gauge")).is_equal(5)
+
+
+func test_railway_id_returns_zero_for_unsupported_value() -> void:
+	assert_int(osm.railway_id("construction")).is_equal(0)
 
 
 func test_building_levels_rounds_height_to_nearest_storey() -> void:
