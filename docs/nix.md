@@ -12,8 +12,20 @@ Use the Godot package from `nixpkgs` when Godot is not installed system-wide:
 nix shell nixpkgs#godot --command bash -c 'GODOT_BIN=godot ./testing/run_tests.sh'
 ```
 
-The test runner also accepts a direct Godot binary through `GODOT_BIN`; see
-`testing/README.md` for the general test workflow and editor controls.
+The root `testing/run_tests.sh` runner runs **both gdUnit4 suites**: first
+`res://addons/openstreetmap/testing/tests`, then `res://testing/tests`. It
+accepts a direct Godot binary through `GODOT_BIN` (default
+`/snap/bin/godot-4`, overridable by CI). Python tests are separate discovery
+commands:
+
+```bash
+python3 -m unittest discover -s addons/openstreetmap/testing/tests -p 'test_*.py'
+python3 -m unittest discover -s testing/tests -p 'test_*.py'
+```
+
+See the [root test guide](../testing/README.md) and
+[addon test guide](../addons/openstreetmap/testing/README.md) for separate
+runners, inventories, and output paths.
 
 ## Graphical applications: editor and demos
 

@@ -1,19 +1,26 @@
 # godot-openstreetmap — documentation
 
-Technical documentation for the OpenStreetMap rendering addon and the bundled
-demos (Godot 4, fork of `RodZill4/godot-openstreetmap`). Everything here is
-derived from the actual source code of this repository.
+Technical documentation for the standalone OpenStreetMap addon subproject and
+its demo consumer (Godot 4, fork of `RodZill4/godot-openstreetmap`). Everything
+here is derived from the actual source code of this repository.
 
 ## Where to start
 
-- [`demos.md`](demos.md) — the three demo scenes, the main menu, the location
-  picker and the on-screen interface.
-- [`architecture.md`](architecture.md) — project layout, autoloads and the
-  data flow between OSM data and the rendered tiles.
+- [`addon user guide`](../addons/openstreetmap/README.md) — standalone
+  installation, host autoloads, map scene setup, renderer configuration, cache,
+  troubleshooting, and separate-publication contents.
+- [`addon-subproject.md`](addon-subproject.md) — the addon/demo boundary,
+  distribution scope, and clean-project validation procedure.
+- [Addon test guide](../addons/openstreetmap/testing/README.md) — standalone
+  host layout, addon gdUnit4/Python commands, and the 200 + 2 addon inventory.
+- [Root test guide](../testing/README.md) — root integration and combined
+  runners, both Python discovery commands, and coverage artifacts.
+- [`architecture.md`](architecture.md) — subproject layout, host autoloads and
+  the data flow between OSM data and the rendered tiles.
+- [`demos.md`](demos.md) — the optional demo consumer: three scenes, main menu,
+  location picker and on-screen interface.
 - [`customization.md`](customization.md) — how to change the start location,
   add cities, adjust the map size or swap rendering scenes.
-- [`addon user guide`](../addons/openstreetmap/README.md) — installation,
-  autoloads, map scene setup, renderer configuration, cache and troubleshooting.
 
 ## Reference
 

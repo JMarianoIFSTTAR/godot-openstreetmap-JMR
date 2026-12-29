@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/MarekFootway0005.jpg" id="3_bcvxu"]
 [ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/177_norm.JPG" id="4_d4aic"]
 [ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/splatmap.png" id="5_rr3tf"]
-[ext_resource type="Texture2D" path="res://openstreetmap_demos/car/materials/water1.jpg" id="6_0cqse"]
+[ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/water1.jpg" id="6_0cqse"]
 
 [ext_resource type="Shader" path="res://addons/openstreetmap/shaders/shader_ground_splat_nm.gdshader" id="7_shader"]
 

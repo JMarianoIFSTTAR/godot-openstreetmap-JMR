@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://openstreetmap_demos/third_person/house_wall.tres" id="1"]
+[ext_resource type="Material" path="res://addons/openstreetmap/materials/house_wall.tres" id="1"]
 
-[ext_resource type="Material" path="res://openstreetmap_demos/car/materials/mat_house_roof.tres" id="2"]
+[ext_resource type="Material" path="res://addons/openstreetmap/materials/mat_house_roof.tres" id="2"]
 
 [ext_resource type="Script" path="res://addons/openstreetmap/scripts/house.gd" id="3"]
 
@@ -16,7 +16,7 @@
 
 [ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/splatmap.png" id="8"]
 
-[ext_resource type="Texture2D" path="res://openstreetmap_demos/car/materials/water1.jpg" id="9"]
+[ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/water1.jpg" id="9"]
 
 [sub_resource type="ArrayMesh" id="1"]
 _surfaces = [{

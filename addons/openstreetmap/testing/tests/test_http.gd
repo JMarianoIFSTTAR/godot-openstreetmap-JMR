@@ -310,17 +310,6 @@ func test_non_https_queued_url_is_discarded_without_request() -> void:
 	assert_bool(client.downloading).is_true()
 
 
-func test_tls_certificate_bundle_is_configured() -> void:
-	var bundle_path := str(ProjectSettings.get_setting("network/tls/certificate_bundle_override", ""))
-	assert_str(bundle_path).is_equal("res://ca-certificates.crt")
-	assert_bool(FileAccess.file_exists(bundle_path)).is_true()
-	var bundle := FileAccess.open(bundle_path, FileAccess.READ)
-	assert_bool(bundle != null).is_true()
-	if bundle != null:
-		assert_int(bundle.get_length()).is_greater(0)
-		bundle.close()
-
-
 func test_redirects_are_disabled_to_prevent_insecure_downgrades() -> void:
 	await _make_client()
 	assert_int(client.max_redirects).is_equal(0)

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/ground.tscn" id="1"]
 
-[ext_resource type="Texture2D" path="res://openstreetmap_demos/third_person/paper_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/paper_albedo.png" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
 albedo_color = Color(0.53125, 0.448372, 0.381836, 1)

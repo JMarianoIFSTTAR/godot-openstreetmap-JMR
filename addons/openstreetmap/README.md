@@ -1,15 +1,23 @@
-# OpenStreetMap addon for Godot
+# godot-openstreetmap addon
 
-This folder contains a runtime OpenStreetMap renderer for Godot 4. It downloads
-OSM data tile by tile, converts it to a local binary cache, and builds 3D ground,
-roads, buildings, zones, points of interest, and optional collision shapes.
+**Standalone subproject — separate-publication candidate.**
+
+This directory is the primary addon subproject, with its own user guide,
+[license](LICENSE), code, scenes, and runtime assets. It is organized to be
+copied and published independently of the demo consumer. In the monorepo,
+`openstreetmap_demos/` contains optional scenes that demonstrate how to integrate
+and use this addon.
+
+The addon downloads OSM data tile by tile, converts it to a local binary cache,
+and builds 3D ground, roads, buildings, zones, points of interest, and optional
+collision shapes.
 
 The project is tested with **Godot 4.7.2**. It is a scene/script addon, not an
 editor plugin: there is no `plugin.cfg` to enable in the Godot editor.
 
-## Quick start with the bundled demos
+## Optional demo consumer
 
-The easiest way to try the addon is to use this repository's existing scenes:
+The monorepo includes demo scenes that exercise the addon and show its integration:
 
 1. Open the project with Godot 4.7.2.
 2. Press **F5** to open `openstreetmap_demos/menu.tscn`.
@@ -42,22 +50,20 @@ Copy this directory to:
 Keep that path: the scenes and scripts use `res://addons/openstreetmap/...`
 resource paths.
 
-The core `map.tscn` and `tile3d.tscn` scenes do not need the demo folder. Some
-optional resources do, however, reference `res://openstreetmap_demos/...`:
+All runtime resources referenced by the included scenes are contained in this
+directory, including the house preview, its wall and roof materials, and the
+shared textures used by the demos. The `openstreetmap_demos/` folder is not
+required, and no runtime reference targets `res://openstreetmap_demos/`.
 
-- `house.tscn`
-- `materials/mat_house_wall.tres`
-- `materials/shader_ground_splat_nm.tres`
+The base renderer scenes can still require you to assign materials, meshes, or
+item scenes through `map_objects`, as described below. These are configuration
+choices, not hidden dependencies on the monorepo.
 
-For a fully self-contained installation, either copy the whole repository,
-including `openstreetmap_demos/`, or replace those external resource references
-with your own materials and textures. The basic map and renderer scenes can be
-used with your own assets without those optional files.
+### 2. Add the host autoloads
 
-### 2. Add the autoloads
-
-Add the following entries to `project.godot`. `game_state` is optional for
-rendering alone, but is included here to match the bundled project.
+Add the following entries to the host project's `project.godot`. This is explicit
+installation configuration, not a dependency on the monorepo. `game_state` is
+optional for rendering alone, but is included here to match the bundled project.
 
 ```ini
 [autoload]
@@ -84,9 +90,10 @@ disables automatic redirects to prevent HTTPS-to-HTTP downgrades. Tile downloads
 make up to three attempts with a one-second delay for transient transport,
 HTTP 408/429/5xx, and incomplete-buffer failures. Permanent HTTP errors,
 redirects, and local file errors are not retried. TLS certificate validation uses
-a current CA bundle. If certificate errors occur, configure a current bundle. The
-bundled project includes `ca-certificates.crt` and the corresponding
-`network/tls/certificate_bundle_override` setting as a starting point.
+a current CA bundle supplied by the host project. The host can use the operating
+system trust store or set `network/tls/certificate_bundle_override` to its own
+bundle. The monorepo's root-level `ca-certificates.crt` is only an example and is
+not an addon dependency.
 
 After a terminal failure, the tile uses a valid cached TWM or OSM XML file when
 available. Otherwise it leaves `Downloading`, shows `Error`, and displays the
@@ -199,9 +206,9 @@ The data dictionary contains `buildings`, `grass`, `water`, `waterways`, `parkin
 units: X points east and Y points south. The 3D renderers map that second
 coordinate to world Z.
 
-See [Rendering](../../docs/rendering.md) for renderer-specific materials and
-settings, and [Data pipeline](../../docs/data-pipeline.md) for the OSM tag
-mapping.
+In the monorepo, see [Rendering](../../docs/rendering.md) for renderer-specific
+materials and settings, and [Data pipeline](../../docs/data-pipeline.md) for the
+OSM tag mapping.
 
 ## Cache and offline use
 
@@ -220,8 +227,8 @@ repeated after a terminal download failure. To force a fresh download, close the
 project and delete `user://tiles3d/`. Clearing the cache is also a good first step
 after changing the zoom or TWM format version.
 
-For the full cache layout and CA bundle renewal steps, see
-[Tile cache and TLS certificates](../../README.md#tile-cache-and-tls-certificates).
+In the monorepo, the full cache layout and CA bundle renewal steps are documented
+under [Tile cache and TLS certificates](../../README.md#tile-cache-and-tls-certificates).
 
 Downloads are processed serially. The addon does not set a custom
 `User-Agent`; review the [OSM API usage policy](https://operations.osmfoundation.org/policies/api/)
@@ -267,15 +274,48 @@ dictionary and writes it back to disk.
 - First-time downloads require network access and can take time because the
   HTTP queue processes one request at a time.
 
-## More documentation
+## Testing
+
+Addon-owned gdUnit4 and Python tests live in [`testing/`](testing/), with a
+standalone-oriented [test guide](testing/README.md) and the exact
+[addon test inventory](testing/TESTS.md). The guide documents the host layout,
+the development-only gdUnit4 dependency at `addons/gdUnit4/`, required host
+autoloads, commands, and generated logs/results. Addon tests do not require the
+monorepo demo directory or its root CA certificate.
+
+The monorepo's demo, host, and tools integration suites remain in root
+`testing/`; see the [root test guide](../../testing/README.md) and
+[root integration inventory](../../testing/TESTS.md).
+
+## Separate publication
+
+A source publication may include the complete contents of this directory,
+including this guide, the local `LICENSE`, and `testing/` sources. If tests are
+included, gdUnit4 is a development dependency installed at the host's
+`addons/gdUnit4/`; it is not a runtime dependency. A runtime-only package may
+exclude `testing/` entirely.
+
+Always exclude `.godot/`, generated caches, `testing/logs/`,
+`testing/results/`, and the demo consumer. Release notes must retain the host
+requirements for autoloads, TLS trust, and renderer configuration. This remains
+a runtime scene/script addon, not an editor plugin.
+
+The monorepo's [subproject guide](../../docs/addon-subproject.md) describes the
+distribution boundary and the clean-project validation procedure.
+
+## More documentation in the monorepo
 
 - [Demos and controls](../../docs/demos.md)
 - [Customization recipes](../../docs/customization.md)
 - [Data pipeline and OSM tag coverage](../../docs/data-pipeline.md)
 - [Rendering details](../../docs/rendering.md)
 - [Tile coordinates](../../docs/tiles-and-coordinates.md)
-- [Unit test inventory](../../testing/TESTS.md)
+- [Addon test guide](testing/README.md)
+- [Addon test inventory](testing/TESTS.md)
+- [Root integration test guide](../../testing/README.md)
+- [Root integration inventory](../../testing/TESTS.md)
 
 ## License
 
-MIT License; see [LICENSE](../../LICENSE).
+MIT License; see [LICENSE](LICENSE), included in this subproject for separate
+distribution.

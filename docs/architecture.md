@@ -5,7 +5,8 @@
 ```
 project.godot                Godot 4 project; main scene = menu.tscn;
                              6 autoloads (osm, geometry, meshes, http, game_state, background)
-addons/openstreetmap/        The rendering addon
+addons/openstreetmap/        Autonomous addon subproject; own README + LICENSE;
+                             separate-publication candidate
   global/                    Autoload scripts (singletons, see below)
   scripts/                   map.gd (tile grid), tile3d.gd (per-tile lifecycle),
                              render_ground.gd (ground texture painting)
@@ -17,17 +18,24 @@ addons/openstreetmap/        The rendering addon
                              tree/street-lamp/fountain scenes, download sprites)
   tools/                     Debug scenes: polygon_clamp_test, skeleton_test,
                              map2polygons
-openstreetmap_demos/         Demos: menu.tscn, locations.tscn, cities.json,
+openstreetmap_demos/         Demo consumer: menu.tscn, locations.tscn, cities.json,
                              demo_interface.tscn, and simple/ car/ third_person/
   shaders/                   Demo-specific ground and building shaders
 ca-certificates.crt          Shipped TLS bundle for HTTPS downloads
 LICENSE                      MIT, © 2017 Rodolphe Suescun
 ```
 
+The addon is the primary subproject and has its own README and LICENSE for
+separate distribution. All runtime resources it references live below
+`res://addons/openstreetmap/`; the demos consume those resources rather than
+supplying hidden dependencies. The host `project.godot` provides explicit
+installation configuration (autoloads and TLS trust), not demo resource paths.
+See [the subproject guide](addon-subproject.md) for the distribution boundary.
+
 The [tile cache and TLS certificate renewal procedure](../README.md#tile-cache-and-tls-certificates)
 is documented in the main README.
 
-## Autoloads (`project.godot`)
+## Host autoloads (`project.godot`)
 
 | Autoload | Script | Role |
 |---|---|---|

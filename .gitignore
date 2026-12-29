@@ -9,6 +9,9 @@
 *.uid
 testing/results/
 testing/logs/
+addons/openstreetmap/testing/results/
+addons/openstreetmap/testing/logs/
+__pycache__/
 
 # gdUnit4 runtime artifacts (rewritten on every editor test session)
 addons/gdUnit4/GdUnitRunner.cfg

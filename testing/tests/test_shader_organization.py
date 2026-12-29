@@ -8,7 +8,7 @@ EXPECTED_SHADERS = {
     "addons/openstreetmap/shaders/details_particles.gdshader",
     "addons/openstreetmap/shaders/shader_ground_splat_nm.gdshader",
     "openstreetmap_demos/shaders/ground.gdshader",
-    "openstreetmap_demos/shaders/house_wall.gdshader",
+    "addons/openstreetmap/shaders/house_wall.gdshader",
     "openstreetmap_demos/shaders/mat_building_wall.gdshader",
 }
 SHADER_REFERENCE = re.compile(r'\[ext_resource type="Shader" path="([^"]+)"')

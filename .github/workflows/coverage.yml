@@ -42,31 +42,56 @@ jobs:
           "./bin/gdcov-4.7.2-stable" --headless --path . --import
           test -f .godot/global_script_class_cache.cfg
 
-      - name: Run tests with coverage
+      - name: Run addon tests with coverage
+        run: |
+          mkdir -p testing/results addons/openstreetmap/testing/results
+          "./bin/gdcov-4.7.2-stable" --headless --path . \
+            -s -d --ignore-error-breaks \
+            res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://addons/openstreetmap/testing/tests/ \
+            -rd res://addons/openstreetmap/testing/results \
+            --ignoreHeadlessMode -- --gdunit4-coverage
+          test -f testing/results/coverage.lcov
+          cp testing/results/coverage.lcov addon-coverage.lcov
+          rm testing/results/coverage.lcov
+
+      - name: Run demo and host integration tests with coverage
         run: |
           mkdir -p testing/results
           "./bin/gdcov-4.7.2-stable" --headless --path . \
             -s -d --ignore-error-breaks \
-            res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://testing/tests/ \
-            -rd res://testing/results --ignoreHeadlessMode -- --gdunit4-coverage
-
-      - name: Locate LCOV tracefile
-        run: |
+            res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://testing/tests/ \
+            -rd res://testing/results \
+            --ignoreHeadlessMode -- --gdunit4-coverage
           test -f testing/results/coverage.lcov
-          cp testing/results/coverage.lcov coverage.lcov
+          cp testing/results/coverage.lcov integration-coverage.lcov
 
-      - name: Upload coverage tracefile
+      - name: Upload coverage tracefiles
         uses: actions/upload-artifact@v4
         with:
           name: coverage-lcov
-          path: coverage.lcov
+          path: |
+            addon-coverage.lcov
+            integration-coverage.lcov
 
-      - name: Generate coverage report
+      - name: Generate addon coverage report
         uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4
         with:
-          reports: coverage.lcov
-          targetdir: coverage-report
+          reports: addon-coverage.lcov
+          targetdir: coverage-addon-report
+          reporttypes: "MarkdownSummaryGithub"
+
+      - name: Generate integration coverage report
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4
+        with:
+          reports: integration-coverage.lcov
+          targetdir: coverage-integration-report
           reporttypes: "MarkdownSummaryGithub"
 
       - name: Add coverage to job summary
-        run: cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo '## Addon suite coverage' >> "$GITHUB_STEP_SUMMARY"
+          cat coverage-addon-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          echo '## Demo and host integration suite coverage' >> "$GITHUB_STEP_SUMMARY"
+          cat coverage-integration-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
