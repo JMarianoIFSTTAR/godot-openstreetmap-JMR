@@ -21,6 +21,14 @@ offset_right = 304.0
 offset_bottom = 48.0
 text = "Restart"
 
+[node name="SwitchDemo" type="Button" parent="."]
+visible = false
+offset_left = 312.0
+offset_top = 16.0
+offset_right = 472.0
+offset_bottom = 48.0
+text = "Switch demo"
+
 [node name="FPS" type="Label" parent="."]
 anchor_right = 1.0
 offset_left = 16.0
@@ -36,3 +44,4 @@ text_overrun_behavior = 3
 
 [connection signal="pressed" from="BackToMenu" to="." method="_on_BackToMenu_pressed"]
 [connection signal="pressed" from="Restart" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="SwitchDemo" to="." method="_on_SwitchDemo_pressed"]

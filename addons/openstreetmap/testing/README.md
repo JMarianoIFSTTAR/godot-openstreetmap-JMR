@@ -55,7 +55,7 @@ background="*res://addons/openstreetmap/global/background.gd"
 The guide marks `game_state` as optional for rendering alone; include it for
 the complete addon test configuration and persistence checks. Host TLS trust
 and renderer configuration remain host responsibilities, as described in that
-guide. The project itself still targets **Godot 4.7.2**.
+guide. The bundled project targets **Godot 4.8**.
 
 ## Run from the host or monorepo root
 
@@ -104,13 +104,14 @@ Verified separately with `/snap/bin/godot-4` version
 | Addon Python (`test_addon_subproject.py`) | **2/2 cases** |
 | Addon total | **209 cases** |
 
-The Snap 4.8 run above is functional verification only, not a Godot project
-migration or a coverage run. The project target remains Godot 4.7.2. No
-external network access or graphical renderer is required by these tests.
+The Snap 4.8 run above contains functional test results for the Godot 4.8
+target, not a coverage run. No external network access or graphical renderer
+is required by these tests.
 
-Coverage CI runs the addon gdUnit4 path separately and produces
-`addon-coverage.lcov`; production coverage excludes both
+Coverage CI runs the addon gdUnit4 path separately with `gdcov-4.8-rc1`
+until a stable 4.8 runner is published, and produces `addon-coverage.lcov`;
+production coverage excludes both
 `addons/openstreetmap/testing/` and `testing/tests/`. See
-[testing/COVERAGE.md](../../../testing/COVERAGE.md) for the current 2026-12-29
+[testing/COVERAGE.md](../../../testing/COVERAGE.md) for the historical 2026-12-29
 `gdcov 4.7.2` measurement, the union with the integration tracefile, historical
 LCOV snapshots, and the separate functional verification.

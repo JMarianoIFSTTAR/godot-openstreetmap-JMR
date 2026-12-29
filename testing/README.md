@@ -1,31 +1,32 @@
 # testing/
 
 Headless test workflows for the godot-openstreetmap monorepo. There are two
-gdUnit4 test paths and two Python discovery roots; they are related but are
-not one undifferentiated suite.
+gdUnit4 test paths, two Python discovery roots, and one separate SceneTree
+smoke script; they are related but are not one undifferentiated suite.
 
 ## Suites and ownership
 
 | Suite | Source path | Current inventory | Runner / output |
 |---|---|---:|---|
 | Addon gdUnit4 | `addons/openstreetmap/testing/tests/` | 31 suites, 207 cases | `addons/openstreetmap/testing/run_tests.sh`; `addons/openstreetmap/testing/{logs,results}/` |
-| Root demo/host/tools integration gdUnit4 | `testing/tests/` | 4 suites, 23 cases | root runner below; `testing/{logs,results}/` |
+| Root demo/host/tools integration gdUnit4 | `testing/tests/` | 4 suites, 28 cases | root runner below; `testing/{logs,results}/` |
 | Addon Python | `addons/openstreetmap/testing/tests/test_addon_subproject.py` | 2 cases | separate `unittest` discovery |
 | Root Python | `testing/tests/test_purge_cache.py`, `testing/tests/test_shader_organization.py` | 6 + 2 = 8 cases | separate `unittest` discovery |
+| Demo-switch SceneTree smoke | `testing/smoke/demo_switch_smoke.gd` | 1 separate script | root runner below; `testing/logs/demo-switch-smoke.log` |
 
-The combined total is **230 gdUnit4 cases across 35 suites** and **10 Python
-cases**. See the [addon test guide](../addons/openstreetmap/testing/README.md)
+The combined total is **235 gdUnit4 cases across 35 suites** and **10 Python
+cases**, plus **1 separate SceneTree smoke script** (not a gdUnit4 case). See the [addon test guide](../addons/openstreetmap/testing/README.md)
 and [addon inventory](../addons/openstreetmap/testing/TESTS.md), or the
 [root integration inventory](TESTS.md), for exact test names. The static and
 historical coverage matrix is in [COVERAGE.md](COVERAGE.md).
 
 `test_pipeline_integration.gd` is addon-owned despite its name. The former
-car-tree collision case is root `testing/tests/test_demo_objects.gd`; the host
+car collision and oneway cases are root `testing/tests/test_demo_objects.gd`; the host
 CA configuration case is root `testing/tests/test_host_tls.gd`.
 
 ## Requirements and verified version
 
-The project still targets **Godot 4.7.2**. gdUnit4 is a development dependency
+The project targets **Godot 4.8**. gdUnit4 is a development dependency
 at `addons/gdUnit4/`; the addon guide lists the host autoloads needed by a
 standalone installation.
 
@@ -37,26 +38,29 @@ suite separately:
 | Check | Verified result |
 |---|---:|
 | Addon gdUnit4 | **207/207** |
-| Root integration gdUnit4 | **23/23** |
+| Root integration gdUnit4 | **28/28** |
 | Addon Python | **2/2** |
 | Root Python | **8/8** |
-| Combined | **230 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Demo-switch SceneTree smoke | **passed**, `failures=0` |
+| Combined | **235 gdUnit4 cases / 35 suites; 10 Python cases** |
 
-These are test results under the stated 4.8 binary, not a claim that the
-project migrated to 4.8 and not new coverage percentages.
+These are functional test results for the Godot 4.8 target, not new coverage
+percentages.
 
 ## Run from the repository root
 
-### Combined gdUnit4 runner
+### Combined root runner
 
 ```bash
 ./testing/run_tests.sh
 ```
 
 The root runner first invokes `addons/openstreetmap/testing/run_tests.sh` for
-`res://addons/openstreetmap/testing/tests`, then runs
-`res://testing/tests`. It returns non-zero if either gdUnit4 suite fails. It
-does not discover Python tests.
+`res://addons/openstreetmap/testing/tests`, then runs `res://testing/tests` and
+`res://testing/smoke/demo_switch_smoke.gd`. It returns non-zero if either
+gdUnit4 suite or the smoke fails. The smoke log is also scanned for `SCRIPT
+ERROR`, `ERROR:`, and `WARNING:` because Godot can exit 0 after a script error.
+The runner does not discover Python tests.
 
 To select another binary:
 
@@ -137,10 +141,14 @@ cp testing/results/coverage.lcov integration-coverage.lcov
 ```
 
 CI uploads the separate **`addon-coverage.lcov`** and
-**`integration-coverage.lcov`** artifacts and generates a report for each.
-[COVERAGE.md](COVERAGE.md) records the current 2026-12-29 measurement with
+**`integration-coverage.lcov`** artifacts and generates a report for each. The
+test workflow uses Godot 4.8 stable. Coverage CI currently uses
+`gdcov-4.8-rc1` because no stable 4.8 runner is published; its reports must be
+identified as RC results.
+[COVERAGE.md](COVERAGE.md) records the historical 2026-12-29 measurement with
 `gdcov 4.7.2`: 207 addon cases, 23 integration cases, and the union of both
-tracefiles. Its older 212-test tables remain explicitly historical. The Snap
+tracefiles. It predates the current 28-case integration inventory; older
+212-test tables also remain explicitly historical. The Snap
 4.8 results above are functional verification only, not a coverage run.
 Implementation notes are in
 [`docs/drafts/line-branch-coverage.md`](../docs/drafts/line-branch-coverage.md).

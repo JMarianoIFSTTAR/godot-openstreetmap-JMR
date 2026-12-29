@@ -4,9 +4,9 @@
 
 [sub_resource type="StandardMaterial3D" id="1"]
 cull_mode = 2
-albedo_color = Color(0.72, 0.72, 0.74, 1)
-roughness = 0.85
-emission = Color(1, 0.970856, 0.253906, 1)
+shading_mode = 0
+albedo_color = Color(0.94902, 0.937255, 0.913725, 1)
+roughness = 1.0
 
 [node name="MeshInstance" instance=ExtResource("1")]
 material = SubResource("1")

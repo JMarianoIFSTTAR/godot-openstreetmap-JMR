@@ -1,22 +1,41 @@
-[gd_scene load_steps=5 format=3 uid="uid://shtxutb3jr7v"]
+[gd_scene load_steps=7 format=3 uid="uid://shtxutb3jr7v"]
 
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/roads_poly.tscn" id="1"]
 [ext_resource type="Material" path="res://openstreetmap_demos/materials/cycleway.tres" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
 cull_mode = 2
-albedo_color = Color(0.02, 0.02, 0.02, 1)
+shading_mode = 0
+albedo_color = Color(0.968627, 0.980392, 0.74902, 1)
 metallic = 0.0
-roughness = 0.9
+roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="2"]
 cull_mode = 2
-albedo_color = Color(0.62, 0.62, 0.65, 1)
+shading_mode = 0
+albedo_color = Color(0.933333, 0.933333, 0.933333, 1)
 metallic = 0.0
-roughness = 0.95
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="4"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.988235, 0.839216, 0.643137, 1)
+metallic = 0.0
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="5"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+metallic = 0.0
+roughness = 1.0
 
 [node name="MeshInstance" instance=ExtResource("1")]
 material = SubResource("1")
+major_road_material = SubResource("4")
+primary_road_material = SubResource("4")
+minor_road_material = SubResource("5")
 parking_aisle_material = SubResource("2")
 cycleway_material = ExtResource("3")
 cycleway_width_scale = 0.25

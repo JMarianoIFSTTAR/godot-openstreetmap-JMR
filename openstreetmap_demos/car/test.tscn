@@ -40,6 +40,8 @@
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/railway_halts.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/railway_tram_stops.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/waterways_poly.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/roads.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/road_sides.tscn" id="27"]
 
 [sub_resource type="Environment" id="2"]
 background_mode = 2
@@ -59,7 +61,9 @@ script = ExtResource("1")
 environment = SubResource("2")
 
 [node name="Map" parent="." instance=ExtResource("2")]
-map_objects = [ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25")]
+draw_roads = false
+osm_palette = true
+map_objects = [ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("26"), ExtResource("27"), ExtResource("8"), ExtResource("18"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("9")]
 
 [node name="DirectionalLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.325859, 0.945418, 0, -0.945418, 0.325859, 0, 39.6899, 0.910561)
@@ -69,8 +73,31 @@ physics_material_override = SubResource("3")
 engine_force = 0.0
 
 [node name="UserInterface" parent="." instance=ExtResource("11")]
+switch_scene_path = "res://openstreetmap_demos/simple/test.tscn"
+switch_label = "Simple demo"
+
+[node name="WrongWayWarning" type="Label" parent="UserInterface"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 88.0
+offset_right = -192.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.15, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+text = "Wrong way - slowing down"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Locations" parent="UserInterface" instance=ExtResource("12")]
+demo_scene_path = "res://openstreetmap_demos/car/test.tscn"
 
 [connection signal="new_location" from="UserInterface/Locations" to="Car" method="teleport"]
 

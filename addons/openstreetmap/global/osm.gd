@@ -9,7 +9,12 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 26
+const TWM_VERSION = 27
+
+const ONEWAY_BOTH_WAYS = 0
+const ONEWAY_FORWARD = 1
+const ONEWAY_BACKWARD = -1
+const ONEWAY_BACKWARD_TWM = 2
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -346,6 +351,8 @@ static func gen_twm(in_file, out_file, x, y):
 					stack[stack.size()-2].lanes = int(v)
 				elif k == "lane_markings":
 					stack[stack.size()-2].lane_markings = v
+				elif k == "oneway":
+					stack[stack.size()-2].oneway = oneway_direction(v)
 				elif k == "building:levels":
 					stack[stack.size()-2].height = int(v)
 				elif k == "height" && v.is_valid_float():
@@ -426,7 +433,8 @@ static func gen_twm(in_file, out_file, x, y):
 							parking_aisle = aisle,
 							road_type = road_type,
 							road_class = road_class_id(stack.back().get("highway", "")),
-							lane_markings = stack.back().get("lane_markings", "") == "yes"
+							lane_markings = stack.back().get("lane_markings", "") == "yes",
+							oneway = stack.back().get("oneway", ONEWAY_BOTH_WAYS)
 						})
 				elif way_type == "railway":
 					var railway_nodes := way_nodes
@@ -532,6 +540,7 @@ static func gen_twm(in_file, out_file, x, y):
 		out.store_8(r.road_type)
 		out.store_8(r.road_class)
 		out.store_8(1 if r.lane_markings else 0)
+		out.store_8(ONEWAY_BACKWARD_TWM if r.oneway == ONEWAY_BACKWARD else r.oneway)
 		out.store_16(r.nodes.size())
 		for v in r.nodes:
 			out.store_float(v.x)
@@ -600,6 +609,18 @@ static func railway_id(railway: String) -> int:
 		"narrow_gauge":
 			return RAILWAY_NARROW_GAUGE
 	return 0
+
+## Maps the supported OSM oneway values to a direction along the way points.
+## Unsupported and conditional values conservatively remain double-sens.
+static func oneway_direction(value: String) -> int:
+	match value.strip_edges().to_lower():
+		"yes":
+			return ONEWAY_FORWARD
+		"-1":
+			return ONEWAY_BACKWARD
+		_:
+			return ONEWAY_BOTH_WAYS
+
 
 ## Resolve an OSM `highway` way value to a TWM road width class id.
 ## Values not listed above fall back to ROAD_CLASS_NORMAL.

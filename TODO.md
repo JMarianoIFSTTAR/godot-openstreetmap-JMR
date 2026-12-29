@@ -1,6 +1,6 @@
 # TODO
 
-Corrective actions remaining on the JMR fork of godot-openstreetmap (Godot 4.7.2).
+Corrective actions remaining on the JMR fork of godot-openstreetmap (Godot 4.8).
 Stable numbering: identifiers are kept on edit and new items take the next free number.
 
 ## P1 — Runtime correctness
@@ -45,7 +45,7 @@ Stable numbering: identifiers are kept on edit and new items take the next free 
 
 - T12. Keep `config/name` unchanged (`godot-openstreetmap v4.1.2`) to preserve
   the existing user-data/cache path; only `config/features` tracks the Godot
-  4.7.2 engine target.
+  4.8 engine target.
 - T17. Done locally: deleted the unused `openstreetmap_demos/simple/objects/tri6.obj`;
   its missing `tri6.mtl` reference is gone with it.
 - T16. Done: the `testing` gdUnit4 suite passes on the Godot 4.7.2 target

@@ -1,7 +1,7 @@
 # Nix and nixGL
 
 This document centralizes the Nix-specific setup for the project's Godot
-4.7.2 target. Unless noted otherwise, run the commands from the repository
+4.8 target. Unless noted otherwise, run the commands from the repository
 root.
 
 ## Headless tests

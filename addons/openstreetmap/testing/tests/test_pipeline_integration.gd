@@ -19,7 +19,7 @@ const OSM_FIXTURE = """
   </way>
   <way id='11'>
     <nd ref='1'/><nd ref='2'/>
-    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='yes'/>
+    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='yes'/><tag k='oneway' v='-1'/>
   </way>
 </osm>
 """
@@ -125,6 +125,7 @@ func test_download_conversion_and_rendering_pipeline() -> void:
 	assert_int(road_count).is_equal(1)
 	assert_bool(tile.data.roads[0].get("lane_markings", false)).is_true()
 	assert_int(tile.data.roads[0].get("lane_count", 0)).is_equal(2)
+	assert_int(tile.data.roads[0].get("oneway", 0)).is_equal(osm.ONEWAY_BACKWARD)
 
 	var twm := FileAccess.open(twm_path, FileAccess.READ)
 	assert_bool(twm != null).is_true()

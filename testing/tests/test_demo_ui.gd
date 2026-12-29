@@ -9,15 +9,21 @@ const COMPASS_SCENE = preload("res://openstreetmap_demos/compass.tscn")
 const SCALE_INDICATOR_SCENE = preload("res://openstreetmap_demos/scale_indicator.tscn")
 const SCALE_INDICATOR_SCRIPT = preload("res://openstreetmap_demos/scale_indicator.gd")
 const SIMPLE_CAMERA_SCENE = preload("res://openstreetmap_demos/simple/camera.tscn")
+const DEMO_SWITCH = preload("res://openstreetmap_demos/demo_switch.gd")
+const SIMPLE_DEMO_PATH = "res://openstreetmap_demos/simple/test.tscn"
+const CAR_DEMO_PATH = "res://openstreetmap_demos/car/test.tscn"
+const THIRD_PERSON_DEMO_PATH = "res://openstreetmap_demos/third_person/test.tscn"
 
 
 class RecordingMap:
 	extends Node3D
 
 	var reference_position := Vector2.ZERO
+	var center_offset := Vector2.ZERO
 	var center_calls: Array = []
 
 	func set_center(p):
+		center_offset = p
 		center_calls.append(p)
 
 
@@ -31,6 +37,15 @@ func _install_recording_map(scene):
 	scene.add_child(map)
 	scene.move_child(map, map_index)
 	return map
+
+
+var _game_state_backup: Variant = null
+
+
+func after_test() -> void:
+	if _game_state_backup != null:
+		game_state.variables = _game_state_backup
+		_game_state_backup = null
 
 
 func _assert_map_matches_displayed_location(scene, map) -> void:
@@ -375,12 +390,13 @@ func test_locations_loads_cities_and_emits_selected_coordinates() -> void:
 	assert_int(locations.get_node("Country").item_count).is_equal(locations.cities.size())
 	assert_str(locations.get_node("Country").get_item_text(0)).is_equal("Algeria")
 	assert_str(locations.get_node("Country").get_item_text(locations.get_node("Country").selected)).is_equal("France")
-	assert_int(locations.get_node("City").item_count).is_equal(5)
+	assert_int(locations.get_node("City").item_count).is_equal(6)
 	assert_str(locations.get_node("City").get_item_text(0)).is_equal("Bordeaux")
 	assert_str(locations.get_node("City").get_item_text(locations.get_node("City").selected)).is_equal("Valenciennes")
 	assert_int(emissions.size()).is_equal(1)
 	assert_float(emissions[0].x).is_equal_approx(50.3579317, 0.00001)
 	assert_float(emissions[0].y).is_equal_approx(3.5234846, 0.00001)
+	var france_index: int = locations.country_index
 	locations.select_country(1)
 	assert_int(locations.get_node("City").item_count).is_equal(2)
 	assert_str(locations.get_node("City").get_item_text(0)).is_equal("Buenos Aires")
@@ -390,6 +406,12 @@ func test_locations_loads_cities_and_emits_selected_coordinates() -> void:
 	assert_int(emissions.size()).is_equal(3)
 	assert_float(emissions[2].x).is_equal_approx(-31.466666666666665, 0.00001)
 	assert_float(emissions[2].y).is_equal_approx(-64.16666666666667, 0.00001)
+	locations.select_country(france_index, 5)
+	assert_str(locations.get_node("City").get_item_text(5)).is_equal("Villeneuve-d'Ascq")
+	assert_int(locations.get_node("City").selected).is_equal(5)
+	assert_int(emissions.size()).is_equal(4)
+	assert_float(emissions[3].x).is_equal_approx(50.6193, 0.00001)
+	assert_float(emissions[3].y).is_equal_approx(3.1314, 0.00001)
 	locations.free()
 
 
@@ -435,8 +457,236 @@ func test_stretch_settings_keep_menu_full_rect() -> void:
 	var menu = MENU_SCENE.instantiate()
 	add_child(menu)
 	await get_tree().process_frame
+	var third_person := menu.get_node("VBoxContainer/ThirdPerson") as Button
+	assert_bool(third_person.is_visible_in_tree()).is_false()
+	assert_bool(third_person.disabled).is_true()
+	for button_name in ["Simple", "Vehicle", "Quit"]:
+		var button := menu.get_node("VBoxContainer/" + button_name) as Button
+		assert_bool(button.is_visible_in_tree()).is_true()
+		assert_bool(button.disabled).is_false()
 	assert_float(menu.anchor_right).is_equal_approx(1.0, 0.001)
 	assert_float(menu.anchor_bottom).is_equal_approx(1.0, 0.001)
 	assert_float(menu.size.x).is_equal_approx(menu.get_parent_area_size().x, 0.001)
 	assert_float(menu.size.y).is_equal_approx(menu.get_parent_area_size().y, 0.001)
 	menu.free()
+
+
+func _assert_vector2(actual: Vector2, expected: Vector2) -> void:
+	assert_bool(actual.is_equal_approx(expected)).is_true()
+
+
+func _assert_vector3(actual: Vector3, expected: Vector3) -> void:
+	assert_bool(actual.is_equal_approx(expected)).is_true()
+
+
+func _assert_transform(actual: Transform3D, expected: Transform3D) -> void:
+	assert_bool(actual.is_equal_approx(expected)).is_true()
+
+
+func _assert_location(scene: Variant, expected: Dictionary) -> void:
+	var locations: Variant = scene.get_node("UserInterface/Locations")
+	assert_int(locations.get_node("Country").selected).is_equal(expected["country_index"])
+	assert_int(locations.get_node("City").selected).is_equal(expected["city_index"])
+	assert_float(float(locations.get_node("Latitude").text)).is_equal_approx(float(expected["lat"]), 0.00001)
+	assert_float(float(locations.get_node("Longitude").text)).is_equal_approx(float(expected["lon"]), 0.00001)
+
+
+func test_demo_switch_button_is_configured_only_for_simple_and_car() -> void:
+	var scenarios: Array = [
+		[SIMPLE_DEMO_PATH, CAR_DEMO_PATH, "Vehicle demo", true],
+		[CAR_DEMO_PATH, SIMPLE_DEMO_PATH, "Simple demo", true],
+		[THIRD_PERSON_DEMO_PATH, "", "", false],
+	]
+	for scenario in scenarios:
+		var scene: Variant = load(scenario[0]).instantiate()
+		_install_recording_map(scene)
+		scene.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(scene)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var overlay: Variant = scene.get_node("UserInterface")
+		var button: Button = overlay.get_node("SwitchDemo") as Button
+		assert_str(overlay.switch_scene_path).is_equal(scenario[1])
+		if scenario[3]:
+			assert_bool(button.is_visible_in_tree()).is_true()
+			assert_str(button.text).is_equal(scenario[2])
+			for other_name in ["BackToMenu", "Restart", "FPS", "Compass", "ScaleIndicator", "WrongWayWarning", "Locations"]:
+				var other: Control = overlay.get_node_or_null(other_name) as Control
+				if other != null:
+					assert_bool(button.get_global_rect().intersects(other.get_global_rect())).is_false()
+		else:
+			assert_bool(button.is_visible_in_tree()).is_false()
+		scene.free()
+
+
+func test_demo_switch_restores_exact_state_in_both_directions() -> void:
+	_game_state_backup = game_state.variables.duplicate(true)
+	game_state.variables = {}
+	var simple: Variant = load(SIMPLE_DEMO_PATH).instantiate()
+	var simple_map: Variant = _install_recording_map(simple)
+	simple.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(simple)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var locations: Variant = simple.get_node("UserInterface/Locations")
+	locations.select_country(locations.country_index, 5)
+	var rig: Variant = simple.get_node("Camera")
+	rig.position = Vector3(12, 8.2838, -7)
+	rig.target_pos = Vector3(30, 0, 20)
+	rig.moving = true
+	rig.get_node("RotateY").rotation = Vector3(0, 0.37, 0)
+	rig.get_node("RotateY/RotateX").rotation = Vector3(0.42, 0, 0)
+	rig.set_zoom(4.2)
+	simple_map.set_center(Vector2(12, -7))
+	var expected_simple: Dictionary = DEMO_SWITCH.capture_current(simple)
+	DEMO_SWITCH.prepare_switch(simple, game_state, CAR_DEMO_PATH)
+	simple.free()
+
+	var car_scene: Variant = load(CAR_DEMO_PATH).instantiate()
+	var car_map: Variant = _install_recording_map(car_scene)
+	car_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(car_scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_location(car_scene, expected_simple["location"])
+	_assert_vector2(car_map.reference_position, expected_simple["map"]["reference_position"])
+	_assert_vector2(car_map.center_offset, expected_simple["map"]["center_offset"])
+	var car: Variant = car_scene.get_node("Car")
+	var simple_viewpoint: Vector3 = expected_simple["viewpoint"]
+	assert_float(car.position.x).is_equal_approx(simple_viewpoint.x, 0.0001)
+	assert_float(car.position.z).is_equal_approx(simple_viewpoint.z, 0.0001)
+	var follow: Camera3D = car.get_node("cambase/Camera") as Camera3D
+	assert_bool(follow.current).is_true()
+	var handoff: Dictionary = game_state.get_var(DEMO_SWITCH.STATE_KEY, {})
+	assert_str(handoff.get("pending_target", "")).is_equal("")
+
+	var expected_transform := Transform3D(
+		Basis(Vector3(0, 1, 0), 0.23), Vector3(21, 0.222867, -11)
+	)
+	car.transform = expected_transform
+	car.linear_velocity = Vector3(1.2, 0, -0.7)
+	car.angular_velocity = Vector3(0, 0.15, 0)
+	car.steer_angle = 0.21
+	car.steer_target = 0.21
+	car.set_engine_force(640)
+	car.set_brake(12)
+	car_map.set_center(Vector2(21, -11))
+	var cambase: Node3D = car.get_node("cambase") as Node3D
+	follow.global_transform = Transform3D(
+		Basis(Vector3(0, 1, 0), 0.31), cambase.global_position + Vector3(2.5, 1.7, -3.5)
+	)
+	var expected_car: Dictionary = DEMO_SWITCH.capture_current(car_scene)
+	DEMO_SWITCH.prepare_switch(car_scene, game_state, SIMPLE_DEMO_PATH)
+	car_scene.free()
+
+	var simple_return: Variant = load(SIMPLE_DEMO_PATH).instantiate()
+	var return_map: Variant = _install_recording_map(simple_return)
+	simple_return.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(simple_return)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_location(simple_return, expected_simple["location"])
+	_assert_vector2(return_map.reference_position, expected_simple["map"]["reference_position"])
+	_assert_vector2(return_map.center_offset, expected_simple["map"]["center_offset"])
+	var returned_rig: Variant = simple_return.get_node("Camera")
+	_assert_vector3(returned_rig.position, expected_simple["simple_camera"]["position"])
+	_assert_vector3(returned_rig.target_pos, expected_simple["simple_camera"]["target_pos"])
+	assert_bool(returned_rig.moving).is_true()
+	assert_float(returned_rig.get_zoom()).is_equal_approx(4.2, 0.0001)
+	_assert_vector3(returned_rig.get_node("RotateY").rotation, expected_simple["simple_camera"]["rotate_y"])
+	_assert_vector3(returned_rig.get_node("RotateY/RotateX").rotation, expected_simple["simple_camera"]["rotate_x"])
+	DEMO_SWITCH.prepare_switch(simple_return, game_state, CAR_DEMO_PATH)
+	simple_return.free()
+
+	var car_return: Variant = load(CAR_DEMO_PATH).instantiate()
+	var final_map: Variant = _install_recording_map(car_return)
+	car_return.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(car_return)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_location(car_return, expected_car["location"])
+	_assert_vector2(final_map.reference_position, expected_car["map"]["reference_position"])
+	_assert_vector2(final_map.center_offset, expected_car["map"]["center_offset"])
+	var returned_car: Variant = car_return.get_node("Car")
+	_assert_transform(returned_car.transform, expected_car["car"]["transform"])
+	_assert_vector3(returned_car.linear_velocity, expected_car["car"]["linear_velocity"])
+	_assert_vector3(returned_car.angular_velocity, expected_car["car"]["angular_velocity"])
+	assert_float(returned_car.steer_angle).is_equal_approx(0.21, 0.0001)
+	assert_float(returned_car.steer_target).is_equal_approx(0.21, 0.0001)
+	assert_float(returned_car.engine_force).is_equal_approx(640, 0.001)
+	assert_float(returned_car.brake).is_equal_approx(12, 0.001)
+	var returned_base: Node3D = returned_car.get_node("cambase") as Node3D
+	var returned_follow: Camera3D = returned_car.get_node("cambase/Camera") as Camera3D
+	_assert_vector3(
+		returned_follow.global_position - returned_base.global_position,
+		expected_car["follow_camera"]["offset"]
+	)
+	assert_bool(returned_follow.global_transform.basis.is_equal_approx(expected_car["follow_camera"]["basis"])).is_true()
+	assert_bool(returned_follow.current).is_true()
+	handoff = game_state.get_var(DEMO_SWITCH.STATE_KEY, {})
+	assert_str(handoff.get("pending_target", "")).is_equal("")
+	car_return.free()
+
+	DEMO_SWITCH.clear(game_state)
+	var first_car: Variant = load(CAR_DEMO_PATH).instantiate()
+	var first_car_map: Variant = _install_recording_map(first_car)
+	first_car.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(first_car)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var first_locations: Variant = first_car.get_node("UserInterface/Locations")
+	first_locations.select_country(first_locations.country_index, 5)
+	var first_car_node: Variant = first_car.get_node("Car")
+	first_car_node.transform = Transform3D(Basis.IDENTITY, Vector3(31, 0.222867, -17))
+	first_car_map.set_center(Vector2(31, -17))
+	var first_source: Dictionary = DEMO_SWITCH.capture_current(first_car)
+	DEMO_SWITCH.prepare_switch(first_car, game_state, SIMPLE_DEMO_PATH)
+	first_car.free()
+
+	var first_simple: Variant = load(SIMPLE_DEMO_PATH).instantiate()
+	var first_simple_map: Variant = _install_recording_map(first_simple)
+	first_simple.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(first_simple)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_location(first_simple, first_source["location"])
+	_assert_vector2(first_simple_map.reference_position, first_source["map"]["reference_position"])
+	_assert_vector2(first_simple_map.center_offset, first_source["map"]["center_offset"])
+	var derived_rig: Variant = first_simple.get_node("Camera")
+	var car_viewpoint: Vector3 = first_source["viewpoint"]
+	assert_float(derived_rig.position.x).is_equal_approx(car_viewpoint.x, 0.0001)
+	assert_float(derived_rig.position.z).is_equal_approx(car_viewpoint.z, 0.0001)
+	assert_float(derived_rig.position.y).is_equal_approx(0.0, 0.0001)
+	_assert_vector3(derived_rig.target_pos, derived_rig.position)
+	assert_bool(derived_rig.moving).is_false()
+	assert_float(derived_rig.get_zoom()).is_equal_approx(10.0, 0.0001)
+	_assert_vector3(derived_rig.get_node("RotateY").rotation, Vector3.ZERO)
+	_assert_vector3(derived_rig.get_node("RotateY/RotateX").rotation, Vector3.ZERO)
+	DEMO_SWITCH.clear(game_state)
+	first_simple.free()
+
+	game_state.set_var(DEMO_SWITCH.STATE_KEY, {
+		"pending_target": SIMPLE_DEMO_PATH,
+		"source_scene": CAR_DEMO_PATH,
+		"source_state": {},
+		"states": {SIMPLE_DEMO_PATH: {"map": null}},
+		"location": first_source["location"],
+	})
+	var fallback_simple: Variant = load(SIMPLE_DEMO_PATH).instantiate()
+	var fallback_map: Variant = _install_recording_map(fallback_simple)
+	fallback_simple.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(fallback_simple)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert_location(fallback_simple, first_source["location"])
+	_assert_map_matches_displayed_location(fallback_simple, fallback_map)
+	_assert_vector2(fallback_map.center_offset, Vector2.ZERO)
+	var fallback_rig: Variant = fallback_simple.get_node("Camera")
+	_assert_vector3(fallback_rig.position, Vector3.ZERO)
+	_assert_vector3(fallback_rig.target_pos, Vector3.ZERO)
+	assert_bool(fallback_rig.moving).is_false()
+	assert_float(fallback_rig.get_zoom()).is_equal_approx(10.0, 0.0001)
+	handoff = game_state.get_var(DEMO_SWITCH.STATE_KEY, {})
+	assert_str(handoff.get("pending_target", "")).is_equal("")
+	DEMO_SWITCH.clear(game_state)
+	fallback_simple.free()

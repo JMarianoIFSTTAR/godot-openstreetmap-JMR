@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 26          (TWM_VERSION)
+version u8  = 27          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -47,7 +47,9 @@ both `lane_count` and `lane_markings` so the renderer can apply its documented
 multi-lane marking approximation. v26 revalidates caches without changing the
 layout: explicitly underground OSM features are omitted during conversion,
 while `layer` alone and mixed-level features are retained as documented in
-`data-pipeline.md`.
+`data-pipeline.md`. v27 adds a per-road direction byte after
+`lane_markings_flag`: 0 means double-sens, 1 follows the OSM point order, and
+2 reverses it. The reader exposes these as `oneway` values 0, 1, and -1.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -84,6 +86,7 @@ u16  road_count
     u8   road_type                 (0 road, 1 cycleway, 2 cycle lane)
     u8   road_class                (0 normal, 1 major, 2 primary, 3 minor)
     u8   lane_markings_flag        (0 no/absent, 1 `lane_markings=yes`)
+    u8   oneway_flag               (0 double-sens, 1 forward, 2 backward)
     u16  node_count
     f32  node_count × (x, y)
 u16  railway_count
@@ -136,13 +139,15 @@ data.sport_surface   # [ int ], parallel to data.sport: per-polygon surface
 data.roads           # [ { width: float, points: PackedVector2Array,
                      #     parking_aisle: bool, road_type: int,
                      #     road_class: int, lane_count: int,
-                     #     lane_markings: bool } ]
+                     #     lane_markings: bool, oneway: int } ]
                      #   width = SPLAT_SIZE * lanes / 128  (SPLAT_SIZE = 512)
                      #   road_type: 0 normal, 1 cycleway, 2 cycle lane
                      #   road_class: 0 normal, 1 major, 2 primary, 3 minor
                      #     (render width multiplier 1.0 / 1.5 / 1.25 / 0.5)
                      #   lane_count: OSM lanes value (default 1)
                      #   lane_markings: true only for `lane_markings=yes`
+                     #   oneway: 0 double-sens/unsupported, 1 forward along
+                     #     the OSM points, -1 backward along those points
 data.railways        # [ { railway_class: int, points: PackedVector2Array } ]
                      #   1 rail, 2 light_rail, 3 subway, 4 tram,
                      #   5 narrow_gauge

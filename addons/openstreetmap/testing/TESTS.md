@@ -15,7 +15,7 @@ python3 -m unittest discover -s addons/openstreetmap/testing/tests -p 'test_*.py
 
 The runner defaults `GODOT_BIN` to `/snap/bin/godot-4`; set `GODOT_BIN` to another Godot 4 binary when needed. See the [addon test guide](README.md) for the host layout, development dependency, autoloads, and output directories.
 
-Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **207/207 gdUnit4 cases** and **2/2 Python cases** passed. The project still targets **Godot 4.7.2**; this verification is not a project migration or a new coverage measurement.
+Verified with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **207/207 gdUnit4 cases** and **2/2 Python cases** passed. The project targets **Godot 4.8**; this is not a new coverage measurement.
 
 ## gdUnit4 summary
 
@@ -219,14 +219,14 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 1 | `test_tile_distance_handles_negative_offsets()` | Squared tile distances and ordering work for negative offsets without NaN. |
 | 2 | `test_tile_distance_is_zero_and_symmetric()` | The center has zero distance and opposite offsets have equal distances. |
 | 3 | `test_tile_order_sorts_tiles_by_distance()` | `sort_custom()` orders tiles from nearest to farthest. |
-| 4 | `test_set_center_forwards_local_center_without_reloading()` | An unchanged center forwards tile-local offsets without reloading tiles. |
+| 4 | `test_set_center_forwards_local_center_without_reloading()` | An unchanged center forwards tile-local offsets without reloading tiles and retains the exact `center_offset`. |
 | 5 | `test_set_center_reuses_hidden_tiles_for_new_grid()` | A center change reuses hidden tiles to build the expected 3×3 grid. |
 | 6 | `test_download_failure_notification_shows_error_and_cache_fallback()` | A download failure displays the error and distinguishes cache fallback from no usable cache. |
 | 7 | `test_ready_creates_missing_cache_directories_and_accepts_existing_ones()` | Map initialization creates isolated cache directories and tolerates existing ones. |
 | 8 | `test_set_center_instantiates_map_objects_and_reuses_overlapping_grid()` | A center change instantiates map objects and reuses tiles in the overlapping grid. |
 | 9 | `test_download_failure_without_notification_label_is_ignored()` | A download failure is handled safely when the optional notification label is absent. |
 | 10 | `test_texture_from_image_handles_valid_and_missing_images()` | Image conversion handles valid images and returns a transparent fallback for missing images. |
-| 11 | `test_generate_ground_texture_processes_queued_tiles_in_order()` | Queued ground textures are generated and forwarded to tiles in request order. |
+| 11 | `test_generate_ground_texture_processes_queued_tiles_in_order()` | Queued textures retain request order and renderer flags; calls outside the tree are ignored, and removal or freeing during generation clears pending work without a tile callback. |
 
 ### `test_map2polygons.gd` — 1 test
 
@@ -270,7 +270,7 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_tile_size_matches_formula()` | `TILE_SIZE` matches the zoom-16 formula. |
-| 2 | `test_twm_format_constants()` | The TWM identifier and current version are correct. |
+| 2 | `test_twm_format_constants()` | The TWM identifier/version and supported `oneway` tag mapping are correct, with unsupported values falling back to double-sens. |
 | 3 | `test_tile_size_is_about_611_meters()` | A zoom-16 tile is approximately 611 metres wide. |
 | 4 | `test_pos2tile_origin()` | The origin maps to the center of the tile grid. |
 | 5 | `test_tile2pos_top_left_corner()` | Tile `(0, 0)` maps to the Web Mercator top-left corner. |
@@ -320,7 +320,7 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 12 | `test_gen_twm_stores_road_class_per_highway_value()` | Each highway value is stored with its expected road class. |
 | 13 | `test_gen_twm_skips_ways_with_insufficient_geometry()` | Ways without enough usable geometry are skipped without aborting conversion. |
 | 14 | `test_gen_twm_converts_open_waterways_and_preserves_closed_water()` | Open waterways are serialized as lines while closed water remains a polygon. |
-| 15 | `test_gen_twm_stores_lane_markings_flag()` | `lane_markings=yes`, `no`, absent, and single-lane fixtures retain the expected lane count and marking flag in TWM v26. |
+| 15 | `test_gen_twm_stores_lane_markings_and_oneway_flags()` | Lane counts, marking flags, and TWM v27 direction bytes cover `oneway=yes`, `no`, `-1`, and an absent tag. |
 
 ### `test_osm_traceability.gd` — 4 tests
 

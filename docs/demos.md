@@ -1,23 +1,36 @@
 # Demos
 
 Main scene: `res://openstreetmap_demos/menu.tscn` — a `CenterContainer` with
-three buttons (`simple`, `car`, `third_person`) that call
-`change_scene_to_file(path)`.
+visible `simple` and `car` buttons that call `change_scene_to_file(path)`, plus
+`Quit`. The `third_person` button is hidden and disabled; its scene remains
+available for direct launches at `res://openstreetmap_demos/third_person/test.tscn`.
 
 ## Shared building blocks
 
 ### Building materials
 
-The `simple`, `car`, and `third_person` demos share the same untextured wall
-and roof materials from `openstreetmap_demos/materials/`. The wall material
-matches the former `simple` demo; both house and large-building surfaces use
-the shared materials, while geometry and roof shape remain demo-specific.
+`third_person` keeps the untextured wall and roof materials from
+`openstreetmap_demos/materials/`. The aligned `car` and `simple` demos share
+`car/buildings.tscn`, whose local subresources use the measured OSM colours
+`#D9D0C9` for walls and `#C3B5AA` for roofs. Both house and large-building
+surfaces use these materials; geometry and roof shape remain shared.
 
 ### Shared sky
 
 All three demos use `openstreetmap_demos/materials/demo_sky.tres`, the blue
 procedural sky formerly configured in the `car` scene. Ambient lighting and
 other environment settings remain demo-specific.
+
+### Shared visual map
+
+`car` and `simple` use the same 20 ordered visual `map_objects` and the `car`
+splatmap ground. Roads are drawn explicitly rather than painted into that
+splatmap. Both `Map` nodes enable `osm_palette`; the car-local
+`openstreetmap_demos/shaders/osm_ground.gdshader` displays the measured OSM
+colours directly without scene lighting; roads and road sides are also
+unshaded, while buildings and objects remain lit for 3D depth. `third_person`
+and the addon defaults do not enable this palette. `car` alone adds the physics `collider`;
+`simple` retains its `Ground` `Area3D` for click input.
 
 ### `demo_interface.tscn`
 
@@ -28,6 +41,8 @@ A `CanvasLayer` overlay shown in every demo:
   milliseconds and `MEMORY_STATIC` from bytes to MiB; the other values come from
   `TIME_FPS`, `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, and `OBJECT_NODE_COUNT`;
 - **back-to-menu** and **restart** buttons;
+- a **Simple demo / Vehicle demo** switch button, configured only in those two
+  scenes and hidden in `third_person`;
 - a camera-linked **compass** in the top-right corner;
 - a **camera zoom and scale indicator** directly below the compass.
 
@@ -55,6 +70,31 @@ children ignore mouse input. Headless tests cover formatting, ground math,
 zoom changes, live tilt and viewport-resize updates, provider-group and
 follow-camera fallback, and layout at 1280×720, 800×600, and 640×360; Vulkan
 captures provide an additional renderer-capable visual check.
+
+#### Demo switch
+
+`demo_switch.gd` implements a direct **Simple ↔ Vehicle** scene change with an
+in-memory handoff. On the first visit to a mode, the target starts at the
+source location, exact map center, and viewpoint with its own default camera or
+vehicle settings. Later switches restore that mode's own saved state, so a
+Simple → Vehicle → Simple round trip also restores the original Simple camera.
+
+The handoff preserves the picker selection and coordinates, `Map.reference_position`
+and exact `center_offset`, the Simple rig position/target/motion/zoom/rotations,
+and the car transform, velocities, steering, engine/brake values and
+FollowCamera offset/basis. Physics resumes after restoration, and the car's
+wrong-way timer is reset. Mouse-drag state is not carried over.
+
+The state is retained only in memory under `Demo/Switch`; `game_state` excludes
+all `Demo/*` keys from disk reads and writes. **Back to menu** and **Restart**
+clear it. Ground-texture generation is cancelled when a map leaves the scene
+tree, preventing callbacks into a freed demo during a switch.
+
+Root `test_demo_ui.gd` covers first visits, exact round trips, and the
+invalid-state fallback. `testing/smoke/demo_switch_smoke.gd` exercises real
+button signals, `SceneTree.change_scene_to_file()`, **Restart**, and **Back to
+menu** with isolated offline fixtures. The root runner also fails on Godot
+error or warning lines in the smoke log.
 
 ### `locations.tscn` (location picker)
 
@@ -116,8 +156,9 @@ root node):
   the click point and `map.set_center(...)` scrolls the tiles;
 - `Ground` is an `Area3D`, not a physics body (no collision).
 
-Scene contents: `Camera`, `WorldEnvironment`, `Map` (with 8 `map_objects`),
-a `DirectionalLight`, and `UserInterface` with `Locations` nested below it.
+Scene contents: `Camera`, `WorldEnvironment`, `Map` (with the same 20 visual
+`map_objects` as `car`), a `DirectionalLight`, and `UserInterface` with
+`Locations` nested below it.
 
 Controls: mouse click to move, mouse wheel to zoom within `[1, 10]`, mouse
 drag to rotate, and arrow keys to pan. `Locations` → `new_location` →
@@ -127,18 +168,39 @@ drag to rotate, and arrow keys to pan. `Locations` → `new_location` →
 
 `VehicleBody3D` (`vehicle.gd`):
 
-- drive: `ui_left`/`ui_right` steer (`STEER_LIMIT = 0.4`), `ui_up`/`ui_down`
+- drive: `ui_left`/`ui_right` steer (`STEER_LIMIT = 0.6`, about 34°), `ui_up`/`ui_down`
   engine force (`max_engine_force`, 1500 N in `car_base.tscn`),
-  `ui_select` brake (+ back-lights);
+  `ui_select` brake (+ back-lights). Steering is still reduced at speed; with the
+  2.76 m wheelbase, the low-speed theoretical turning radius is about 4.03 m;
 - `map.set_center(position)` each physics frame — the map follows the car;
-- `teleport(lat, lon)` only resets the car to the origin (positions/paths
+- explicit `oneway=yes`/`-1` road data is checked in tile-local coordinates.
+  Double-sens roads, unsupported direction tags, standalone cycleways, speeds
+  below 0.5 m/s, and off-road driving remain unconstrained. At an intersection,
+  any nearby segment allowing the current movement suppresses the alert;
+- a `WrongWayWarning` label appears after 0.25 s of wrong-way movement. After
+  0.75 s, an automatic brake grows by 40 per second up to 80, engine force is
+  cut while that brake is active, and the back-lights illuminate. The user
+  brake remains available and the larger of the two brake values is applied.
+  The timer and brake decay twice as fast when the violation ends;
+- `teleport(lat, lon)` resets the car to the origin and clears the wrong-way
+  timer, brake, and label (positions/paths
   handled by the scene's `teleport` + the picker signal wiring).
+
+This is a first-version alert and progressive-braking aid, not lane keeping or
+a hard guarantee against wrong-way driving. Only explicit `oneway=yes`, `no`,
+and `-1` tags are interpreted; reversible, time-conditional, lane-specific,
+and implicit directions remain double-sens. The check uses nearby road ribbons,
+not a complete routable lane graph.
 
 The scene also mounts a `collider` tile renderer. The car body and wheels use
 the Godot 4 `VehicleBody3D`/`VehicleWheel3D` properties and a `PhysicsMaterial`;
-the splatmap ground renders through the inline `ShaderMaterial` on `house.tscn`.
+the splatmap ground renders through the `ShaderMaterial` in `car/ground.tscn`
+and the demo-local `osm_ground.gdshader`.
 
 ## Third-person demo — `third_person/test.tscn` (works)
+
+This demo is disabled in the main menu but remains functional when its scene is
+launched directly.
 
 `CharacterBody3D` (`player.gd`):
 
@@ -164,7 +226,8 @@ nixpkgs/nixGL setup, demo launch commands, and validation notes.
 | car | `UserInterface/Locations.new_location` → `Car.teleport` **and** root `teleport` |
 | third_person | `UserInterface/Locations.new_location` → `Player.teleport` **and** root `teleport` |
 
-The car/player `teleport()` stubs only reset the actor position; recentering
+The car/player `teleport()` stubs reset the actor position; the car also clears
+its wrong-way alert and automatic brake. Recentering
 the tile grid happens as they move (or through the root script's centered
 `map.set_center(0,0)` — note the reference position set by the root keeps the
 same world area).

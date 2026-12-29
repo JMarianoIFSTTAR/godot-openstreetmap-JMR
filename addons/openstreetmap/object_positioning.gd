@@ -3,7 +3,8 @@
 ## OSM point coordinates remain unchanged in tile data. Renderers can use these
 ## helpers to place a point beside a road when its source node lies on the
 ## carriageway, as is common for `highway=traffic_signals` nodes.
-## Traceability: OBJECT-RENDER.
+## The same road geometry also supports the car demo's explicit oneway checks.
+## Traceability: OBJECT-RENDER, DEMO-ONEWAY.
 extends RefCounted
 
 const OSM = preload("res://addons/openstreetmap/global/osm.gd")
@@ -12,6 +13,12 @@ const DEFAULT_LANE_WIDTH = 1.5
 const DEFAULT_BORDER_WIDTH = 0.0
 const DEFAULT_CLEARANCE = 1.0
 const DEFAULT_PARKING_AISLE_WIDTH_SCALE = 0.5
+const DIRECTION_OFF_ROAD = 0
+const DIRECTION_ALLOWED = 1
+const DIRECTION_WRONG_WAY = 2
+const DIRECTION_MIN_SPEED = 0.5
+const DIRECTION_WRONG_WAY_DOT = -0.25
+const DIRECTION_EDGE_TOLERANCE = 0.5
 
 ## Returns a deterministic roadside position for a traffic light.
 ##
@@ -92,6 +99,53 @@ static func road_half_width(
 	if bool(road.get("parking_aisle", false)):
 		width_scale = DEFAULT_PARKING_AISLE_WIDTH_SCALE
 	return (lane_width * width + border_width) * width_scale
+
+## Returns whether movement at `position` is allowed by nearby OSM oneway data.
+## `DIRECTION_OFF_ROAD` also covers speeds below `DIRECTION_MIN_SPEED`, where
+## direction is not meaningful. Any nearby double-sens or allowing segment wins,
+## which conservatively suppresses false positives at intersections. Only
+## `oneway=1` and `oneway=-1` restrict movement; other values remain double-sens.
+static func driving_status(
+	position: Vector2,
+	velocity: Vector2,
+	roads: Variant,
+	lane_width: float = DEFAULT_LANE_WIDTH,
+	border_width: float = DEFAULT_BORDER_WIDTH,
+	edge_tolerance: float = DIRECTION_EDGE_TOLERANCE
+) -> int:
+	if roads == null or velocity.length_squared() < DIRECTION_MIN_SPEED * DIRECTION_MIN_SPEED:
+		return DIRECTION_OFF_ROAD
+	var travel_direction := velocity.normalized()
+	var on_road := false
+	for road in roads:
+		if not (road is Dictionary):
+			continue
+		if int(road.get("road_type", OSM.ROAD_TYPE_NORMAL)) == OSM.ROAD_TYPE_CYCLEWAY:
+			continue
+		var points: Variant = road.get("points", PackedVector2Array())
+		if points == null or points.size() < 2:
+			continue
+		var half_width := road_half_width(road, lane_width, border_width) + maxf(edge_tolerance, 0.0)
+		for j in range(points.size() - 1):
+			var start: Vector2 = points[j]
+			var end: Vector2 = points[j + 1]
+			var segment := end - start
+			var length_sq := segment.length_squared()
+			if length_sq <= EPSILON:
+				continue
+			var closest := Geometry2D.get_closest_point_to_segment(position, start, end)
+			if position.distance_squared_to(closest) > half_width * half_width:
+				continue
+			on_road = true
+			var oneway := int(road.get("oneway", OSM.ONEWAY_BOTH_WAYS))
+			if oneway != OSM.ONEWAY_FORWARD and oneway != OSM.ONEWAY_BACKWARD:
+				return DIRECTION_ALLOWED
+			var allowed_direction := segment / sqrt(length_sq)
+			if oneway == OSM.ONEWAY_BACKWARD:
+				allowed_direction = -allowed_direction
+			if travel_direction.dot(allowed_direction) >= DIRECTION_WRONG_WAY_DOT:
+				return DIRECTION_ALLOWED
+	return DIRECTION_WRONG_WAY if on_road else DIRECTION_OFF_ROAD
 
 ## Returns the smallest signed distance to any usable road ribbon edge.
 ## Negative values mean that the position is inside at least one carriageway.

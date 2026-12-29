@@ -11,10 +11,16 @@ extends Node3D
 @export_range(0,4) var size : int = 1
 ## Scenes instantiated as children of each newly created tile.
 @export var map_objects: Array = []
+## Whether road ribbons are painted into the ground splatmap.
+@export var draw_roads := true
+## Whether the ground splatmap uses the demo's OpenStreetMap color palette.
+@export var osm_palette := false
 
 @onready var tile_class = load(tile_model)
 ## Slippy-map tile coordinate corresponding to the map's local origin.
 var reference_position := Vector2(0, 0)
+## Exact world-unit X/Z offset supplied to the latest `set_center()` call.
+var center_offset := Vector2.ZERO
 var x: Variant = null
 var y: Variant = null
 var tiles := []
@@ -59,6 +65,7 @@ func _cancel_downloads() -> void:
 ## `Vector2(world_x, world_z)`.
 ## Traceability: MAP-GRID.
 func set_center(p):
+	center_offset = p
 	var map_pos: Variant = reference_position + p/osm.TILE_SIZE
 	var _x := int(map_pos.x)
 	var _y := int(map_pos.y)
@@ -135,19 +142,31 @@ func _texture_from_viewport(viewport_texture: ViewportTexture) -> ImageTexture:
 ## copies the tile's `data` to DrawGround, waits two process frames, disables
 ## viewport updates, and converts the viewport image to an ImageTexture. A
 ## transparent 1×1 fallback is used in headless mode.
+func _exit_tree():
+	ground_texture_queue.clear()
+
+
 ## The texture is sent to the tile's `set_ground_texture()`. Later calls append
 ## to the queue while the active coroutine drains it.
 ## [param o] Tile providing `data`, `x`, `y`, and `set_ground_texture()`.
 func generate_ground_texture(o):
+	if not is_inside_tree():
+		return
 	ground_texture_queue.append(o)
 	if ground_texture_queue.size() == 1:
 		while !ground_texture_queue.is_empty():
 			var object := ground_texture_queue.front()
 			var t_texture := Time.get_ticks_usec()
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			$GroundTextureGenerator/DrawGround.draw_roads = draw_roads
+			$GroundTextureGenerator/DrawGround.osm_palette = osm_palette
 			$GroundTextureGenerator/DrawGround.data = object.data
 			await get_tree().process_frame # await get_tree().idle_frame
+			if not is_inside_tree() or ground_texture_queue.is_empty():
+				return
 			await get_tree().process_frame
+			if not is_inside_tree() or ground_texture_queue.is_empty():
+				return
 			$GroundTextureGenerator.render_target_update_mode = SubViewport.UPDATE_DISABLED
 			var target_texture := _texture_from_viewport($GroundTextureGenerator.get_texture())
 			# target_texture.flags = Texture.FLAG_MIPMAPS | Texture.FLAG_FILTER

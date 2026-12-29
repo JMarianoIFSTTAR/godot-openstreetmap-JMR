@@ -96,7 +96,8 @@ warnings and resolves them by text path.
 ## Save data
 
 - `game_state.set_var()` updates the in-memory dictionary; call `write()` to
-  persist it to `user://savedata.bin`.
+  persist it to `user://savedata.bin`. Keys starting with `Demo/`, including
+  the demo-switch handoff, are transient and excluded from disk reads/writes.
 - Set `game_state.variables_file_name` before `read()` or `write()` to use a
   different save path. Tests use an isolated path rather than the real user save.
 

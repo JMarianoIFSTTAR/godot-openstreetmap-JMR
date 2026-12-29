@@ -6,6 +6,8 @@
 ## displayed by UserInterface/Locations.
 extends Node3D
 
+const DEMO_SWITCH = preload("res://openstreetmap_demos/demo_switch.gd")
+
 @onready var camera = get_node_or_null("Camera")
 @onready var map = get_node("Map")
 
@@ -17,6 +19,11 @@ var y = null
 var event_timestamp = 0
 
 func _ready():
+	if DEMO_SWITCH.restore(self, game_state):
+		reference_position = map.reference_position
+		x = reference_position.x
+		y = reference_position.y
+		return
 	var locations = get_node_or_null("UserInterface/Locations")
 	if locations != null:
 		var lat := float(locations.get_node("Latitude").text)

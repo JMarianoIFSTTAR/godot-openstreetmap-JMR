@@ -282,6 +282,12 @@ func load_twm(twm_file_name, osm_file_name):
 		var road_type := file.get_8()
 		var road_class := file.get_8()
 		var lane_markings := file.get_8() != 0
+		var oneway_code := file.get_8()
+		var oneway := OSM_SCRIPT.ONEWAY_BOTH_WAYS
+		if oneway_code == OSM_SCRIPT.ONEWAY_FORWARD:
+			oneway = OSM_SCRIPT.ONEWAY_FORWARD
+		elif oneway_code == OSM_SCRIPT.ONEWAY_BACKWARD_TWM:
+			oneway = OSM_SCRIPT.ONEWAY_BACKWARD
 		var line := PackedVector2Array()
 		var point_count := file.get_16()
 		for j in range(point_count):
@@ -296,7 +302,8 @@ func load_twm(twm_file_name, osm_file_name):
 			road_type = road_type,
 			road_class = road_class,
 			lane_count = lanes,
-			lane_markings = lane_markings
+			lane_markings = lane_markings,
+			oneway = oneway
 		})
 	#
 	# Read and create railways

@@ -7,6 +7,29 @@ const DRAW_GROUND_SCRIPT = preload("res://addons/openstreetmap/draw_ground.gd")
 
 func test_set_data_stores_tile_dictionary() -> void:
 	var renderer = DRAW_GROUND_SCRIPT.new()
+	assert_bool(renderer.draw_roads).is_true()
+	renderer.draw_roads = false
+	assert_bool(renderer.draw_roads).is_false()
+	renderer.draw_roads = true
+	assert_bool(renderer.osm_palette).is_false()
+	assert_bool(renderer._palette_color(Color.RED, renderer.OSM_PARK) == Color.RED).is_true()
+	renderer.osm_palette = true
+	assert_bool(renderer.osm_palette).is_true()
+	assert_bool(renderer.OSM_BACKGROUND.is_equal_approx(Color(0.878431, 0.874510, 0.874510))).is_true()
+	assert_bool(renderer.OSM_GREY.is_equal_approx(Color(0.933333, 0.933333, 0.933333))).is_true()
+	assert_bool(renderer.OSM_PARK.is_equal_approx(Color(0.784314, 0.980392, 0.8))).is_true()
+	assert_bool(renderer._palette_color(Color.RED, renderer.OSM_PARK) == renderer.OSM_PARK).is_true()
+	var road := _road_record(PackedVector2Array([Vector2(0, 0), Vector2(10, 0)]))
+	road["road_class"] = osm.ROAD_CLASS_MAJOR
+	assert_bool(renderer._road_color(road) == renderer.OSM_ROAD_MAJOR).is_true()
+	road["road_class"] = osm.ROAD_CLASS_PRIMARY
+	assert_bool(renderer._road_color(road) == renderer.OSM_ROAD_MAJOR).is_true()
+	road["road_class"] = osm.ROAD_CLASS_MINOR
+	assert_bool(renderer._road_color(road) == renderer.OSM_ROAD_MINOR).is_true()
+	road["road_class"] = osm.ROAD_CLASS_NORMAL
+	assert_bool(renderer._road_color(road) == renderer.OSM_ROAD_NORMAL).is_true()
+	renderer.osm_palette = false
+	assert_bool(renderer._road_color(road) == Color(1, 0, 0)).is_true()
 	var data = {
 		"grass": [PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(0, 1)])],
 		"roads": [],

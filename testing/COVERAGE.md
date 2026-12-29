@@ -11,9 +11,11 @@ The current static inventory covers first-party GDScript under
 `addons/openstreetmap/`, `openstreetmap_demos/`, and `tools/`. Vendored
 frameworks and test code are excluded, specifically both
 `addons/openstreetmap/testing/` and `testing/tests/`. The addon has **29 first-party GDScript files**, including
-`waterways_poly.gd` and `object_positioning.gd`; the current full static scope is 48 files (29 addon, 14
+`waterways_poly.gd` and `object_positioning.gd`; the current full static scope is 49 files (29 addon, 15
 demo, and 5 tool files). Python tests are functional checks and are not
-additional GDScript files in this inventory.
+additional GDScript files in this inventory. The separate `testing/smoke/`
+SceneTree script is test code and is likewise excluded from this production
+file scope and from the gdUnit4 case counts.
 
 The current functional verification used `/snap/bin/godot-4` version
 `4.8.stable.mono.official.6b1d9928d`, with each suite run separately:
@@ -21,23 +23,29 @@ The current functional verification used `/snap/bin/godot-4` version
 | Check | Result |
 |---|---:|
 | Addon gdUnit4 | **207/207 cases**, 31 suites |
-| Root integration gdUnit4 | **23/23 cases**, 4 suites |
+| Root integration gdUnit4 | **28/28 cases**, 4 suites |
 | Addon Python | **2/2 cases** |
 | Root Python | **8/8 cases** |
-| Combined | **230 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Demo-switch SceneTree smoke | **passed**, `failures=0` |
+| Combined | **235 gdUnit4 cases / 35 suites; 10 Python cases** |
 
-The project still targets **Godot 4.7.2**. The Snap 4.8 run above is functional
-verification only: it does not establish a project migration or a coverage run.
+The smoke script is separate from the gdUnit4 and Python case counts. The
+project targets **Godot 4.8**. The Snap 4.8 runs above are functional
+verification only, not a coverage run.
 
 Coverage CI runs `res://addons/openstreetmap/testing/tests/` and
 `res://testing/tests/` separately and produces separate
 `addon-coverage.lcov` and `integration-coverage.lcov` artifacts. Both test
-directories are excluded from production coverage.
+directories are excluded from production coverage. The workflow currently uses
+`gdcov-4.8-rc1` because no stable 4.8 runner is published. Functional tests use
+Godot 4.8 stable; RC coverage reports must be labeled as RC results and are not
+directly comparable with the historical 4.7.2 tables.
 
-## Current gdcov measurement — 230 tests on Godot 4.7.2
+## Historical gdcov measurement — 230 tests on Godot 4.7.2
 
 On 2026-12-29 (UTC), `gdcov 4.7.2.stable.custom_build.ed1daf0bf` ran both
 suites successfully: **207/207 addon cases** and **23/23 integration cases**.
+This predates the current 235-case inventory and is not a new coverage measurement.
 No stable `gdcov 4.8` runner was available; the published 4.8 runner was an RC.
 
 | Scope and metric | Addon session (207 cases) | Integration session (23 cases) | Union (230 cases) |
@@ -56,16 +64,16 @@ and **13 / 13 functions (100%)**. `scale_bar.gd` reaches **16 / 16 lines**,
 
 The union column merges covered line, branch, and function keys from both
 tracefiles; it is not a third engine run. Percentages from the separate
-sessions overlap and must not be added. The current scope has 48 files, whereas
+sessions overlap and must not be added. The current scope has 49 files, whereas
 the historical 212-test snapshot below has 43, so the totals are not
 like-for-like targets.
 
 Generated tracefiles are `testing/results/addon-coverage.lcov` and
 `testing/results/integration-coverage.lcov`; logs are
 `testing/logs/gdcov-addon.log` and `testing/logs/gdcov-integration.log`.
-They are ignored artifacts. The numerical LCOV tables below are retained
-**historical 212-test/Godot 4.7.2 measurements** (and older snapshots), not the
-current 230-test measurement.
+They are ignored artifacts. The numerical LCOV tables are historical
+measurements (230 tests on 2026-12-29 and older 212-test snapshots), not a
+coverage run for the current 235-test inventory.
 
 ## Current static test matrix
 
@@ -89,11 +97,11 @@ rendering coverage.
 | `addons/openstreetmap/global/geometry.gd` | 30 tests in `test_geometry.gd` | Complex straight skeletons and additional edge cases remain. |
 | `addons/openstreetmap/global/http.gd` | **19 addon tests** in `addons/openstreetmap/testing/tests/test_http.gd` | Root `testing/tests/test_host_tls.gd` adds **1 host TLS integration case**. Native `HTTPRequest` network integration and chunked transfers remain; queueing, retries, cancellation, redirects, and buffers use a fake transport. |
 | `addons/openstreetmap/global/meshes.gd` | 6 tests in `test_meshes.gd` | Additional wall/roof edge cases and full renderer integration remain. |
-| `addons/openstreetmap/global/osm.gd` | 32 tests in `test_osm.gd`, **15 tests** in `test_osm_conversion.gd`, and 4 in `test_osm_traceability.gd` | Additional malformed inputs and less common feature/tag combinations remain; the conversion cases include open waterways, closed water, lane-marking flags, and explicit underground filtering. |
+| `addons/openstreetmap/global/osm.gd` | 32 tests in `test_osm.gd`, **15 tests** in `test_osm_conversion.gd`, and 4 in `test_osm_traceability.gd` | Additional malformed inputs and less common feature/tag combinations remain; the conversion cases include open waterways, closed water, lane-marking and oneway flags, and explicit underground filtering. |
 | `addons/openstreetmap/ground.gd` | 4 tests in `test_ground.gd` | Generated-texture integration remains. |
 | `addons/openstreetmap/multi_mesh.gd` | 4 tests in `test_multi_mesh.gd` | Headless dummy transform readback is limited; a renderer-capable assertion covers traffic-light placement. |
 | `addons/openstreetmap/objects.gd` | **6 addon tests** in `addons/openstreetmap/testing/tests/test_objects.gd` | Root `testing/tests/test_demo_objects.gd` adds **1 demo integration case** for car-tree ground collision. Traffic-light roadside placement is covered; other object categories, distinct scene contents, and invalid inputs remain. |
-| `addons/openstreetmap/object_positioning.gd` | Shared evidence from `test_objects.gd` (6 cases) and `test_multi_mesh.gd` (1 case) | Exact signal direction, complex miter joins, and dense road-network placement remain approximations. |
+| `addons/openstreetmap/object_positioning.gd` | Shared evidence from `test_objects.gd` (6 cases) and `test_multi_mesh.gd` (1 case) | Root `test_demo_objects.gd` adds oneway direction, road-edge, low-speed, and intersection evidence. Exact signal direction, complex miter joins, and dense road-network placement remain approximations. |
 | `addons/openstreetmap/platforms_poly.gd` | 5 tests in `test_platforms_poly.gd` | Material fallback, degenerate polygons, and real scene integration remain. |
 | `addons/openstreetmap/railways_poly.gd` | 6 tests in `test_railways_poly.gd` | Closed-ring smoothing, multiple tracks, and real scene integration remain. |
 | `addons/openstreetmap/roads_poly.gd` | 9 tests in `test_roads_poly.gd`, plus pipeline integration | Full renderer-scene integration and ring-smoothing limitations remain; dashed geometry and multi-lane opt-in conditions are covered. |
@@ -113,8 +121,9 @@ rendering coverage.
 | Suite | Cases | Current evidence |
 |---|---:|---|
 | `testing/tests/test_check_roof_holes.gd` | 7 | Binary reading, sport-surface filtering, roof clipping/stitching, and area helpers for `tools/check_roof_holes.gd`. |
-| `testing/tests/test_demo_ui.gd` | 14 | Demo map/city synchronization, overlay units, compass and scale/zoom behavior/layout, location selection/layout, and menu stretch. |
-| `testing/tests/test_demo_objects.gd` | 1 | Car-demo tree scenes provide ground-level collision through the addon object renderer. |
+| `testing/tests/test_demo_ui.gd` | 16 | Demo map/city synchronization, overlay/compass/scale/location layout, menu stretch, switch-button configuration, first-visit derivation, exact Simple/Car round trips, and invalid-state fallback. |
+| `testing/smoke/demo_switch_smoke.gd` | Separate smoke | Real button signals and SceneTree changes, exact round trips, button disabling, Restart, Back to menu, and transient-state clearing with isolated offline fixtures. |
+| `testing/tests/test_demo_objects.gd` | 4 | Car-demo tree/street-lamp collision plus oneway road edges, intersection suppression, progressive warning/braking, reset, and tile-local vehicle aggregation. |
 | `testing/tests/test_host_tls.gd` | 1 | Host `network/tls/certificate_bundle_override` points to an existing non-empty `res://ca-certificates.crt`. |
 | `testing/tests/test_purge_cache.py` | 6 | Dry-run/confirmed purge, missing cache, environment/confirmation, unsafe paths, and symlinks. |
 | `testing/tests/test_shader_organization.py` | 2 | Dedicated shader directories, resolved references, and no unreferenced standalone shaders. |
@@ -124,9 +133,9 @@ rendering coverage.
 | Scope | Files | Test evidence |
 |---|---:|---|
 | Addon | 29 | Every addon file has dedicated or shared addon suite evidence; root integration adds host/demo evidence where noted. |
-| Demo | 14 | 6 scripts have direct UI/compass/scale checks, 6 have hosting/indirect checks, and 2 have no dedicated behavioral suite. |
+| Demo | 15 | Direct UI/demo-switch behavior checks plus hosting and indirect evidence; see the suite rows above. |
 | Tools | 5 | `check_roof_holes.gd` has 7 root cases; 4 other tools have no dedicated suite. |
-| **Total current static scope** | **48** | Historical LCOV tables below retain their older 43-file scope. |
+| **Total current static scope** | **49** | Historical LCOV tables below retain their older 43-file scope. |
 
 ## Historical LCOV context — 212 tests on Godot 4.7.2
 
@@ -265,7 +274,8 @@ retained only as historical context. That run predates the dedicated suites for
 ## Other first-party scripts and prioritized gaps
 
 - `openstreetmap_demos/compass.gd`: 3 direct cases in root `test_demo_ui.gd`.
-- `openstreetmap_demos/demo_interface.gd`: 2 direct overlay cases.
+- `openstreetmap_demos/demo_interface.gd`: 2 direct overlay cases plus switch-button/layout and SceneTree smoke evidence.
+- `openstreetmap_demos/demo_switch.gd`: first-visit, round-trip, and fallback UI cases plus the persistent offline SceneTree smoke.
 - `openstreetmap_demos/locations.gd`: 3 direct hosting/loading/layout cases.
 - `openstreetmap_demos/menu.gd`: 1 direct stretch/layout case.
 - `openstreetmap_demos/scale_indicator.gd` and `scale_bar.gd`: 4 direct

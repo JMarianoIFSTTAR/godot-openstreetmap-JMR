@@ -19,14 +19,14 @@ The reference documentation for OpenStreetMap data and tags is defined by the
 The local guides describe this addon's implementation and coverage; they do not
 replace that reference.
 
-The project is tested with **Godot 4.7.2**. It is a scene/script addon, not an
+The project is tested with **Godot 4.8**. It is a scene/script addon, not an
 editor plugin: there is no `plugin.cfg` to enable in the Godot editor.
 
 ## Optional demo consumer
 
 The monorepo includes demo scenes that exercise the addon and show its integration:
 
-1. Open the project with Godot 4.7.2.
+1. Open the project with Godot 4.8.
 2. Press **F5** to open `openstreetmap_demos/menu.tscn`.
 3. Choose **simple**, **car**, or **third_person**.
 4. Use the **Locations** panel to choose a country and city. The first visit to

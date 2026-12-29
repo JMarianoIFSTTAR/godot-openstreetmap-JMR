@@ -216,6 +216,11 @@ Supporting attributes:
   multi-lane roads only (see [`rendering.md`](rendering.md) and the
   [OSM wiki](https://wiki.openstreetmap.org/wiki/Key:lane_markings)). The
   physical `separation=*` tag is not treated as an equivalent;
+- `oneway` on a highway is stored as `data.roads[].oneway`: `yes` becomes
+  `1` (forward along the ordered OSM points), `-1` becomes `-1` (backward),
+  and `no` or an absent tag becomes `0` (double-sens). Other values,
+  including reversible, time-conditional, and lane-specific directions, are
+  conservatively stored as `0`; they are not interpreted by this first version;
 - `service=parking_aisle` on a `highway=service` marks the road
   (`data.roads[].parking_aisle`): renderers may draw it narrower and with a
   distinct material (see [`rendering.md`](rendering.md));

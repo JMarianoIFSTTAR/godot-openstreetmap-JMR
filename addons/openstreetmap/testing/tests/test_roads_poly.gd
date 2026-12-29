@@ -178,6 +178,9 @@ func test_road_class_scales_regular_road_width() -> void:
 	var roads = ROADS_SCRIPT.new()
 	add_child(roads)
 	roads.material = StandardMaterial3D.new()
+	roads.major_road_material = StandardMaterial3D.new()
+	roads.primary_road_material = StandardMaterial3D.new()
+	roads.minor_road_material = StandardMaterial3D.new()
 	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
 	var widths := {}
 	for entry in [[osm.ROAD_CLASS_NORMAL, "normal"], [osm.ROAD_CLASS_MINOR, "minor"],
@@ -189,9 +192,42 @@ func test_road_class_scales_regular_road_width() -> void:
 		await get_tree().process_frame
 		var vertices: PackedVector3Array = roads.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		widths[entry[1]] = _z_width(vertices)
+		var expected_material: Material = roads.material
+		match entry[0]:
+			osm.ROAD_CLASS_MAJOR:
+				expected_material = roads.major_road_material
+			osm.ROAD_CLASS_PRIMARY:
+				expected_material = roads.primary_road_material
+			osm.ROAD_CLASS_MINOR:
+				expected_material = roads.minor_road_material
+		assert_bool(roads.mesh.surface_get_material(0) == expected_material).is_true()
 	assert_float(widths["minor"] / widths["normal"]).is_equal_approx(0.5, 1e-6)
 	assert_float(widths["major"] / widths["normal"]).is_equal_approx(1.5, 1e-6)
 	assert_float(widths["primary"] / widths["normal"]).is_equal_approx(1.25, 1e-6)
+
+	var mixed_roads := [
+		{
+			"width": 1.0, "points": line, "road_type": osm.ROAD_TYPE_NORMAL,
+			"road_class": osm.ROAD_CLASS_NORMAL,
+		},
+		{
+			"width": 1.0, "points": line, "road_type": osm.ROAD_TYPE_NORMAL,
+			"road_class": osm.ROAD_CLASS_MAJOR,
+		},
+	]
+	roads.update_data({"roads": mixed_roads})
+	await get_tree().process_frame
+	assert_int(roads.mesh.get_surface_count()).is_equal(2)
+	assert_bool(roads.mesh.surface_get_material(0) == roads.material).is_true()
+	assert_bool(roads.mesh.surface_get_material(1) == roads.major_road_material).is_true()
+	roads.major_road_material = null
+	roads.primary_road_material = null
+	roads.minor_road_material = null
+	assert_bool(roads.material_for_road_class(osm.ROAD_CLASS_MAJOR) == roads.material).is_true()
+	roads.update_data({"roads": mixed_roads})
+	await get_tree().process_frame
+	assert_int(roads.mesh.get_surface_count()).is_equal(1)
+	assert_bool(roads.mesh.surface_get_material(0) == roads.material).is_true()
 	roads.free()
 
 

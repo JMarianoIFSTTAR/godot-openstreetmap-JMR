@@ -21,6 +21,8 @@ text = "Vehicle demo"
 
 [node name="ThirdPerson" type="Button" parent="VBoxContainer"]
 layout_mode = 2
+visible = false
+disabled = true
 text = "Third person demo"
 
 [node name="Quit" type="Button" parent="VBoxContainer"]

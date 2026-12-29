@@ -1,8 +1,13 @@
-[gd_scene load_steps=3 format=3 uid="uid://bhl2mmd6cinxp"]
+[gd_scene load_steps=5 format=3 uid="uid://bhl2mmd6cinxp"]
 
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/ground.tscn" id="1"]
-[ext_resource type="Material" path="res://addons/openstreetmap/materials/shader_ground_splat_nm.tres" id="2"]
+[ext_resource type="Shader" path="res://openstreetmap_demos/shaders/osm_ground.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://addons/openstreetmap/textures/splatmap.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="4"]
+shader = ExtResource("2")
+shader_parameter/splatmap = ExtResource("3")
 
 [node name="Ground" instance=ExtResource("1")]
 cast_shadow = 0
-surface_material_override/0 = ExtResource("2")
+surface_material_override/0 = SubResource("4")

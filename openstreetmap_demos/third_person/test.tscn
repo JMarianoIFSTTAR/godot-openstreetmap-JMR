@@ -62,6 +62,7 @@ environment = null
 align = 0.0
 
 [node name="Locations" parent="UserInterface" instance=ExtResource("15")]
+demo_scene_path = "res://openstreetmap_demos/third_person/test.tscn"
 
 [connection signal="new_location" from="UserInterface/Locations" to="." method="teleport"]
 [connection signal="new_location" from="UserInterface/Locations" to="Player" method="teleport"]

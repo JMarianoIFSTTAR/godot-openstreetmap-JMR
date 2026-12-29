@@ -5,11 +5,17 @@
 ## value in each data record and the exported width settings. Geometrically
 ## closed rings are passed through Chaikin subdivision; open polylines keep their
 ## exact OSM points. Parking aisles (`service=parking_aisle`) can use a separate
-## material and narrower width.
+## material and narrower width. Regular roads can also have optional materials
+## for the major, primary and minor road classes. When all are null, they share
+## one surface with the regular material, preserving the original mesh layout.
 extends MeshInstance3D
 
-## Material for regular road surfaces.
+## Material for regular road surfaces and the fallback for every road class.
 @export var material : Material
+## Optional class-specific materials. Null values fall back to `material`.
+@export var major_road_material : Material
+@export var primary_road_material : Material
+@export var minor_road_material : Material
 # Optional distinct material for parking aisles (`service=parking_aisle`).
 # When null, aisles are drawn with `material` (only the width differs).
 @export var parking_aisle_material : Material
@@ -53,6 +59,19 @@ func _ready():
 	# Initialization here
 	pass
 
+
+## Returns the optional class material, falling back to the regular material.
+func material_for_road_class(road_class: Variant) -> Material:
+	match road_class:
+		osm.ROAD_CLASS_MAJOR:
+			return major_road_material if major_road_material != null else material
+		osm.ROAD_CLASS_PRIMARY:
+			return primary_road_material if primary_road_material != null else material
+		osm.ROAD_CLASS_MINOR:
+			return minor_road_material if minor_road_material != null else material
+	return material
+
+
 ## Builds road ribbon meshes from tile data and assigns the result to `mesh`.
 ##
 ## `data.roads` is an array of Dictionaries with `width` (the numeric
@@ -61,7 +80,8 @@ func _ready():
 ## tile-local world units), `parking_aisle` (bool), `road_type` (normal,
 ## standalone cycleway, or cycle lane), `road_class` (width class id
 ## from `osm.road_class_id`), `lane_count` (OSM lane count), and
-## `lane_markings` (whether `lane_markings=yes` was present). This script uses
+## `lane_markings` (whether `lane_markings=yes` was present), and `oneway`
+## (direction metadata used by the car demo, not by mesh generation). This script uses
 ## `width` as the multiplier in `lane_width * width + border_width`, not as a
 ## simple integer lane count. The road class scales the half-width of regular roads
 ## (`osm.road_width_scale`); parking aisles keep `parking_aisle_width_scale`
@@ -70,20 +90,32 @@ func _ready():
 ## Traceability: ROAD-RENDER.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
-	var roads_vertices := PackedVector3Array()
-	var roads_normals := PackedVector3Array()
+	var normal_vertices := PackedVector3Array()
+	var normal_normals := PackedVector3Array()
+	var major_vertices := PackedVector3Array()
+	var major_normals := PackedVector3Array()
+	var primary_vertices := PackedVector3Array()
+	var primary_normals := PackedVector3Array()
+	var minor_vertices := PackedVector3Array()
+	var minor_normals := PackedVector3Array()
 	var aisle_vertices := PackedVector3Array()
 	var aisle_normals := PackedVector3Array()
 	var cycleway_vertices := PackedVector3Array()
 	var cycleway_normals := PackedVector3Array()
 	var marking_vertices := PackedVector3Array()
 	var marking_normals := PackedVector3Array()
+	var use_class_materials := (
+		major_road_material != null
+		or primary_road_material != null
+		or minor_road_material != null
+	)
 	for road in data.roads:
 		var lanes: Variant = road.width
 		var points: Variant = road.points
 		var is_aisle: Variant = road.get("parking_aisle", false)
 		var road_type: Variant = road.get("road_type", osm.ROAD_TYPE_NORMAL)
-		var class_scale: Variant = osm.road_width_scale(road.get("road_class", osm.ROAD_CLASS_NORMAL))
+		var road_class: Variant = road.get("road_class", osm.ROAD_CLASS_NORMAL)
+		var class_scale: Variant = osm.road_width_scale(road_class)
 		var half_width: Variant = (lane_width*lanes+border_width) * (parking_aisle_width_scale if is_aisle else class_scale)
 		if is_closed_ring(points):
 			points = smooth_closed_ring(points)
@@ -95,7 +127,18 @@ func update_data(data):
 				if is_aisle:
 					append_ribbon(aisle_vertices, aisle_normals, points, half_width, road_height)
 				else:
-					append_ribbon(roads_vertices, roads_normals, points, half_width, road_height)
+					if not use_class_materials:
+						append_ribbon(normal_vertices, normal_normals, points, half_width, road_height)
+					else:
+						match road_class:
+							osm.ROAD_CLASS_MAJOR:
+								append_ribbon(major_vertices, major_normals, points, half_width, road_height)
+							osm.ROAD_CLASS_PRIMARY:
+								append_ribbon(primary_vertices, primary_normals, points, half_width, road_height)
+							osm.ROAD_CLASS_MINOR:
+								append_ribbon(minor_vertices, minor_normals, points, half_width, road_height)
+							_:
+								append_ribbon(normal_vertices, normal_normals, points, half_width, road_height)
 			if road_type == osm.ROAD_TYPE_CYCLE_LANE && render_cycleways:
 				var cycleway_half_width: Variant = half_width * cycleway_width_scale
 				var offset: Variant = half_width - cycleway_half_width
@@ -114,8 +157,26 @@ func update_data(data):
 			append_dashed_center_line(
 				marking_vertices, marking_normals, points, road_height + LANE_MARKING_HEIGHT_OFFSET
 			)
-	if render_roads && roads_vertices.size() > 0:
-		add_ribbon_surface(generated_mesh, roads_vertices, roads_normals, material)
+	if render_roads && normal_vertices.size() > 0:
+		add_ribbon_surface(
+			generated_mesh, normal_vertices, normal_normals,
+			material_for_road_class(osm.ROAD_CLASS_NORMAL)
+		)
+	if render_roads && major_vertices.size() > 0:
+		add_ribbon_surface(
+			generated_mesh, major_vertices, major_normals,
+			material_for_road_class(osm.ROAD_CLASS_MAJOR)
+		)
+	if render_roads && primary_vertices.size() > 0:
+		add_ribbon_surface(
+			generated_mesh, primary_vertices, primary_normals,
+			material_for_road_class(osm.ROAD_CLASS_PRIMARY)
+		)
+	if render_roads && minor_vertices.size() > 0:
+		add_ribbon_surface(
+			generated_mesh, minor_vertices, minor_normals,
+			material_for_road_class(osm.ROAD_CLASS_MINOR)
+		)
 	if render_roads && aisle_vertices.size() > 0:
 		var aisle_mat := parking_aisle_material if parking_aisle_material != null else material
 		add_ribbon_surface(generated_mesh, aisle_vertices, aisle_normals, aisle_mat)

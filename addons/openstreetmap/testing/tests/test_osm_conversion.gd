@@ -168,7 +168,7 @@ func _skip_to_waterways(file: FileAccess) -> int:
 		_skip_points(file)
 	var road_count := file.get_16()
 	for i in range(road_count):
-		for b in range(5):
+		for b in range(6):
 			file.get_8()
 		_skip_points(file)
 	var railway_count := file.get_16()
@@ -259,6 +259,7 @@ func test_gen_twm_separates_railways_and_handles_combined_tags_and_tile_edges() 
 	assert_int(file.get_8()).is_equal(osm.ROAD_TYPE_NORMAL)
 	assert_int(file.get_8()).is_equal(osm.ROAD_CLASS_MINOR) # highway=service
 	assert_int(file.get_8()).is_equal(0) # no lane markings
+	assert_int(file.get_8()).is_equal(0) # double-sens
 	var road_point_count := file.get_16()
 	for j in range(road_point_count):
 		file.get_float()
@@ -521,6 +522,7 @@ func test_gen_twm_keeps_road_crossing_tile_without_vertex_inside() -> void:
 	file.get_8()
 	assert_int(file.get_8()).is_equal(osm.ROAD_CLASS_NORMAL) # highway=residential
 	file.get_8() # lane markings flag
+	file.get_8() # oneway flag
 	# Collinear simplification keeps only the two endpoints, both outside.
 	var point_count := file.get_16()
 	assert_int(point_count).is_equal(2)
@@ -658,6 +660,7 @@ func test_gen_twm_stores_road_class_per_highway_value() -> void:
 		file.get_8() # road type
 		assert_int(file.get_8()).is_equal(expected[i])
 		file.get_8() # lane markings flag
+		file.get_8() # oneway flag
 		var point_count := file.get_16()
 		for j in range(point_count):
 			file.get_float()
@@ -677,15 +680,15 @@ const LANE_MARKINGS_FIXTURE = """
   <node id='8' lon='0.0008' lat='-0.0001'/>
   <way id='10'>
     <nd ref='1'/><nd ref='2'/>
-    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='yes'/>
+    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='yes'/><tag k='oneway' v='yes'/>
   </way>
   <way id='11'>
     <nd ref='3'/><nd ref='4'/>
-    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='no'/>
+    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='no'/><tag k='oneway' v='no'/>
   </way>
   <way id='12'>
     <nd ref='5'/><nd ref='6'/>
-    <tag k='highway' v='residential'/><tag k='lanes' v='2'/>
+    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='oneway' v='-1'/>
   </way>
   <way id='13'>
     <nd ref='7'/><nd ref='8'/>
@@ -695,7 +698,7 @@ const LANE_MARKINGS_FIXTURE = """
 """
 
 
-func test_gen_twm_stores_lane_markings_flag() -> void:
+func test_gen_twm_stores_lane_markings_and_oneway_flags() -> void:
 	var input = _write_fixture("lane-markings.osm", LANE_MARKINGS_FIXTURE)
 	var output = input.get_base_dir() + "/lane-markings.twm"
 	assert_bool(_convert(input, output)).is_true()
@@ -711,12 +714,14 @@ func test_gen_twm_stores_lane_markings_flag() -> void:
 	assert_int(file.get_16()).is_equal(4)
 	var expected_lanes := [2, 2, 2, 1]
 	var expected_markings := [1, 0, 0, 1]
+	var expected_oneway := [1, 0, 2, 0]
 	for i in range(4):
 		assert_int(file.get_8()).is_equal(expected_lanes[i])
 		file.get_8() # parking aisle flag
 		file.get_8() # road type
 		file.get_8() # road class
 		assert_int(file.get_8()).is_equal(expected_markings[i])
+		assert_int(file.get_8()).is_equal(expected_oneway[i])
 		var point_count := file.get_16()
 		assert_int(point_count).is_equal(2)
 		for j in range(point_count):

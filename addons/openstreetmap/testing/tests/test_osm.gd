@@ -15,9 +15,13 @@ func test_tile_size_matches_formula() -> void:
 
 func test_twm_format_constants() -> void:
 	assert_int(osm.TWM_ID).is_equal(7938)
-	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21, then 21→22, then 22→23, then 23→24, then 24→25, then 25→26).
+	# Current .twm format version (bumped 6→13 "TWM v13", 13→15, 15→16, 16→17, 17→18, then 18→19, then 19→20, then 20→21, then 21→22, then 22→23, then 23→24, then 24→25, then 25→26, then 26→27).
 	# Keep in sync with every TWM_VERSION bump in global/osm.gd.
-	assert_int(osm.TWM_VERSION).is_equal(26)
+	assert_int(osm.TWM_VERSION).is_equal(27)
+	assert_int(osm.oneway_direction("yes")).is_equal(osm.ONEWAY_FORWARD)
+	assert_int(osm.oneway_direction("no")).is_equal(osm.ONEWAY_BOTH_WAYS)
+	assert_int(osm.oneway_direction("-1")).is_equal(osm.ONEWAY_BACKWARD)
+	assert_int(osm.oneway_direction("reversible")).is_equal(osm.ONEWAY_BOTH_WAYS)
 
 
 func test_tile_size_is_about_611_meters() -> void:

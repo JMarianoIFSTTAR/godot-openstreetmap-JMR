@@ -6,12 +6,14 @@ listed in the `Map >> map_objects` export of the demo scene. Renderers must
 implement `update_data(data)`; ground-aware renderers add
 `set_ground_texture(texture)` and view-dependent ones `set_center(p)`.
 
-The demos mount (approximately, they differ slightly):
+The `car` and `simple` demos mount the same 20 ordered visual scenes. `car`
+additionally mounts its physics `collider`; `third_person` keeps its own
+configuration:
 
 | Demo | map_objects |
 |---|---|
-| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects), railways, platforms, catenary masts, waterways |
-| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts, waterways |
+| simple | Same visual scenes and order as `car`, without the physics collider |
+| car | buildings, ground (splatmap), trees, fountains, post_boxes, roads, road_sides, grass (details), cycleways, traffic lights, bus stops, street lamps, benches, railways, platforms, catenary masts, railway stations/halts/tram stops, waterways, plus collider |
 | third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts, waterways |
 
 ## Ground (splatmap texture)
@@ -20,8 +22,10 @@ The demos mount (approximately, they differ slightly):
 `DrawGround` node (`draw_ground.gd`) is a `Node2D` painter:
 
 - `scale ≈ 1.676 px/unit` so the 1024 px texture covers exactly `TILE_SIZE`;
-- it stamps the tile data as flat colours: **water** blue, **grass** green,
-  **buildings** black, **roads** grey (`width = max(1, road.width)*0.5+1`);
+- by default, it stamps the legacy splatmask colours: **water** blue, **grass**
+  green, **buildings** black, and **roads** red when `draw_roads` is enabled
+  (`width = max(1, road.width)*0.5+1`). `osm_palette = true` selects the measured
+  OpenStreetMap demo colours instead;
 - `map.gd:generate_ground_texture(tile)` serializes one tile at a time
   (`await` two frames), renders the viewport and converts it to an
   `ImageTexture`, then calls `tile.set_ground_texture(texture)`, which
@@ -29,11 +33,56 @@ The demos mount (approximately, they differ slightly):
 
 Use: `ground.gd` applies it either as `albedo_texture` (`StandardMaterial3D`)
 or as the `splatmap` shader parameter (`ShaderMaterial`); `details.gd` uses it
-as the particle-placement splatmap. Demo `ground.tscn` and
-`openstreetmap_demos/shaders/ground.gdshader` customize this (e.g.
-`use_splatmap = false` in the simple demo, where that shader instead shades the
-ground with a perlin grey-beige urban-surface tone so built-up areas don't render
-as grass; parks are drawn on top by `grass.tscn`).
+as the particle-placement splatmap. `car` and `simple` both use
+`car/ground.tscn` with the splatmap enabled. Their `Map` nodes set
+`draw_roads = false` and `osm_palette = true`: `car/roads.tscn` draws road
+ribbons explicitly, while water, grass, parking and sport remain painted into
+the splatmap by `draw_ground.gd`. The former simple perlin ground and separate
+zone meshes are no longer mounted by `simple/test.tscn`.
+
+The car-local `openstreetmap_demos/shaders/osm_ground.gdshader` displays the
+splatmap RGB directly with `render_mode unshaded`, instead of interpreting it as
+realistic texture masks or darkening the cartographic colours with scene light.
+Buildings, trees, and street objects remain lit to preserve the 3D depth cue.
+The addon's original ground shader and `third_person` materials are unchanged;
+`osm_palette` defaults to `false`.
+
+### Measured OSM demo palette
+
+The colours below were measured from the map image linked by
+[Positrace's OpenStreetMap colors page](https://kb.positrace.com/open-street-map-colors)
+and checked against the supplied Valenciennes OSM capture. They describe those
+reference images, not a complete official OSM Carto style.
+
+| Feature | Colour | Use in `car` / `simple` |
+|---|---|---|
+| Residential background | `#E0DFDF` | Ground background (approximation) |
+| Parking / light grey | `#EEEEEE` | Parking polygons, aisles and asphalt sport surfaces |
+| Park / vegetation | `#C8FACC` | Grass, parks and turf sport surfaces |
+| Building fill | `#D9D0C9` | Building footprints and walls |
+| Building outline tone | `#C3B5AA` | Building roofs |
+| Major road | `#FCD6A4` | Major and primary road ribbons |
+| Secondary road | `#F7FABF` | Normal road ribbons |
+| Local road | `#FFFFFF` | Minor road ribbons |
+| Pedestrian fill | `#F2EFE9` | Road sides and default land/pedestrian areas |
+| Water | `#AAD3DF` | Water polygons and waterways |
+
+The current TWM has no residential/commercial `landuse` sections. `#E0DFDF` as
+the whole ground background is therefore an urban/residential approximation,
+not an exact reconstruction of landuse polygons. `#F2EFE9` remains the default
+land and pedestrian fill.
+
+The Valenciennes capture shows local roads in `#FFFFFF`. `ROAD_CLASS_NORMAL`
+also includes secondary roads, so its material remains `#F7FABF` for now:
+changing it to white would improve local-road fidelity but would also make
+secondary roads white. An exact split requires distinct road classes in the
+TWM data.
+
+The reference images do not label sport-surface colours: clay approximately
+uses `#FCD6A4`, acrylic `#AAD3DF`, asphalt `#EEEEEE`, and
+grass/artificial turf/default `#C8FACC`. Cycleways use an unshaded local white,
+also an approximation because the references do not label them. Existing tree
+and street-object models keep their materials.
 
 Standalone addon shaders live in `addons/openstreetmap/shaders/`; demo-specific
 shaders live in `openstreetmap_demos/shaders/`.
@@ -55,15 +104,20 @@ referenced anywhere and is dead code.
 The road width coming from the data is `SPLAT_SIZE · lanes / 128`
 (512 → `4 · lanes` units) and is scaled down again for the flat colour stamp:
 `max(1, r.width) * 0.5 + 1` px. `road_sides` scenes reuse `roads_poly` with a
-different material (sidewalk look; the `simple` demo uses a neutral concrete
-material without emission).
+different material. The shared `car`/`simple` scene uses the measured pedestrian
+fill `#F2EFE9`, unshaded and without emission; `third_person` keeps its own material.
 
-The road surface material is exported by the scene (`roads.tscn`). The
-`simple` demo uses a very dark asphalt fill (`Color(0.02, 0.02, 0.02, 1)`,
-`metallic = 0`, `roughness = 0.9`); `third_person` applies the same dark tint
-to its street texture. This deliberate contrast makes the light lane markings
-readable. The `simple` environment (`test.tscn`) retains
-`ambient_light_energy = 0.5` with `ambient_light_sky_contribution = 0`.
+The regular road material is exported as `material`. Optional
+`major_road_material`, `primary_road_material`, and `minor_road_material`
+exports select class-specific surfaces and fall back to `material` when null.
+If all three are null, regular roads still share one surface as before.
+`simple/roads.tscn`, inherited by `car/roads.tscn`, assigns unshaded `#F7FABF`
+to normal roads, `#FCD6A4` to major/primary roads, `#FFFFFF` to minor roads,
+and `#EEEEEE` to parking aisles. Both current demos mount `car/roads.tscn`;
+`third_person` retains its previous dark street materials and single-surface
+fallback. The `simple` environment
+(`test.tscn`) retains `ambient_light_energy = 0.5` with
+`ambient_light_sky_contribution = 0`.
 
 **Lane markings** are an intentional approximation of OSM
 [`lane_markings=yes`](https://wiki.openstreetmap.org/wiki/Key:lane_markings),
@@ -81,6 +135,12 @@ is very light grey (`Color(0.95, 0.95, 0.95, 1)`), unshaded, and double-sided;
 segments. The simple and third-person `road_sides.tscn` scenes and the car
 `cycleways.tscn` scene explicitly set `render_lane_markings = false`, so road
 sides and cycleway-only views do not acquire center lines.
+
+**Oneway direction** is metadata rather than road-mesh geometry. The TWM reader
+exposes `data.roads[].oneway` as 0 (double-sens), 1 (forward along the OSM
+points), or -1 (backward). The car demo consumes it for its documented
+wrong-way alert and progressive brake; ribbon generation is unchanged. See
+[`demos.md`](demos.md#vehicle-demo--cartesttscn-works) for the limits.
 
 **Railway alignments** are stored separately in `data.railways` (see
 [`data-pipeline.md`](data-pipeline.md)). The TWM reader exposes each record as
@@ -147,18 +207,20 @@ the `map_objects` of the simple, car, and third-person demos.
   (`hue` from `polygon[0].x + polygon[0].y`);
 - wall/roof materials are exported per scene.
 
-The **simple** demo uses its own flat-slab renderer
-(`openstreetmap_demos/simple/buildings.gd`): no roofs, one box per footprint at
-`building_height × levels` (default 3 m/storey).
+The **car** and **simple** demos share `car/buildings.tscn`. Its local wall and
+roof subresources use `#D9D0C9` and `#C3B5AA`, so the shared materials in
+`openstreetmap_demos/materials/` remain unchanged for `third_person`. The older
+`openstreetmap_demos/simple/buildings.gd` flat-slab renderer is not mounted by
+the aligned `simple/test.tscn`.
 
 ## Water, grass, parking and sports lots
 
-`zones_poly.gd` (MeshInstance3D) triangulates the water/grass/parking/sport
+`zones_poly.gd` (MeshInstance3D) can triangulate the water/grass/parking/sport
 polygons (`zone` export: `Grass`/`Water`/`Parking`/`Sport`) into a flat mesh at
-the per-scene `height` (0.02 in the `simple` demo). The parking surfaces
-(`amenity=parking` footprints) share the same pipeline; the `simple` demo adds
-a dedicated `parking.tscn` with a neutral concrete material, and the ground
-splatmap stamps them light grey (`draw_ground.gd`).
+the per-scene `height`. Configurations that mount these zone scenes retain that
+path. In the aligned `car` and `simple` demos, separate zone meshes are not
+mounted: `draw_ground.gd` paints water `#AAD3DF`, grass `#C8FACC`, parking
+`#EEEEEE`, and sport surfaces into the direct-color ground splatmap.
 
 Open `waterway=*` ways are exposed as `data.waterways` and rendered by
 `waterways_poly.gd` as flat blue ribbons. The scene exports `material`, `width`
@@ -167,24 +229,24 @@ all three demos. Closed water polygons continue to use `zones_poly.gd`, and
 `draw_ground.gd` also stamps the linear waterways into the ground splatmap.
 
 Sports facilities (`leisure=stadium`, `pitch`, `sports_centre`,
-`sports_hall`) are carried as `data.sport` and rendered the same way:
-`simple/sport.tscn` uses a grass-green material, and the ground splatmap
-stamps them mid-green (darker than the bright `grass` green).
+`sports_hall`) are carried as `data.sport` and rendered either by a mounted
+zone scene or by the ground splatmap. The aligned demos use the splatmap path.
 
 **Court surfaces** are identified per polygon through the `surface` tag
 (`data.sport_surface[]`, parallel to `data.sport`): tennis courts for instance
 are tagged `sport=tennis` + `surface=clay|acrylic|asphalt`. `sport.tscn`
-exposes `surface_materials` (indexed by surface id minus one) and the splatmap
-stamps the same palette:
+exposes `surface_materials` (indexed by surface id minus one). `DrawGround`
+keeps its legacy colours by default and uses the following opt-in OSM demo
+approximations when `osm_palette` is enabled:
 
-| surface id | OSM `surface=` | colour |
-|---|---|---|
-| 0 | — / unknown | default green |
-| 1 | `clay` | terracotta |
-| 2 | `acrylic` | blue |
-| 3 | `asphalt` | grey |
-| 4 | `artificial_turf` | dark green |
-| 5 | `grass` | light green |
+| surface id | OSM `surface=` | legacy colour | OSM demo colour |
+|---|---|---|---|
+| 0 | — / unknown | default green | `#C8FACC` |
+| 1 | `clay` | terracotta | `#FCD6A4` (approximation) |
+| 2 | `acrylic` | blue | `#AAD3DF` (approximation) |
+| 3 | `asphalt` | grey | `#EEEEEE` (approximation) |
+| 4 | `artificial_turf` | dark green | `#C8FACC` |
+| 5 | `grass` | light green | `#C8FACC` |
 
 ## Parking aisles
 
@@ -193,8 +255,8 @@ Roads tagged `service=parking_aisle` are carried through the TWM as
 
 - **narrower** than regular roads of the same lane count
   (`parking_aisle_width_scale = 0.5`, default);
-- with the **`parking_aisle_material`** export when set (the `simple` demo
-  provides a distinct lighter grey), otherwise the regular `material`.
+- with the **`parking_aisle_material`** export when set (the shared
+  `car`/`simple` road scene provides `#EEEEEE`), otherwise the regular `material`.
 
 ## Street objects
 
@@ -261,3 +323,10 @@ Catenary masts do not go through `collider.gd`: each instance of
 `catenary_mast.tscn` is a `StaticBody3D` with its own `CylinderShape3D`
 collision shape on layer 1, so mounted masts are solid in every demo where
 physics is active.
+
+Street lamps work the same way. Their shared
+`openstreetmap_demos/simple/objects/street_lamp.tscn` scene is a `StaticBody3D`
+on layer 1 with a `CylinderShape3D` around the 6 m pole: height 6.0, radius 0.15,
+centered at y = 3.0. The visual head is positioned at y = 6.06. Vehicles and
+characters therefore cannot drive or walk through the pole in `car`, `simple`,
+or a directly launched `third_person` demo.

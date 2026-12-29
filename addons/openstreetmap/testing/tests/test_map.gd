@@ -149,6 +149,7 @@ func test_set_center_forwards_local_center_without_reloading() -> void:
 
 	map.set_center(center_offset)
 
+	assert_vector(map.center_offset).is_equal(center_offset)
 	assert_bool(first.tile_coordinates.is_empty()).is_true()
 	assert_bool(second.tile_coordinates.is_empty()).is_true()
 	assert_int(first.center_calls.size()).is_equal(1)
@@ -309,6 +310,9 @@ func test_generate_ground_texture_processes_queued_tiles_in_order() -> void:
 	_isolate_user_dir("map_ground_texture")
 	var map = MAP_SCENE.instantiate()
 	add_child(map)
+	map.draw_roads = false
+	assert_bool(map.osm_palette).is_false()
+	map.osm_palette = true
 	var first = FakeTile.new()
 	first.x = 1
 	first.y = 2
@@ -340,4 +344,29 @@ func test_generate_ground_texture_processes_queued_tiles_in_order() -> void:
 	assert_bool(map.ground_texture_queue.is_empty()).is_true()
 	assert_int(map.get_node("GroundTextureGenerator").render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)
 	assert_bool(map.get_node("GroundTextureGenerator/DrawGround").data == second.data).is_true()
+	assert_bool(map.get_node("GroundTextureGenerator/DrawGround").draw_roads).is_false()
+	assert_bool(map.get_node("GroundTextureGenerator/DrawGround").osm_palette).is_true()
+	var pending = FakeTile.new()
+	pending.data = {"grass": []}
+	map.add_child(pending)
+	map.generate_ground_texture(pending)
+	remove_child(map)
+	map.generate_ground_texture(pending)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(map.ground_texture_queue.is_empty()).is_true()
+	assert_int(pending.ground_textures.size()).is_equal(0)
 	map.free()
+
+	var freed_map = MAP_SCENE.instantiate()
+	add_child(freed_map)
+	var freed_pending = FakeTile.new()
+	freed_pending.data = {"grass": []}
+	freed_map.generate_ground_texture(freed_pending)
+	await get_tree().process_frame
+	freed_map.free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(freed_map)).is_false()
+	assert_int(freed_pending.ground_textures.size()).is_equal(0)
+	freed_pending.free()

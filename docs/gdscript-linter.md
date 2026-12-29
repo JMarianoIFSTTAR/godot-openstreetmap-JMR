@@ -3,6 +3,9 @@
 - Snapshot: 2026-12-28 (UTC)
 - Engine: Godot 4.7.2
 - Addon: GDScript Linter 3.3.0
+- Status: historical report; the current project target is Godot 4.8.
+  Reproduction commands below record the original 4.7.2 environment, not
+  current validation instructions.
 
 ## Reproduction
 

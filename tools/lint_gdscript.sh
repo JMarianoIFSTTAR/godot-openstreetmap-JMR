@@ -7,7 +7,7 @@ GODOT_BIN="${GODOT_BIN:-godot}"
 LINTER_SCRIPT="res://addons/gdscript-linter/analyzer/analyze-cli.gd"
 
 if ! command -v "$GODOT_BIN" >/dev/null 2>&1; then
-    echo "Godot binary not found: '$GODOT_BIN'. Set GODOT_BIN to a Godot 4.7.2 binary." >&2
+    echo "Godot binary not found: '$GODOT_BIN'. Set GODOT_BIN to a Godot 4.8 binary." >&2
     exit 127
 fi
 

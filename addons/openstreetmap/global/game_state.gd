@@ -1,8 +1,11 @@
 ## Persists a dictionary of user and player values to `user://savedata.bin`.
 ##
 ## Values are loaded when the node is ready. `set_var()` changes only the
-## in-memory dictionary; call `write()` to persist those changes.
+## in-memory dictionary; call `write()` to persist those changes. Keys starting
+## with `Demo/` are transient and are excluded from disk reads and writes.
 extends Node
+
+const TRANSIENT_PREFIX = "Demo/"
 
 ## Configurable to allow isolated test fixtures; defaults to the real save path.
 var variables_file_name := "user://savedata.bin"
@@ -11,6 +14,15 @@ var variables: Variant = { "Player/Position/X": 0.0, "Player/Position/Y": 0.0 }
 
 func _ready():
 	read()
+
+
+func _persistent_variables(source: Dictionary) -> Dictionary:
+	var result: Dictionary = source.duplicate(true)
+	for key in result.keys():
+		if str(key).begins_with(TRANSIENT_PREFIX):
+			result.erase(key)
+	return result
+
 
 # user configuration
 
@@ -46,6 +58,8 @@ func read():
 	var file := FileAccess.open(variables_file_name, FileAccess.READ)
 	if file != null:
 		variables = file.get_var()
+		if variables is Dictionary:
+			variables = _persistent_variables(variables)
 		file.close()
 
 ## Writes the in-memory variables to the binary save file.
@@ -58,7 +72,10 @@ func write():
 
 	var file := FileAccess.open(variables_file_name, FileAccess.WRITE)
 	if file != null:
-		file.store_var(variables)
+		if variables is Dictionary:
+			file.store_var(_persistent_variables(variables))
+		else:
+			file.store_var(variables)
 		file.close()
 
 ## Clears the in-memory variables and attempts to persist the empty dictionary

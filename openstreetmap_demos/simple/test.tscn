@@ -1,18 +1,15 @@
-[gd_scene load_steps=29 format=3 uid="uid://b1rkltcvp3i7t"]
+[gd_scene load_steps=28 format=3 uid="uid://b1rkltcvp3i7t"]
 
 [ext_resource type="Script" path="res://openstreetmap_demos/simple/test.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://pmgtsmqeruxd" path="res://openstreetmap_demos/simple/camera.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://3iuepuya8jhv" path="res://addons/openstreetmap/map.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/buildings.tscn" id="4"]
-[ext_resource type="PackedScene" uid="uid://bmijn6aed7mjy" path="res://openstreetmap_demos/simple/ground.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/trees.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/buildings.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/ground.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/trees.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/fountains.tscn" id="7"]
-[ext_resource type="PackedScene" uid="uid://shtxutb3jr7v" path="res://openstreetmap_demos/simple/roads.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/roads.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/road_sides.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/grass.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/water.tscn" id="11"]
-[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/parking.tscn" id="18"]
-[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/sport.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/grass.tscn" id="10"]
 [ext_resource type="PackedScene" uid="uid://bwn11q77t1244" path="res://openstreetmap_demos/demo_interface.tscn" id="12"]
 [ext_resource type="PackedScene" uid="uid://lecy11mwj2sp" path="res://openstreetmap_demos/locations.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/traffic_lights.tscn" id="14"]
@@ -27,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/railway_halts.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/railway_tram_stops.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://addons/openstreetmap/waterways_poly.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/post_boxes.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/car/cycleways.tscn" id="29"]
 
 [sub_resource type="Environment" id="2"]
 background_mode = 2
@@ -48,7 +47,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 environment = SubResource("2")
 
 [node name="Map" parent="." instance=ExtResource("3")]
-map_objects = [ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("18"), ExtResource("19"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27")]
+draw_roads = false
+osm_palette = true
+map_objects = [ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("28"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("29"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27")]
 
 [node name="Ground" type="Area3D" parent="."]
 
@@ -59,8 +60,11 @@ shape = SubResource("3")
 transform = Transform3D(1, 0, 0, 0, 0.325859, 0.945418, 0, -0.945418, 0.325859, 0, 39.6899, 0.910561)
 
 [node name="UserInterface" parent="." instance=ExtResource("12")]
+switch_scene_path = "res://openstreetmap_demos/car/test.tscn"
+switch_label = "Vehicle demo"
 
 [node name="Locations" parent="UserInterface" instance=ExtResource("13")]
+demo_scene_path = "res://openstreetmap_demos/simple/test.tscn"
 
 [connection signal="input_event" from="Ground" to="." method="_on_Ground_input_event"]
 [connection signal="new_location" from="UserInterface/Locations" to="." method="teleport"]

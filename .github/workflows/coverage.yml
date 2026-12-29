@@ -25,7 +25,7 @@ jobs:
 
       - name: Download gdcov runner
         env:
-          GODOT_VERSION: "4.7.2-stable"
+          GODOT_VERSION: "4.8-rc1"
           PLUGIN_REPO: "godot-gdunit-labs/gdUnit4-coverage"
         run: |
           asset="gdcov-${GODOT_VERSION}-linux-x86_64.zip"
@@ -39,13 +39,13 @@ jobs:
 
       - name: Import project
         run: |
-          "./bin/gdcov-4.7.2-stable" --headless --path . --import
+          "./bin/gdcov-4.8-rc1" --headless --path . --import
           test -f .godot/global_script_class_cache.cfg
 
       - name: Run addon tests with coverage
         run: |
           mkdir -p testing/results addons/openstreetmap/testing/results
-          "./bin/gdcov-4.7.2-stable" --headless --path . \
+          "./bin/gdcov-4.8-rc1" --headless --path . \
             -s -d --ignore-error-breaks \
             res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
             -a res://addons/openstreetmap/testing/tests/ \
@@ -58,7 +58,7 @@ jobs:
       - name: Run demo and host integration tests with coverage
         run: |
           mkdir -p testing/results
-          "./bin/gdcov-4.7.2-stable" --headless --path . \
+          "./bin/gdcov-4.8-rc1" --headless --path . \
             -s -d --ignore-error-breaks \
             res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
             -a res://testing/tests/ \

@@ -7,7 +7,7 @@ The main objective of this project is the development of the
 development by showing how the addon is used and integrated.
 
 The addon renders OpenStreetMap data in 3D. This fork of
-`github.com/RodZill4/godot-openstreetmap` is restored to run under Godot 4.7.2.
+`github.com/RodZill4/godot-openstreetmap` is restored to run under Godot 4.8.
 
 ## Language
 
@@ -43,7 +43,7 @@ See the [addon user guide](addons/openstreetmap/README.md) for installation.
 
 ## Structure
 
-- `project.godot` — Godot 4.7.2 project (main scene `openstreetmap_demos/menu.tscn`;
+- `project.godot` — Godot 4.8 project (main scene `openstreetmap_demos/menu.tscn`;
   6 autoloads: `osm`, `geometry`, `meshes`, `game_state`, `http`, `background`).
 - `addons/openstreetmap/` — **the autonomous addon subproject** (own README and
   LICENSE; separate-publication candidate):
@@ -68,35 +68,38 @@ See the [addon user guide](addons/openstreetmap/README.md) for installation.
   `third_person/` (character).
 - `docs/` — monorepo technical documentation, including the
   [subproject guide](docs/addon-subproject.md).
-- `testing/` — root demo/host/tools integration gdUnit4 and Python tests;
-  [`testing/README.md`](testing/README.md) documents the separate and combined
-  runners. The root runner defaults `GODOT_BIN` to `/snap/bin/godot-4`, which
+- `testing/` — root demo/host/tools integration gdUnit4 and Python tests, plus
+  `testing/smoke/` SceneTree checks; [`testing/README.md`](testing/README.md)
+  documents the separate and combined runners. The root runner defaults `GODOT_BIN` to `/snap/bin/godot-4`, which
   CI can override.
 - `ca-certificates.crt` — TLS bundle used for network requests; `default_env.tres`
   (sky/environment); `LICENSE` (MIT, © 2017 Rodolphe Suescun).
 
 ## State
 
-- **Godot 4.7.2** (`config/features=PackedStringArray("4.7")`); `config/name`
+- **Godot 4.8** (`config/features=PackedStringArray("4.8")`); `config/name`
   remains `godot-openstreetmap v4.1.2` to preserve the existing user-data and
   cache path.
 - All scenes, meshes and materials use Godot 4 text format
   (`format=3`, `PackedByteArray` written as decimal bytes) and target Godot
-  4.7.2.
+  4.8.
 - **Simple demo** runs, although documented by the author as "working although
   unstable" (default teleport to Valenciennes, lat/lon (50.3579317, 3.5234846),
   zoom 16).
-- **Vehicle (car/) and third-person demos** run under Godot 4.7.2: the car
+- **Vehicle (car/) and third-person demos** run under Godot 4.8: the car
   scene renders the splatmap ground with its `VehicleBody3D` physics, and the
   third-person character loads its `AnimationLibrary` (`Die`, `Idle`, `Punch`,
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
 - **Current functional verification:** separate runs with `/snap/bin/godot-4`
   version `4.8.stable.mono.official.6b1d9928d` passed addon **207/207 gdUnit4
   cases in 31 suites** plus **2/2 Python cases**, and root integration
-  **23/23 gdUnit4 cases in 4 suites** plus **8/8 Python cases**. The combined
-  total is **230 gdUnit4 cases across 35 suites and 10 Python cases**. This is
-  verification under the Snap 4.8 binary, not a project migration; the project
-  target remains **Godot 4.7.2** as stated above.
+  **28/28 gdUnit4 cases in 4 suites** plus **8/8 Python cases**. The combined
+  total is **235 gdUnit4 cases across 35 suites** and **10 Python cases**.
+  The separate `testing/smoke/demo_switch_smoke.gd` SceneTree check also passed
+  with `failures=0`. These are functional test results for the Godot 4.8
+  target, not new coverage measurements. Coverage CI separately uses
+  `gdcov-4.8-rc1` until a stable 4.8
+  runner is published.
 - Save changes remain in memory until `game_state.write()` is called. Other
   notable leftovers: some invalid `ext_resource` UID hints that fall back to text
   paths, "Polygon broken" warnings from `draw_ground.gd`, and large binary assets
@@ -117,7 +120,7 @@ separate-publication scope, and validation procedure, see
 
 ## Usage
 
-1. Open the project with **Godot 4.7.2** and run the main scene (F5).
+1. Open the project with **Godot 4.8** and run the main scene (F5).
 2. Pick a demo. The simple demo downloads OSM data on demand: an internet
    connection is required on first view of an area.
 3. Tile data is cached under `user://tiles3d/`; see
