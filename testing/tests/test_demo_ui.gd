@@ -6,6 +6,9 @@ const DEMO_INTERFACE_SCENE = preload("res://openstreetmap_demos/demo_interface.t
 const LOCATIONS_SCENE = preload("res://openstreetmap_demos/locations.tscn")
 const MENU_SCENE = preload("res://openstreetmap_demos/menu.tscn")
 const COMPASS_SCENE = preload("res://openstreetmap_demos/compass.tscn")
+const SCALE_INDICATOR_SCENE = preload("res://openstreetmap_demos/scale_indicator.tscn")
+const SCALE_INDICATOR_SCRIPT = preload("res://openstreetmap_demos/scale_indicator.gd")
+const SIMPLE_CAMERA_SCENE = preload("res://openstreetmap_demos/simple/camera.tscn")
 
 
 class RecordingMap:
@@ -168,6 +171,178 @@ func test_compass_stays_top_right_without_overlapping_controls() -> void:
 			var other := overlay.get_node(control_name) as Control
 			assert_bool(rect.intersects(other.get_global_rect())).is_false()
 	overlay.free()
+	window.content_scale_mode = previous_mode
+	window.size = previous_size
+	await get_tree().process_frame
+
+
+func test_scale_indicator_formats_zoom_and_distances() -> void:
+	assert_str(SCALE_INDICATOR_SCRIPT.format_zoom(null)).is_equal("Camera zoom: N/A")
+	assert_str(SCALE_INDICATOR_SCRIPT.format_zoom(10.0)).is_equal("Camera zoom: 10.00")
+	assert_str(SCALE_INDICATOR_SCRIPT.format_zoom(1.234)).is_equal("Camera zoom: 1.23")
+	assert_float(SCALE_INDICATOR_SCRIPT.nice_scale_distance(72.9)).is_equal_approx(50.0, 0.0001)
+	assert_float(SCALE_INDICATOR_SCRIPT.nice_scale_distance(7.29)).is_equal_approx(5.0, 0.0001)
+	assert_float(SCALE_INDICATOR_SCRIPT.nice_scale_distance(1.26)).is_equal_approx(1.0, 0.0001)
+	assert_float(SCALE_INDICATOR_SCRIPT.nice_scale_distance(1000.0)).is_equal_approx(1000.0, 0.0001)
+	assert_float(SCALE_INDICATOR_SCRIPT.nice_scale_distance(0.0)).is_equal_approx(0.0, 0.0001)
+	assert_str(SCALE_INDICATOR_SCRIPT.format_scale_distance(50.0)).is_equal("50 m")
+	assert_str(SCALE_INDICATOR_SCRIPT.format_scale_distance(5.0)).is_equal("5.0 m")
+	assert_str(SCALE_INDICATOR_SCRIPT.format_scale_distance(0.5)).is_equal("0.50 m")
+	assert_str(SCALE_INDICATOR_SCRIPT.format_scale_distance(1000.0)).is_equal("1.0 km")
+	assert_str(SCALE_INDICATOR_SCRIPT.format_scale_distance(0.0)).is_equal("N/A")
+
+
+func test_scale_indicator_computes_ground_scale_and_handles_horizon() -> void:
+	var window = get_tree().root
+	var previous_size = window.size
+	var previous_mode = window.content_scale_mode
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	window.size = Vector2i(1280, 720)
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.current = true
+	camera.fov = 60.0
+	camera.position = Vector3(0.0, 100.0, 0.0)
+	camera.look_at(Vector3.ZERO, Vector3.FORWARD)
+	await get_tree().process_frame
+	var viewport_size := Vector2(1280.0, 720.0)
+	var meters_per_pixel: float = SCALE_INDICATOR_SCRIPT.ground_meters_per_pixel(camera)
+	var expected := 2.0 * 100.0 * tan(deg_to_rad(30.0)) / viewport_size.y
+	assert_float(meters_per_pixel).is_equal_approx(expected, 0.0001)
+
+	camera.position = Vector3(0.0, 200.0, 0.0)
+	camera.look_at(Vector3.ZERO, Vector3.FORWARD)
+	await get_tree().process_frame
+	var higher_meters_per_pixel: float = SCALE_INDICATOR_SCRIPT.ground_meters_per_pixel(camera)
+	assert_float(higher_meters_per_pixel).is_equal_approx(meters_per_pixel * 2.0, 0.0001)
+
+	camera.position = Vector3(0.0, 100.0, 0.0)
+	camera.look_at(Vector3.ZERO, Vector3.FORWARD)
+	window.size = Vector2i(640, 360)
+	await get_tree().process_frame
+	var resized_meters_per_pixel: float = SCALE_INDICATOR_SCRIPT.ground_meters_per_pixel(camera)
+	assert_float(resized_meters_per_pixel).is_equal_approx(meters_per_pixel * 2.0, 0.0001)
+
+	camera.look_at(Vector3(0.0, 200.0, 100.0), Vector3.UP)
+	await get_tree().process_frame
+	var horizon_meters_per_pixel: float = SCALE_INDICATOR_SCRIPT.ground_meters_per_pixel(camera)
+	assert_float(horizon_meters_per_pixel).is_equal_approx(0.0, 0.00001)
+	camera.free()
+	window.content_scale_mode = previous_mode
+	window.size = previous_size
+	await get_tree().process_frame
+
+
+func test_scale_indicator_tracks_simple_zoom_and_follow_cameras() -> void:
+	var rig = SIMPLE_CAMERA_SCENE.instantiate()
+	add_child(rig)
+	var indicator = SCALE_INDICATOR_SCENE.instantiate()
+	add_child(indicator)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	indicator._process(0.0)
+	assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: 10.00")
+	assert_float(indicator.meters_per_pixel).is_greater(0.0)
+	assert_bool(indicator.get_node("VBox/ScaleLabel").text.contains("N/A")).is_false()
+	var initial_meters_per_pixel: float = indicator.meters_per_pixel
+
+	var wheel := InputEventMouseButton.new()
+	wheel.pressed = true
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	rig._input(wheel)
+	indicator._process(0.0)
+	assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: 10.00")
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	rig._input(wheel)
+	indicator._process(0.0)
+	assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: 9.52")
+	assert_bool(indicator.meters_per_pixel < initial_meters_per_pixel).is_true()
+
+	rig.set_zoom(5.0)
+	indicator._process(0.0)
+	assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: 5.00")
+	assert_bool(indicator.meters_per_pixel < initial_meters_per_pixel).is_true()
+	assert_float(indicator.scale_distance).is_greater(0.0)
+
+	var before_tilt: float = indicator.meters_per_pixel
+	rig.rotate_camera(-100.0, 0.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(absf(indicator.meters_per_pixel - before_tilt) > 0.000001).is_true()
+	assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: 5.00")
+
+	for path in [
+		"res://openstreetmap_demos/car/car_base.tscn",
+		"res://openstreetmap_demos/third_person/camera.tscn",
+	]:
+		var follow = load(path).instantiate()
+		follow.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(follow)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		indicator._process(0.0)
+		assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: N/A")
+		assert_float(indicator.meters_per_pixel).is_greater(0.0)
+		assert_bool(indicator.get_node("VBox/ScaleLabel").text.contains("N/A")).is_false()
+		follow.free()
+		await get_tree().process_frame
+
+	var simple_camera := rig.get_node("RotateY/RotateX/Camera") as Camera3D
+	simple_camera.current = true
+	rig.remove_from_group("map_zoom_provider")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	indicator._process(0.0)
+	assert_str(indicator.get_node("VBox/ZoomLabel").text).is_equal("Camera zoom: N/A")
+
+	indicator.free()
+	rig.free()
+
+
+func test_scale_indicator_stays_below_compass_without_overlapping_controls() -> void:
+	var window = get_tree().root
+	var previous_size = window.size
+	var previous_mode = window.content_scale_mode
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	var rig = SIMPLE_CAMERA_SCENE.instantiate()
+	add_child(rig)
+	var overlay = DEMO_INTERFACE_SCENE.instantiate()
+	add_child(overlay)
+	var locations = LOCATIONS_SCENE.instantiate()
+	overlay.add_child(locations)
+	var previous_mpp := -1.0
+	var previous_height := 0.0
+	for window_size in [Vector2i(1280, 720), Vector2i(800, 600), Vector2i(640, 360)]:
+		window.size = window_size
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var visible_rect = window.get_visible_rect()
+		var compass := overlay.get_node("Compass") as Control
+		var compass_rect := compass.get_global_rect()
+		var indicator := overlay.get_node("ScaleIndicator") as Control
+		var indicator_rect := indicator.get_global_rect()
+		assert_bool(indicator_rect.position.x >= visible_rect.position.x).is_true()
+		assert_bool(indicator_rect.position.y >= visible_rect.position.y).is_true()
+		assert_bool(indicator_rect.end.x <= visible_rect.end.x).is_true()
+		assert_bool(indicator_rect.end.y <= visible_rect.end.y).is_true()
+		assert_float(indicator_rect.end.x).is_equal_approx(visible_rect.end.x - 16.0, 0.001)
+		assert_float(indicator_rect.position.y).is_equal_approx(compass_rect.end.y + 4.0, 0.001)
+		assert_bool(indicator_rect.size.x >= indicator.custom_minimum_size.x).is_true()
+		assert_bool(indicator_rect.size.y >= indicator.custom_minimum_size.y).is_true()
+		assert_bool(indicator.get_node("VBox/ZoomLabel").text.contains("N/A")).is_false()
+		assert_bool(indicator.get_node("VBox/ScaleLabel").text.contains("N/A")).is_false()
+		var current_mpp: float = indicator.get("meters_per_pixel")
+		if previous_mpp > 0.0:
+			var expected_mpp: float = previous_mpp * previous_height / visible_rect.size.y
+			assert_float(current_mpp).is_equal_approx(expected_mpp, 0.0001)
+		previous_mpp = current_mpp
+		previous_height = visible_rect.size.y
+		for control_name in ["BackToMenu", "Restart", "FPS", "Locations"]:
+			var other := overlay.get_node(control_name) as Control
+			assert_bool(indicator_rect.intersects(other.get_global_rect())).is_false()
+		_assert_controls_ignore_mouse(indicator)
+	overlay.free()
+	rig.free()
 	window.content_scale_mode = previous_mode
 	window.size = previous_size
 	await get_tree().process_frame

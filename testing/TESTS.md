@@ -1,6 +1,6 @@
 # Root integration test inventory
 
-This is the inventory for the monorepo integration suites in [`tests/`](tests/). It contains **19 gdUnit4 cases across 4 suites** plus **8 Python cases**. Addon-owned suites are documented separately in [the addon test inventory](../addons/openstreetmap/testing/TESTS.md) (200 gdUnit4 cases and 2 Python cases).
+This is the inventory for the monorepo integration suites in [`tests/`](tests/). It contains **23 gdUnit4 cases across 4 suites** plus **8 Python cases**. Addon-owned suites are documented separately in [the addon test inventory](../addons/openstreetmap/testing/TESTS.md) (200 gdUnit4 cases and 2 Python cases).
 
 Test names are copied from the source files. These suites cover the demo consumer, host configuration, and standalone tools rather than duplicating the addon inventory.
 
@@ -16,7 +16,7 @@ python3 -m unittest discover -s addons/openstreetmap/testing/tests -p 'test_*.py
 
 The runner defaults `GODOT_BIN` to `/snap/bin/godot-4`; CI or a local caller can override it. See the [root test guide](README.md) for the root-only gdUnit4 command and the separate addon runner.
 
-Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **19/19 root gdUnit4 cases** and **8/8 root Python cases** passed. The project still targets **Godot 4.7.2**.
+Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **23/23 root gdUnit4 cases** and **8/8 root Python cases** passed. The project still targets **Godot 4.7.2**.
 
 ## gdUnit4 summary
 
@@ -24,9 +24,9 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 |---|---:|
 | `test_check_roof_holes.gd` | 7 |
 | `test_demo_objects.gd` | 1 |
-| `test_demo_ui.gd` | 10 |
+| `test_demo_ui.gd` | 14 |
 | `test_host_tls.gd` | 1 |
-| **gdUnit4 total** | **19** |
+| **gdUnit4 total** | **23** |
 
 ## Detailed gdUnit4 inventory
 
@@ -48,7 +48,7 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 |---:|---|---|
 | 1 | `test_car_tree_scenes_have_ground_level_collision()` | The car demo tree scenes provide ground-level physics collision through the object renderer. |
 
-### `test_demo_ui.gd` — 10 tests
+### `test_demo_ui.gd` — 14 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
@@ -58,10 +58,14 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 4 | `test_compass_cardinal_points_are_positioned_and_click_through()` | Cardinal labels point in the correct directions and ignore mouse input. |
 | 5 | `test_compass_follows_active_camera_and_keeps_labels_upright()` | The compass follows the active camera while its labels remain upright. |
 | 6 | `test_compass_stays_top_right_without_overlapping_controls()` | The compass stays inside the top-right viewport margin without overlapping other controls. |
-| 7 | `test_locations_are_hosted_under_user_interface()` | Locations and the compass are hosted under the demo UserInterface with the expected signal wiring. |
-| 8 | `test_locations_loads_cities_and_emits_selected_coordinates()` | City JSON loading, country/city selection, and coordinate signals work for initial and subsequent selections. |
-| 9 | `test_locations_layout_stays_inside_viewport()` | The location picker remains inside the viewport at multiple window sizes. |
-| 10 | `test_stretch_settings_keep_menu_full_rect()` | Project stretch settings and menu anchors keep the menu at full rect. |
+| 7 | `test_scale_indicator_formats_zoom_and_distances()` | Zoom labels, rounded 1/2/5 distances, and metre/kilometre formatting are deterministic. |
+| 8 | `test_scale_indicator_computes_ground_scale_and_handles_horizon()` | Ground scale responds to altitude and viewport size, and unavailable horizon intersections return zero. |
+| 9 | `test_scale_indicator_tracks_simple_zoom_and_follow_cameras()` | Mouse-wheel, explicit zoom, live tilt, and provider-group changes update the readout; follow cameras show N/A without losing their scale. |
+| 10 | `test_scale_indicator_stays_below_compass_without_overlapping_controls()` | The indicator stays below the compass at three window sizes, updates ground scale after live viewport resizes, avoids all controls, and ignores mouse input. |
+| 11 | `test_locations_are_hosted_under_user_interface()` | Locations and the compass are hosted under the demo UserInterface with the expected signal wiring. |
+| 12 | `test_locations_loads_cities_and_emits_selected_coordinates()` | City JSON loading, country/city selection, and coordinate signals work for initial and subsequent selections. |
+| 13 | `test_locations_layout_stays_inside_viewport()` | The location picker remains inside the viewport at multiple window sizes. |
+| 14 | `test_stretch_settings_keep_menu_full_rect()` | Project stretch settings and menu anchors keep the menu at full rect. |
 
 ### `test_host_tls.gd` — 1 test
 
@@ -95,4 +99,4 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 1 | `test_standalone_shaders_are_in_dedicated_directories()` | Standalone shaders remain in their dedicated addon/demo directories. |
 | 2 | `test_every_standalone_shader_is_referenced_and_resolves()` | Every standalone shader is referenced and resolves to a file. |
 
-Sources: [`tests/test_purge_cache.py`](tests/test_purge_cache.py) and [`tests/test_shader_organization.py`](tests/test_shader_organization.py). Together with the gdUnit4 cases, this root inventory contains **27 cases**.
+Sources: [`tests/test_purge_cache.py`](tests/test_purge_cache.py) and [`tests/test_shader_organization.py`](tests/test_shader_organization.py). Together with the gdUnit4 cases, this root inventory contains **31 cases**.

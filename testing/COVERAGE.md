@@ -11,7 +11,7 @@ The current static inventory covers first-party GDScript under
 `addons/openstreetmap/`, `openstreetmap_demos/`, and `tools/`. Vendored
 frameworks and test code are excluded, specifically both
 `addons/openstreetmap/testing/` and `testing/tests/`. The addon has **28 first-party GDScript files**, including
-`waterways_poly.gd`; the current full static scope is 45 files (28 addon, 12
+`waterways_poly.gd`; the current full static scope is 47 files (28 addon, 14
 demo, and 5 tool files). Python tests are functional checks and are not
 additional GDScript files in this inventory.
 
@@ -21,10 +21,10 @@ The current functional verification used `/snap/bin/godot-4` version
 | Check | Result |
 |---|---:|
 | Addon gdUnit4 | **200/200 cases**, 31 suites |
-| Root integration gdUnit4 | **19/19 cases**, 4 suites |
+| Root integration gdUnit4 | **23/23 cases**, 4 suites |
 | Addon Python | **2/2 cases** |
 | Root Python | **8/8 cases** |
-| Combined | **219 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Combined | **223 gdUnit4 cases / 35 suites; 10 Python cases** |
 
 The project still targets **Godot 4.7.2**. The Snap 4.8 run above is functional
 verification only: it does not establish a project migration or a coverage run.
@@ -34,24 +34,29 @@ Coverage CI runs `res://addons/openstreetmap/testing/tests/` and
 `addon-coverage.lcov` and `integration-coverage.lcov` artifacts. Both test
 directories are excluded from production coverage.
 
-## Current gdcov measurement — 219 tests on Godot 4.7.2
+## Current gdcov measurement — 223 tests on Godot 4.7.2
 
 On 2026-12-29 (UTC), `gdcov 4.7.2.stable.custom_build.ed1daf0bf` ran both
-suites successfully: **200/200 addon cases** and **19/19 integration cases**.
+suites successfully: **200/200 addon cases** and **23/23 integration cases**.
 No stable `gdcov 4.8` runner was available; the published 4.8 runner was an RC.
 
-| Scope and metric | Addon session (200 cases) | Integration session (19 cases) | Union (219 cases) |
+| Scope and metric | Addon session (200 cases) | Integration session (23 cases) | Union (223 cases) |
 |---|---:|---:|---:|
-| All 45 files — lines | 2461 / 3706 (66.4%) | 342 / 3706 (9.2%) | **2740 / 3706 (73.9%)** |
-| All 45 files — branches | 556 / 953 (58.3%) | 33 / 953 (3.5%) | **587 / 953 (61.6%)** |
-| All 45 files — functions | 196 / 291 (67.4%) | 39 / 291 (13.4%) | **228 / 291 (78.4%)** |
+| All 47 files — lines | 2461 / 3839 (64.1%) | 483 / 3839 (12.6%) | **2881 / 3839 (75.0%)** |
+| All 47 files — branches | 556 / 997 (55.8%) | 83 / 997 (8.3%) | **637 / 997 (63.9%)** |
+| All 47 files — functions | 196 / 306 (64.1%) | 56 / 306 (18.3%) | **245 / 306 (80.1%)** |
 | Addon 28 files — lines | 2461 / 2723 (90.4%) | 63 / 2723 (2.3%) | **2461 / 2723 (90.4%)** |
 | Addon 28 files — branches | 556 / 719 (77.3%) | 2 / 719 (0.3%) | **556 / 719 (77.3%)** |
 | Addon 28 files — functions | 196 / 209 (93.8%) | 7 / 209 (3.3%) | **196 / 209 (93.8%)** |
 
+For the #79 component, the integration and union tracefiles cover
+`scale_indicator.gd` at **106 / 116 lines (91.4%)**, **34 / 40 branches (85.0%)**,
+and **13 / 13 functions (100%)**. `scale_bar.gd` reaches **16 / 16 lines**,
+**4 / 4 branches**, and **2 / 2 functions**.
+
 The union column merges covered line, branch, and function keys from both
 tracefiles; it is not a third engine run. Percentages from the separate
-sessions overlap and must not be added. The current scope has 45 files, whereas
+sessions overlap and must not be added. The current scope has 47 files, whereas
 the historical 212-test snapshot below has 43, so the totals are not
 like-for-like targets.
 
@@ -60,7 +65,7 @@ Generated tracefiles are `testing/results/addon-coverage.lcov` and
 `testing/logs/gdcov-addon.log` and `testing/logs/gdcov-integration.log`.
 They are ignored artifacts. The numerical LCOV tables below are retained
 **historical 212-test/Godot 4.7.2 measurements** (and older snapshots), not the
-current 219-test measurement.
+current 223-test measurement.
 
 ## Current static test matrix
 
@@ -107,7 +112,7 @@ rendering coverage.
 | Suite | Cases | Current evidence |
 |---|---:|---|
 | `testing/tests/test_check_roof_holes.gd` | 7 | Binary reading, sport-surface filtering, roof clipping/stitching, and area helpers for `tools/check_roof_holes.gd`. |
-| `testing/tests/test_demo_ui.gd` | 10 | Demo map/city synchronization, overlay units, compass behavior/layout, location selection/layout, and menu stretch. |
+| `testing/tests/test_demo_ui.gd` | 14 | Demo map/city synchronization, overlay units, compass and scale/zoom behavior/layout, location selection/layout, and menu stretch. |
 | `testing/tests/test_demo_objects.gd` | 1 | Car-demo tree scenes provide ground-level collision through the addon object renderer. |
 | `testing/tests/test_host_tls.gd` | 1 | Host `network/tls/certificate_bundle_override` points to an existing non-empty `res://ca-certificates.crt`. |
 | `testing/tests/test_purge_cache.py` | 6 | Dry-run/confirmed purge, missing cache, environment/confirmation, unsafe paths, and symlinks. |
@@ -118,9 +123,9 @@ rendering coverage.
 | Scope | Files | Test evidence |
 |---|---:|---|
 | Addon | 28 | Every addon file has a dedicated addon suite or suites; root integration adds host/demo evidence where noted. |
-| Demo | 12 | 4 scripts have direct UI/compass checks, 6 have hosting/indirect checks, and 2 have no dedicated behavioral suite. |
+| Demo | 14 | 6 scripts have direct UI/compass/scale checks, 6 have hosting/indirect checks, and 2 have no dedicated behavioral suite. |
 | Tools | 5 | `check_roof_holes.gd` has 7 root cases; 4 other tools have no dedicated suite. |
-| **Total current static scope** | **45** | Historical LCOV tables below retain their older 43-file scope. |
+| **Total current static scope** | **47** | Historical LCOV tables below retain their older 43-file scope. |
 
 ## Historical LCOV context — 212 tests on Godot 4.7.2
 
@@ -262,6 +267,8 @@ retained only as historical context. That run predates the dedicated suites for
 - `openstreetmap_demos/demo_interface.gd`: 2 direct overlay cases.
 - `openstreetmap_demos/locations.gd`: 3 direct hosting/loading/layout cases.
 - `openstreetmap_demos/menu.gd`: 1 direct stretch/layout case.
+- `openstreetmap_demos/scale_indicator.gd` and `scale_bar.gd`: 4 direct
+  scale/zoom/layout cases in root `test_demo_ui.gd`, plus Vulkan captures.
 - Six demo scripts have hosting or indirect evidence: `car/follow_camera.gd`,
   `car/vehicle.gd`, `simple/camera.gd`, `simple/test.gd`,
   `third_person/camera.gd`, and `third_person/player.gd`.

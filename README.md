@@ -93,8 +93,8 @@ See the [addon user guide](addons/openstreetmap/README.md) for installation.
 - **Current functional verification:** separate runs with `/snap/bin/godot-4`
   version `4.8.stable.mono.official.6b1d9928d` passed addon **200/200 gdUnit4
   cases in 31 suites** plus **2/2 Python cases**, and root integration
-  **19/19 gdUnit4 cases in 4 suites** plus **8/8 Python cases**. The combined
-  total is **219 gdUnit4 cases across 35 suites and 10 Python cases**. This is
+  **23/23 gdUnit4 cases in 4 suites** plus **8/8 Python cases**. The combined
+  total is **223 gdUnit4 cases across 35 suites and 10 Python cases**. This is
   verification under the Snap 4.8 binary, not a project migration; the project
   target remains **Godot 4.7.2** as stated above.
 - Save changes remain in memory until `game_state.write()` is called. Other

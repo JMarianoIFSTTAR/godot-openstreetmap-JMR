@@ -27,7 +27,34 @@ A `CanvasLayer` overlay shown in every demo:
   calls | nodes | static MiB`. `TIME_PROCESS` is converted from seconds to
   milliseconds and `MEMORY_STATIC` from bytes to MiB; the other values come from
   `TIME_FPS`, `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, and `OBJECT_NODE_COUNT`;
-- a **back-to-menu** button (`_on_BackToMenu_pressed` → `menu.tscn`).
+- **back-to-menu** and **restart** buttons;
+- a camera-linked **compass** in the top-right corner;
+- a **camera zoom and scale indicator** directly below the compass.
+
+#### Camera zoom and scale indicator
+
+`scale_indicator.tscn` is a 160×48 px overlay placed 4 px below the compass.
+It reads the active camera every frame. The simple demo rig joins the
+`map_zoom_provider` group and exposes `get_zoom()` with values in `[1, 10]`,
+starting at `10` and changed by the mouse wheel; the label shows that value
+with two decimals. Only a grouped camera ancestor with this method satisfies
+the contract. The car and third-person follow cameras do not join the group,
+so they show `Camera zoom: N/A` rather than a stale or unrelated value.
+
+The scale calculation intersects two camera rays, 32 px apart, with the ground
+plane at `y = 0`. It samples the viewport center first, then 65% and 80% of the
+viewport height if the center rays miss the ground. A rounded 1/2/5 × 10^n
+distance is chosen to fit within a 96 px target bar and is labeled in metres or
+kilometres. If no sampled ray hits the ground, the indicator shows `Scale: N/A`.
+
+The calculation uses the project's world-unit-as-metre convention at the first
+valid reference point. It is a local approximation: perspective projection and
+Web Mercator do not have a uniform scale across the view, and no latitude
+correction or survey-grade accuracy is claimed. The indicator and all its
+children ignore mouse input. Headless tests cover formatting, ground math,
+zoom changes, live tilt and viewport-resize updates, provider-group and
+follow-camera fallback, and layout at 1280×720, 800×600, and 640×360; Vulkan
+captures provide an additional renderer-capable visual check.
 
 ### `locations.tscn` (location picker)
 
@@ -86,8 +113,9 @@ root node):
 Scene contents: `Camera`, `WorldEnvironment`, `Map` (with 8 `map_objects`),
 a `DirectionalLight`, and `UserInterface` with `Locations` nested below it.
 
-Controls: mouse click to move. `Locations` → `new_location` → `teleport` on
-the root.
+Controls: mouse click to move, mouse wheel to zoom within `[1, 10]`, mouse
+drag to rotate, and arrow keys to pan. `Locations` → `new_location` →
+`teleport` on the root.
 
 ## Vehicle demo — `car/test.tscn` (works)
 

@@ -36,6 +36,7 @@ var touch_pos = Vector2(0, 0)
 signal moved_to(p)
 
 func _ready():
+	add_to_group("map_zoom_provider")
 	set_zoom(MAX_ZOOM)
 	set_physics_process(true)
 	set_process_input(true)

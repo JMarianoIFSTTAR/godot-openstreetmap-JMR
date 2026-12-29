@@ -18,7 +18,7 @@ Detailed inventories are split by ownership:
 - [Addon test inventory](../../addons/openstreetmap/testing/TESTS.md) —
   `addons/openstreetmap/testing/tests/`, 200 gdUnit4 cases and 2 Python cases.
 - [Root integration inventory](../../testing/TESTS.md) — `testing/tests/`,
-  19 gdUnit4 cases and 8 Python cases.
+  23 gdUnit4 cases and 8 Python cases.
 - [Root test guide](../../testing/README.md) and
   [addon test guide](../../addons/openstreetmap/testing/README.md) — separate
   and combined commands, logs, and results.
@@ -176,9 +176,9 @@ already implemented.
   `integration-coverage.lcov` separately.
 - **Current coverage measurement (2026-12-29, Godot 4.7.2):**
   `gdcov 4.7.2.stable.custom_build.ed1daf0bf` passed both suites, 200 addon
-  cases and 19 integration cases. Their tracefile union covers **2740/3706
-  lines (73.9%)**, **587/953 branches (61.6%)**, and **228/291 functions
-  (78.4%)** across 45 first-party files. Addon-only coverage is **2461/2723
+  cases and 23 integration cases. Their tracefile union covers **2881/3839
+  lines (75.0%)**, **637/997 branches (63.9%)**, and **245/306 functions
+  (80.1%)** across 47 first-party files. Addon-only coverage is **2461/2723
   lines (90.4%)**, **556/719 branches (77.3%)**, and **196/209 functions
   (93.8%)** across 28 files. See [`testing/COVERAGE.md`](../../testing/COVERAGE.md)
   for both separate sessions and the union method. No stable `gdcov 4.8`
@@ -186,8 +186,8 @@ already implemented.
 - **Current functional verification (not coverage):** separate runs with
   `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d` passed
   addon **200/200 gdUnit4 cases** and **2/2 Python cases**, plus root
-  integration **19/19 gdUnit4 cases** and **8/8 Python cases**. The combined
-  functional total is 219 gdUnit4 cases across 35 suites and 10 Python cases.
+  integration **23/23 gdUnit4 cases** and **8/8 Python cases**. The combined
+  functional total is 223 gdUnit4 cases across 35 suites and 10 Python cases.
   The project still targets Godot 4.7.2; these Snap 4.8 results are not a
   coverage run. The current coverage measurement above uses Godot 4.7.2.
 - Tests now cover isolated persistence, flat/convex/courtyard-hole buildings,
@@ -195,14 +195,14 @@ already implemented.
   readiness and drawing logic, deterministic HTTP retries/failures, OSM
   relations and split rings, open/closed water conversion, tile-download
   recovery, current headless map paths, demo overlay units, location
-  selection/layout, compass behavior, and standalone shader paths.
+  selection/layout, compass and scale/zoom behavior, and standalone shader paths.
 
 ## Historical measurements — older test inventories
 
 All percentages in this section are retained solely as historical context.
 They were measured with older test inventories and Godot 4.7.2 tooling; file
 scope changed between runs, so they are not like-for-like targets or the
-current 219-test measurement.
+current 223-test measurement.
 
 - **Historical 212-test local snapshot:** **2553/3565 lines (71.6%)**,
   **554/913 branches (60.7%)**, and **206/281 functions (73.3%)** across the

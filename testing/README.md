@@ -9,11 +9,11 @@ not one undifferentiated suite.
 | Suite | Source path | Current inventory | Runner / output |
 |---|---|---:|---|
 | Addon gdUnit4 | `addons/openstreetmap/testing/tests/` | 31 suites, 200 cases | `addons/openstreetmap/testing/run_tests.sh`; `addons/openstreetmap/testing/{logs,results}/` |
-| Root demo/host/tools integration gdUnit4 | `testing/tests/` | 4 suites, 19 cases | root runner below; `testing/{logs,results}/` |
+| Root demo/host/tools integration gdUnit4 | `testing/tests/` | 4 suites, 23 cases | root runner below; `testing/{logs,results}/` |
 | Addon Python | `addons/openstreetmap/testing/tests/test_addon_subproject.py` | 2 cases | separate `unittest` discovery |
 | Root Python | `testing/tests/test_purge_cache.py`, `testing/tests/test_shader_organization.py` | 6 + 2 = 8 cases | separate `unittest` discovery |
 
-The combined total is **219 gdUnit4 cases across 35 suites** and **10 Python
+The combined total is **223 gdUnit4 cases across 35 suites** and **10 Python
 cases**. See the [addon test guide](../addons/openstreetmap/testing/README.md)
 and [addon inventory](../addons/openstreetmap/testing/TESTS.md), or the
 [root integration inventory](TESTS.md), for exact test names. The static and
@@ -37,10 +37,10 @@ suite separately:
 | Check | Verified result |
 |---|---:|
 | Addon gdUnit4 | **200/200** |
-| Root integration gdUnit4 | **19/19** |
+| Root integration gdUnit4 | **23/23** |
 | Addon Python | **2/2** |
 | Root Python | **8/8** |
-| Combined | **219 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Combined | **223 gdUnit4 cases / 35 suites; 10 Python cases** |
 
 These are test results under the stated 4.8 binary, not a claim that the
 project migrated to 4.8 and not new coverage percentages.
@@ -139,7 +139,7 @@ cp testing/results/coverage.lcov integration-coverage.lcov
 CI uploads the separate **`addon-coverage.lcov`** and
 **`integration-coverage.lcov`** artifacts and generates a report for each.
 [COVERAGE.md](COVERAGE.md) records the current 2026-12-29 measurement with
-`gdcov 4.7.2`: 200 addon cases, 19 integration cases, and the union of both
+`gdcov 4.7.2`: 200 addon cases, 23 integration cases, and the union of both
 tracefiles. Its older 212-test tables remain explicitly historical. The Snap
 4.8 results above are functional verification only, not a coverage run.
 Implementation notes are in

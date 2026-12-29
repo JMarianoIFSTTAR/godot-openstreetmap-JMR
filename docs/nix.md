@@ -80,6 +80,13 @@ code 0.
   cache without script or shader errors.
 - The historical T16 test entry records a 27/27 gdUnit4 run with the Nix binary
   `4.7.2.stable.nixpkgs.ed1daf0bf`.
+- On 2026-12-29, Snap `4.8.stable.mono.official.6b1d9928d` rendered the scale
+  indicator at 1280×720 with Vulkan 1.4.329 (Forward+) on an NVIDIA GeForce GTX
+  1650. Captures covered simple zoom 10 (`100 m`), zoom 5 (`50 m`), and
+  third-person follow (`Camera zoom: N/A`, `2.0 m`); the 160×48 indicator stayed
+  4 px below the compass without overlap. The capture log and PNGs are local
+  ignored artifacts under `testing/logs/issue79-capture.log` and
+  `testing/results/issue79-scale-*.png`.
 
 ## Host Nix Mesa/EGL for diagnostic tools
 
