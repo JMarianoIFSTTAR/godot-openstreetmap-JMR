@@ -19,7 +19,7 @@ const OSM_FIXTURE = """
   </way>
   <way id='11'>
     <nd ref='1'/><nd ref='2'/>
-    <tag k='highway' v='residential'/><tag k='lanes' v='2'/>
+    <tag k='highway' v='residential'/><tag k='lanes' v='2'/><tag k='lane_markings' v='yes'/>
   </way>
 </osm>
 """
@@ -123,6 +123,8 @@ func test_download_conversion_and_rendering_pipeline() -> void:
 	var road_count = tile.data.get("roads", []).size()
 	assert_int(building_count).is_equal(1)
 	assert_int(road_count).is_equal(1)
+	assert_bool(tile.data.roads[0].get("lane_markings", false)).is_true()
+	assert_int(tile.data.roads[0].get("lane_count", 0)).is_equal(2)
 
 	var twm := FileAccess.open(twm_path, FileAccess.READ)
 	assert_bool(twm != null).is_true()
@@ -142,12 +144,16 @@ func test_download_conversion_and_rendering_pipeline() -> void:
 
 	var road_surface_count := -1
 	var road_vertex_count := 0
+	var marking_vertex_count := 0
 	if road_renderer.mesh is ArrayMesh:
 		road_surface_count = road_renderer.mesh.get_surface_count()
 		if road_surface_count > 0:
 			road_vertex_count = road_renderer.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
-	assert_int(road_surface_count).is_equal(1)
+		if road_surface_count > 1:
+			marking_vertex_count = road_renderer.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX].size()
+	assert_int(road_surface_count).is_equal(2)
 	assert_int(road_vertex_count).is_greater(0)
+	assert_int(marking_vertex_count).is_greater(0)
 
 	assert_bool(tile.get_node("State/Downloading").visible).is_false()
 	assert_bool(tile.get_node("State/Converting").visible).is_false()

@@ -108,6 +108,58 @@ func test_tagged_cycle_lanes_draw_on_both_road_edges() -> void:
 	roads.free()
 
 
+func test_lane_markings_are_dashed_and_require_multi_lane_opt_in() -> void:
+	var roads = ROADS_SCRIPT.new()
+	var vertices = PackedVector3Array()
+	var normals = PackedVector3Array()
+	roads.append_dashed_center_line(
+		vertices, normals,
+		PackedVector2Array([Vector2(0, 0), Vector2(10, 0)]), 0.125,
+	)
+	assert_int(vertices.size()).is_equal(12)
+	assert_int(normals.size()).is_equal(12)
+	for vertex in vertices:
+		assert_float(vertex.y).is_equal_approx(0.125, 1e-6)
+		assert_bool(vertex.x <= 4.000001 or vertex.x >= 7.999999).is_true()
+	for normal in normals:
+		assert_vector(normal).is_equal(Vector3(0, 1, 0))
+	var bounds := _z_bounds(vertices)
+	assert_float(bounds.x).is_equal_approx(-2.0, 1e-6)
+	assert_float(bounds.y).is_equal_approx(2.0, 1e-6)
+
+	add_child(roads)
+	roads.material = StandardMaterial3D.new()
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(10, 0)])
+	var cases := [
+		{"road": {"lane_count": 2, "lane_markings": true}, "render": true, "expected": 2},
+		{"road": {"lane_count": 2, "lane_markings": false}, "render": true, "expected": 1},
+		{"road": {"lane_count": 2}, "render": true, "expected": 1},
+		{"road": {"lane_count": 1, "lane_markings": true}, "render": true, "expected": 1},
+		{"road": {"lane_count": 2, "lane_markings": true}, "render": false, "expected": 1},
+	]
+	for case in cases:
+		var road: Dictionary = case["road"].duplicate()
+		road["width"] = 1.0
+		road["points"] = line
+		road["road_type"] = osm.ROAD_TYPE_NORMAL
+		roads.render_lane_markings = case["render"]
+		roads.update_data({"roads": [road]})
+		await get_tree().process_frame
+		assert_int(roads.mesh.get_surface_count()).is_equal(case["expected"])
+		if case["expected"] == 2:
+			var marking_vertices: PackedVector3Array = roads.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+			assert_int(marking_vertices.size()).is_greater(0)
+			var marking_material := roads.mesh.surface_get_material(1) as StandardMaterial3D
+			assert_bool(marking_material != null).is_true()
+			if marking_material != null:
+				assert_float(marking_material.albedo_color.r).is_equal_approx(0.95, 1e-6)
+				assert_float(marking_material.albedo_color.g).is_equal_approx(0.95, 1e-6)
+				assert_float(marking_material.albedo_color.b).is_equal_approx(0.95, 1e-6)
+				assert_int(marking_material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
+				assert_int(marking_material.cull_mode).is_equal(BaseMaterial3D.CULL_DISABLED)
+	roads.free()
+
+
 func _z_width(vertices: PackedVector3Array) -> float:
 	var bounds := _z_bounds(vertices)
 	return bounds.y - bounds.x

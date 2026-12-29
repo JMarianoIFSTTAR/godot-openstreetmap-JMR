@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 24
+const TWM_VERSION = 26
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -219,9 +219,10 @@ static func gen_twm(in_file, out_file, x, y):
 			if parser.is_empty():
 				pop_item = true
 			var name := parser.get_node_name()
-			stack.append( { name = name } )
+			stack.append( { name = name, tags = {} } )
 			# Operations that must be executed when entering an XML node
 			if name == "node":
+				stack.back().pending_points = []
 				var pos: Vector2 = pos2local(
 					float(parser.get_named_attribute_value("lon")),
 					float(parser.get_named_attribute_value("lat")),
@@ -270,34 +271,35 @@ static func gen_twm(in_file, out_file, x, y):
 				var stack_size := stack.size()
 				var k := parser.get_named_attribute_value("k")
 				var v := parser.get_named_attribute_value("v")
+				stack[stack_size-2].tags[k] = v
 				if stack[stack_size-2].has("pos"):
 					var pos: Variant = stack[stack_size-2].pos
 					if rect.has_point(pos):
 						if k == "natural" && v == "tree":
-							add_item(trees, pos, SMALL_POINT_MIN_DIST, trees_grid)
+							queue_point(stack[stack_size-2], trees, trees_grid, pos, SMALL_POINT_MIN_DIST)
 						elif (k == "crossing" && v == "traffic_signals") || (k == "highway" && v == "traffic_signals"):
-							add_item(rocks, pos, SMALL_POINT_MIN_DIST, rocks_grid)
+							queue_point(stack[stack_size-2], rocks, rocks_grid, pos, SMALL_POINT_MIN_DIST)
 						elif k == "amenity":
 							if v == "post_box":
-								add_item(post_boxes, pos, LARGE_POINT_MIN_DIST, post_boxes_grid)
+								queue_point(stack[stack_size-2], post_boxes, post_boxes_grid, pos, LARGE_POINT_MIN_DIST)
 							elif v == "fountain" || v == "drinking_water":
-								add_item(fountains, pos, LARGE_POINT_MIN_DIST, fountains_grid)
+								queue_point(stack[stack_size-2], fountains, fountains_grid, pos, LARGE_POINT_MIN_DIST)
 							elif v == "bench":
-								add_item(benches, pos, LARGE_POINT_MIN_DIST, benches_grid)
+								queue_point(stack[stack_size-2], benches, benches_grid, pos, LARGE_POINT_MIN_DIST)
 						elif k == "highway":
 							if v == "bus_stop":
-								add_item(bus_stops, pos, LARGE_POINT_MIN_DIST, bus_stops_grid)
+								queue_point(stack[stack_size-2], bus_stops, bus_stops_grid, pos, LARGE_POINT_MIN_DIST)
 							elif v == "street_lamp":
-								add_item(street_lamps, pos, LARGE_POINT_MIN_DIST, street_lamps_grid)
+								queue_point(stack[stack_size-2], street_lamps, street_lamps_grid, pos, LARGE_POINT_MIN_DIST)
 						elif k == "railway":
 							if v == "station":
-								add_item(railway_stations, pos, LARGE_POINT_MIN_DIST, railway_stations_grid)
+								queue_point(stack[stack_size-2], railway_stations, railway_stations_grid, pos, LARGE_POINT_MIN_DIST)
 							elif v == "halt":
-								add_item(railway_halts, pos, LARGE_POINT_MIN_DIST, railway_halts_grid)
+								queue_point(stack[stack_size-2], railway_halts, railway_halts_grid, pos, LARGE_POINT_MIN_DIST)
 							elif v == "tram_stop":
-								add_item(railway_tram_stops, pos, LARGE_POINT_MIN_DIST, railway_tram_stops_grid)
+								queue_point(stack[stack_size-2], railway_tram_stops, railway_tram_stops_grid, pos, LARGE_POINT_MIN_DIST)
 						elif k == "power" && v == "catenary_mast":
-							add_item(catenary_masts, pos, LARGE_POINT_MIN_DIST, catenary_masts_grid)
+							queue_point(stack[stack_size-2], catenary_masts, catenary_masts_grid, pos, LARGE_POINT_MIN_DIST)
 				if k == "building":
 					stack[stack.size()-2].type = "building"
 				elif (k == "landuse" && v == "grass") || (k == "natural" && v == "grassland"):
@@ -342,6 +344,8 @@ static func gen_twm(in_file, out_file, x, y):
 					stack[stack.size()-2].surface = v
 				elif k == "lanes":
 					stack[stack.size()-2].lanes = int(v)
+				elif k == "lane_markings":
+					stack[stack.size()-2].lane_markings = v
 				elif k == "building:levels":
 					stack[stack.size()-2].height = int(v)
 				elif k == "height" && v.is_valid_float():
@@ -350,7 +354,11 @@ static func gen_twm(in_file, out_file, x, y):
 			pop_item = true
 		if pop_item:
 			# Operations that must be executed when exiting an XML node
-			if stack.back().name == "way":
+			if stack.back().name == "node":
+				if not is_underground_tags(stack.back().get("tags", {})):
+					for pending in stack.back().get("pending_points", []):
+						add_item(pending.points, pending.position, pending.min_dist, pending.grid)
+			elif stack.back().name == "way":
 				var way_nodes: Variant = stack.back().nodes
 				var way_type: String = stack.back().type
 				if way_type == "water" && stack.back().has("waterway"):
@@ -363,6 +371,9 @@ static func gen_twm(in_file, out_file, x, y):
 				if way_type in ["building", "grassland", "water", "parking", "sport", "platform"]:
 					valid_geometry = way_nodes.size() >= 4 && way_nodes.front() == way_nodes.back()
 				if not valid_geometry:
+					stack.pop_back()
+					continue
+				if is_underground_tags(stack.back().get("tags", {})):
 					stack.pop_back()
 					continue
 				if way_type == "building":
@@ -414,7 +425,8 @@ static func gen_twm(in_file, out_file, x, y):
 							lanes = lanes,
 							parking_aisle = aisle,
 							road_type = road_type,
-							road_class = road_class_id(stack.back().get("highway", ""))
+							road_class = road_class_id(stack.back().get("highway", "")),
+							lane_markings = stack.back().get("lane_markings", "") == "yes"
 						})
 				elif way_type == "railway":
 					var railway_nodes := way_nodes
@@ -442,6 +454,9 @@ static func gen_twm(in_file, out_file, x, y):
 					for m in stack.back().members:
 						if m.type == "way":
 							building_relation_members[m.ref] = true
+					if is_underground_tags(stack.back().get("tags", {})):
+						stack.pop_back()
+						continue
 					var outer_ways := [ ]
 					var inner_ways := [ ]
 					for m in stack.back().members:
@@ -516,6 +531,7 @@ static func gen_twm(in_file, out_file, x, y):
 		out.store_8(1 if r.parking_aisle else 0)
 		out.store_8(r.road_type)
 		out.store_8(r.road_class)
+		out.store_8(1 if r.lane_markings else 0)
 		out.store_16(r.nodes.size())
 		for v in r.nodes:
 			out.store_float(v.x)
@@ -766,6 +782,43 @@ static func add_building(buildings, rect, ring, height_storeys, height_m, holes 
 			if !retry:
 				break
 		buildings.append({ height = height, polygon = fixed_nodes, holes = fixed_holes, source_way = source_way})
+
+## Returns true only for features explicitly tagged as underground.
+##
+## `layer` is deliberately ignored: OSM uses it for relative vertical ordering,
+## not as proof of absolute underground elevation. A `level` tag must contain
+## only negative numeric values; mixed values such as `-1;0` are retained because
+## the TWM has no per-segment level information. `location` accepts the explicit
+## underground values `underground`, `basement`, and `in tunnel` when used alone.
+static func is_underground_tags(tags: Dictionary) -> bool:
+	var location := str(tags.get("location", "")).strip_edges()
+	if location in ["underground", "basement", "in tunnel"]:
+		return true
+	var tunnel := str(tags.get("tunnel", "")).strip_edges()
+	if not tunnel.is_empty() and tunnel != "no":
+		return true
+	if not tags.has("level"):
+		return false
+	var found_level := false
+	for level in str(tags.get("level", "")).split(";", false):
+		var value := str(level).strip_edges()
+		if not value.is_valid_float() or float(value) >= 0.0:
+			return false
+		found_level = true
+	return found_level
+
+## Defers a point insertion until every tag of its OSM node has been read.
+## The array and grid are references, so flushing preserves the original
+## category order and de-duplication behavior for surface points.
+static func queue_point(parent, points, grid, position, min_dist) -> void:
+	if not parent.has("pending_points"):
+		parent.pending_points = []
+	parent.pending_points.append({
+		"points": points,
+		"grid": grid,
+		"position": position,
+		"min_dist": min_dist,
+	})
 
 ## Appends `item` to `list` unless an existing point is closer than `min_dist`.
 ##

@@ -29,12 +29,24 @@ extends MeshInstance3D
 @export var road_height : float = 0.001
 ## Width multiplier applied to parking aisles after the regular width calculation.
 @export var parking_aisle_width_scale : float = 0.5
+## Optional material for dashed lane markings. A light unshaded, double-sided
+## material is created when this is null.
+@export var lane_marking_material : Material
+## Whether to draw approximate lane markings on marked multi-lane roads.
+@export var render_lane_markings := true
 
 # Subdivision iterations applied to detected closed rings; each iteration
 # doubles the vertex count. Open polylines keep their exact OSM points.
 const CHAIKIN_ITERATIONS = 2
 # First/last points must be closer than this distance for geometric ring detection.
 const CLOSE_EPSILON = 0.01
+# `lane_markings=yes` does not describe exact marking geometry. Draw one
+# approximate dashed center line instead: https://wiki.openstreetmap.org/wiki/Key:lane_markings
+const LANE_MARKING_HALF_WIDTH = 2.0
+const LANE_MARKING_DASH_LENGTH = 4.0
+const LANE_MARKING_GAP_LENGTH = 4.0
+const LANE_MARKING_HEIGHT_OFFSET = 0.001
+const LANE_MARKING_COLOR = Color(0.95, 0.95, 0.95, 1.0)
 
 func _ready():
 	# Called when the node is added to the scene for the first time.
@@ -47,10 +59,11 @@ func _ready():
 ## producer/consumer width value; `scripts/tile3d.gd` stores
 ## `SPLAT_SIZE * lanes / 128`), `points` (PackedVector2Array polyline in
 ## tile-local world units), `parking_aisle` (bool), `road_type` (normal,
-## standalone cycleway, or cycle lane), and `road_class` (width class id
-## from `osm.road_class_id`). This script uses `width` as the
-## multiplier in `lane_width * width + border_width`, not as a simple integer
-## lane count. The road class scales the half-width of regular roads
+## standalone cycleway, or cycle lane), `road_class` (width class id
+## from `osm.road_class_id`), `lane_count` (OSM lane count), and
+## `lane_markings` (whether `lane_markings=yes` was present). This script uses
+## `width` as the multiplier in `lane_width * width + border_width`, not as a
+## simple integer lane count. The road class scales the half-width of regular roads
 ## (`osm.road_width_scale`); parking aisles keep `parking_aisle_width_scale`
 ## and cycleway ribbons use `cycleway_width_scale`; tagged cycle lanes
 ## are offset to both road edges.
@@ -63,6 +76,8 @@ func update_data(data):
 	var aisle_normals := PackedVector3Array()
 	var cycleway_vertices := PackedVector3Array()
 	var cycleway_normals := PackedVector3Array()
+	var marking_vertices := PackedVector3Array()
+	var marking_normals := PackedVector3Array()
 	for road in data.roads:
 		var lanes: Variant = road.width
 		var points: Variant = road.points
@@ -88,6 +103,17 @@ func update_data(data):
 				var right_points: PackedVector2Array = offset_polyline(points, -offset)
 				append_ribbon(cycleway_vertices, cycleway_normals, left_points, cycleway_half_width, road_height)
 				append_ribbon(cycleway_vertices, cycleway_normals, right_points, cycleway_half_width, road_height)
+		if (
+			render_roads
+			&& render_lane_markings
+			&& road_type == osm.ROAD_TYPE_NORMAL
+			&& not is_aisle
+			&& road.get("lane_markings", false)
+			&& road.get("lane_count", 1) > 1
+		):
+			append_dashed_center_line(
+				marking_vertices, marking_normals, points, road_height + LANE_MARKING_HEIGHT_OFFSET
+			)
 	if render_roads && roads_vertices.size() > 0:
 		add_ribbon_surface(generated_mesh, roads_vertices, roads_normals, material)
 	if render_roads && aisle_vertices.size() > 0:
@@ -96,6 +122,15 @@ func update_data(data):
 	if render_cycleways && cycleway_vertices.size() > 0:
 		var cycleway_mat := cycleway_material if cycleway_material != null else material
 		add_ribbon_surface(generated_mesh, cycleway_vertices, cycleway_normals, cycleway_mat)
+	if marking_vertices.size() > 0:
+		var marking_mat := lane_marking_material
+		if marking_mat == null:
+			var default_material := StandardMaterial3D.new()
+			default_material.albedo_color = LANE_MARKING_COLOR
+			default_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			default_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+			marking_mat = default_material
+		add_ribbon_surface(generated_mesh, marking_vertices, marking_normals, marking_mat)
 	call_deferred("on_updated", generated_mesh)
 
 ## Adds accumulated ribbon vertices as a triangle-strip surface to `generated_mesh`.
@@ -135,6 +170,36 @@ func append_ribbon(vertices, normals, points, half_width, height):
 		if j == point_count-1:
 			vertices.append(Vector3(a.x-n.x, height, a.y-n.y))
 			normals.append(Vector3(0, 1, 0))
+
+## Appends an approximate dashed center line, preserving the dash/gap phase
+## across polyline segment boundaries. The OSM tag does not describe exact
+## marking geometry, so this is intentionally a simple visual approximation.
+func append_dashed_center_line(vertices, normals, points, height):
+	var drawing_dash := true
+	var remaining := float(LANE_MARKING_DASH_LENGTH)
+	var epsilon := 0.000001
+	for j in range(points.size() - 1):
+		var start: Vector2 = points[j]
+		var segment: Vector2 = points[j + 1] - start
+		var segment_length := segment.length()
+		if segment_length <= epsilon:
+			continue
+		var direction := segment / segment_length
+		var offset := 0.0
+		while offset < segment_length - epsilon:
+			var step := minf(remaining, segment_length - offset)
+			if drawing_dash:
+				var dash_start := start + direction * offset
+				var dash_end := start + direction * (offset + step)
+				append_ribbon(
+					vertices, normals, PackedVector2Array([dash_start, dash_end]),
+					LANE_MARKING_HALF_WIDTH, height
+				)
+			offset += step
+			remaining -= step
+			if remaining <= epsilon:
+				drawing_dash = not drawing_dash
+				remaining = LANE_MARKING_GAP_LENGTH if not drawing_dash else LANE_MARKING_DASH_LENGTH
 
 ## Offsets a polyline along its averaged segment normals.
 func offset_polyline(points: PackedVector2Array, distance: float) -> PackedVector2Array:

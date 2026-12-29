@@ -186,9 +186,9 @@ func finish_update(success: bool, twm_file_name: String, osm_file_name: String) 
 ## Loaded sport polygons and surface IDs are exposed
 ## as parallel `data.sport` and `data.sport_surface` arrays. Coordinates are
 ## tile-local world-unit Vector2 values (X east, Y south). Road width is
-## `SPLAT_SIZE * lanes / 128`; each road also carries a type and parking-aisle
-## flag. Grass, water, parking, and sport polygons with fewer than three points
-## are skipped.
+## `SPLAT_SIZE * lanes / 128`; each road also carries a type, parking-aisle
+## flag, lane count, and lane-markings flag. Grass, water, parking, and sport
+## polygons with fewer than three points are skipped.
 ##
 ## Replaces `data` with the parsed arrays and dictionaries, calls
 ## `update_data(data)` on children that implement it, requests ground texture
@@ -281,6 +281,7 @@ func load_twm(twm_file_name, osm_file_name):
 		var is_parking_aisle := file.get_8() != 0
 		var road_type := file.get_8()
 		var road_class := file.get_8()
+		var lane_markings := file.get_8() != 0
 		var line := PackedVector2Array()
 		var point_count := file.get_16()
 		for j in range(point_count):
@@ -293,7 +294,9 @@ func load_twm(twm_file_name, osm_file_name):
 			points = line,
 			parking_aisle = is_parking_aisle,
 			road_type = road_type,
-			road_class = road_class
+			road_class = road_class,
+			lane_count = lanes,
+			lane_markings = lane_markings
 		})
 	#
 	# Read and create railways
