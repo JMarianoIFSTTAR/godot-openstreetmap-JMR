@@ -15,6 +15,10 @@ Status: **in progress — issue #57 remains open while any row is Partial or Gap
   and [root test guide](../testing/README.md).
 - Key scripts carry comments in the form `Traceability: ID`; those IDs resolve
   to rows in this matrix.
+- OSM mapping and rendering references are centralized in the addon's
+  [`osm_wiki_references.json`](../addons/openstreetmap/osm_wiki_references.json).
+  Scripts use `Wiki registry: ID` comments, and
+  `test_addon_subproject.py` checks the registry and source pointers.
 
 Current result: **19 Covered, 9 Partial, 2 Gap** across 30 documented features.
 The closure criterion for issue #57 is that every row is Covered with a spec,

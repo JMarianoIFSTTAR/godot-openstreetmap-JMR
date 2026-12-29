@@ -88,6 +88,7 @@ func material_for_road_class(road_class: Variant) -> Material:
 ## and cycleway ribbons use `cycleway_width_scale`; tagged cycle lanes
 ## are offset to both road edges.
 ## Traceability: ROAD-RENDER.
+## Wiki registry: ROAD-RENDER, OSM-LINEAR.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var normal_vertices := PackedVector3Array()

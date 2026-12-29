@@ -92,9 +92,9 @@ See the [addon user guide](addons/openstreetmap/README.md) for installation.
   `Run`, `Walk`, `Work`) and `Skeleton3D` pose.
 - **Current functional verification:** separate runs with `/snap/bin/godot-4`
   version `4.8.stable.mono.official.6b1d9928d` passed addon **207/207 gdUnit4
-  cases in 31 suites** plus **2/2 Python cases**, and root integration
+  cases in 31 suites** plus **3/3 Python cases**, and root integration
   **28/28 gdUnit4 cases in 4 suites** plus **8/8 Python cases**. The combined
-  total is **235 gdUnit4 cases across 35 suites** and **10 Python cases**.
+  total is **235 gdUnit4 cases across 35 suites** and **11 Python cases**.
   The separate `testing/smoke/demo_switch_smoke.gd` SceneTree check also passed
   with `failures=0`. These are functional test results for the Godot 4.8
   target, not new coverage measurements. Coverage CI separately uses

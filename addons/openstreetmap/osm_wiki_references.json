@@ -1,0 +1,219 @@
+{
+  "scope": "Supported OSM conversion and rendering rules only; documentation is local and makes no runtime network requests.",
+  "convention": "Scripts reference an entry by its traceability ID in a 'Wiki registry:' comment. Each entry lists its supported rules and canonical English OSM wiki pages.",
+  "entries": [
+    {
+      "id": "OSM-POINTS",
+      "rules": [
+        "point.natural=tree",
+        "point.crossing=traffic_signals",
+        "point.highway=traffic_signals",
+        "point.amenity=post_box",
+        "point.amenity=fountain",
+        "point.amenity=drinking_water",
+        "point.highway=bus_stop",
+        "point.highway=street_lamp",
+        "point.amenity=bench",
+        "point.railway=station",
+        "point.railway=halt",
+        "point.railway=tram_stop",
+        "point.power=catenary_mast"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Tag:natural=tree",
+        "https://wiki.openstreetmap.org/wiki/Tag:crossing=traffic_signals",
+        "https://wiki.openstreetmap.org/wiki/Tag:highway=traffic_signals",
+        "https://wiki.openstreetmap.org/wiki/Tag:amenity=post_box",
+        "https://wiki.openstreetmap.org/wiki/Tag:amenity=fountain",
+        "https://wiki.openstreetmap.org/wiki/Tag:amenity=drinking_water",
+        "https://wiki.openstreetmap.org/wiki/Tag:highway=bus_stop",
+        "https://wiki.openstreetmap.org/wiki/Tag:highway=street_lamp",
+        "https://wiki.openstreetmap.org/wiki/Tag:amenity=bench",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=station",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=halt",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=tram_stop",
+        "https://wiki.openstreetmap.org/wiki/Tag:power=catenary_mast"
+      ]
+    },
+    {
+      "id": "OSM-AREAS",
+      "rules": [
+        "area.landuse=grass",
+        "area.natural=grassland",
+        "area.natural=water",
+        "area.water=*",
+        "area.waterway=closed",
+        "area.waterway=open",
+        "area.amenity=parking",
+        "area.leisure=stadium",
+        "area.leisure=pitch",
+        "area.leisure=sports_centre",
+        "area.leisure=sports_hall",
+        "area.surface=clay",
+        "area.surface=acrylic",
+        "area.surface=asphalt",
+        "area.surface=artificial_turf",
+        "area.surface=grass"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Tag:landuse=grass",
+        "https://wiki.openstreetmap.org/wiki/Tag:natural=grassland",
+        "https://wiki.openstreetmap.org/wiki/Tag:natural=water",
+        "https://wiki.openstreetmap.org/wiki/Key:water",
+        "https://wiki.openstreetmap.org/wiki/Key:waterway",
+        "https://wiki.openstreetmap.org/wiki/Tag:amenity=parking",
+        "https://wiki.openstreetmap.org/wiki/Tag:leisure=stadium",
+        "https://wiki.openstreetmap.org/wiki/Tag:leisure=pitch",
+        "https://wiki.openstreetmap.org/wiki/Tag:leisure=sports_centre",
+        "https://wiki.openstreetmap.org/wiki/Tag:leisure=sports_hall",
+        "https://wiki.openstreetmap.org/wiki/Key:surface"
+      ]
+    },
+    {
+      "id": "OSM-LINEAR",
+      "rules": [
+        "linear.highway=*",
+        "linear.highway=footway",
+        "linear.highway=path",
+        "linear.highway=pedestrian",
+        "linear.highway=steps",
+        "linear.highway=track",
+        "linear.highway=cycleway",
+        "linear.cycleway=lane",
+        "linear.cycleway=track",
+        "linear.railway=platform",
+        "linear.public_transport=platform",
+        "linear.highway=platform",
+        "linear.railway=rail",
+        "linear.railway=light_rail",
+        "linear.railway=subway",
+        "linear.railway=tram",
+        "linear.railway=narrow_gauge",
+        "linear.gauge=*"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Key:highway",
+        "https://wiki.openstreetmap.org/wiki/Tag:highway=cycleway",
+        "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=platform",
+        "https://wiki.openstreetmap.org/wiki/Tag:public_transport=platform",
+        "https://wiki.openstreetmap.org/wiki/Tag:highway=platform",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=rail",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=light_rail",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=subway",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=tram",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=narrow_gauge",
+        "https://wiki.openstreetmap.org/wiki/Key:gauge"
+      ]
+    },
+    {
+      "id": "OSM-CONVERT",
+      "rules": [
+        "convert.building=*",
+        "convert.location=underground",
+        "convert.location=basement",
+        "convert.location=in tunnel",
+        "convert.tunnel=*",
+        "convert.level=negative",
+        "convert.level=mixed",
+        "convert.level=unrecognized",
+        "convert.layer=*",
+        "convert.lanes=*",
+        "convert.lane_markings=yes",
+        "convert.lane_markings=no",
+        "convert.lane_markings=absent",
+        "convert.lane_markings=other",
+        "convert.oneway=yes",
+        "convert.oneway=-1",
+        "convert.oneway=no",
+        "convert.oneway=unsupported",
+        "convert.service=parking_aisle",
+        "convert.height=*",
+        "convert.building:levels=*",
+        "convert.spatial.building=centroid",
+        "convert.spatial.road=node-in-tile",
+        "convert.spatial.water=clamped",
+        "convert.spatial.waterway=crosses",
+        "convert.spatial.grass=unconditional",
+        "convert.spatial.parking=unconditional",
+        "convert.spatial.sport=unconditional"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Key:building",
+        "https://wiki.openstreetmap.org/wiki/Key:location",
+        "https://wiki.openstreetmap.org/wiki/Key:tunnel",
+        "https://wiki.openstreetmap.org/wiki/Key:level",
+        "https://wiki.openstreetmap.org/wiki/Key:layer",
+        "https://wiki.openstreetmap.org/wiki/Key:lanes",
+        "https://wiki.openstreetmap.org/wiki/Key:lane_markings",
+        "https://wiki.openstreetmap.org/wiki/Key:oneway",
+        "https://wiki.openstreetmap.org/wiki/Key:service",
+        "https://wiki.openstreetmap.org/wiki/Key:height",
+        "https://wiki.openstreetmap.org/wiki/Key:building:levels",
+        "https://wiki.openstreetmap.org/wiki/Key:landuse",
+        "https://wiki.openstreetmap.org/wiki/Key:amenity",
+        "https://wiki.openstreetmap.org/wiki/Key:leisure"
+      ]
+    },
+    {
+      "id": "BUILDING-RENDER",
+      "rules": [
+        "render.building.height<4",
+        "render.building.roof=skeleton",
+        "render.building.color=footprint"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Key:building",
+        "https://wiki.openstreetmap.org/wiki/Key:height",
+        "https://wiki.openstreetmap.org/wiki/Key:building:levels"
+      ]
+    },
+    {
+      "id": "GROUND-DRAW",
+      "rules": [
+        "render.ground.grass",
+        "render.ground.water",
+        "render.ground.parking",
+        "render.ground.sport",
+        "render.ground.roads"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Key:natural",
+        "https://wiki.openstreetmap.org/wiki/Key:water",
+        "https://wiki.openstreetmap.org/wiki/Key:amenity",
+        "https://wiki.openstreetmap.org/wiki/Key:leisure",
+        "https://wiki.openstreetmap.org/wiki/Key:highway"
+      ]
+    },
+    {
+      "id": "ROAD-RENDER",
+      "rules": [
+        "render.road.width=lanes",
+        "render.road.markings=lane_markings",
+        "render.road.direction=oneway",
+        "render.road.parking_aisle=service",
+        "render.road.cycleway=offset"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Key:lanes",
+        "https://wiki.openstreetmap.org/wiki/Key:lane_markings",
+        "https://wiki.openstreetmap.org/wiki/Key:oneway",
+        "https://wiki.openstreetmap.org/wiki/Key:service",
+        "https://wiki.openstreetmap.org/wiki/Key:cycleway"
+      ]
+    },
+    {
+      "id": "RAIL-RENDER",
+      "rules": [
+        "render.rail.gauge=standard",
+        "render.rail.gauge=narrow_gauge",
+        "render.rail.platform=raised"
+      ],
+      "references": [
+        "https://wiki.openstreetmap.org/wiki/Key:railway",
+        "https://wiki.openstreetmap.org/wiki/Key:gauge",
+        "https://wiki.openstreetmap.org/wiki/Tag:railway=platform"
+      ]
+    }
+  ]
+}

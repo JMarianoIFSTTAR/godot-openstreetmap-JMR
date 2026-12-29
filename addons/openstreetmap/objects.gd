@@ -42,6 +42,7 @@ func _ready():
 ## Unused cached instances are freed after the update, bounding each pool by
 ## the current object count.
 ## Traceability: OBJECT-RENDER.
+## Wiki registry: OSM-POINTS.
 func update_data(data):
 	var choice := scenes.size()
 	for c in get_children():

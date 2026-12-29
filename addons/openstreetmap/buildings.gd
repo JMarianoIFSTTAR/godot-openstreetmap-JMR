@@ -38,6 +38,7 @@ extends MeshInstance3D
 ## be absent). The generated ArrayMesh is assigned
 ## asynchronously via `on_updated` (deferred).
 ## Traceability: BUILDING-RENDER.
+## Wiki registry: BUILDING-RENDER, OSM-CONVERT.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var house_model: Variant = null #preload("res://addons/openstreetmap/house.tscn")

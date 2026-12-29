@@ -44,6 +44,7 @@ func set_data(d):
 ## Draws all ground layers with either the legacy splatmask colors or the
 ## optional OSM palette. Roads are included when `draw_roads` is enabled.
 ## Traceability: GROUND-DRAW.
+## Wiki registry: GROUND-DRAW, OSM-AREAS.
 func _draw():
 	var empty_vec2_array := PackedVector2Array()
 	var viewport_size: Variant = get_parent().size

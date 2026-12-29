@@ -10,8 +10,8 @@ the [addon inventory](../addons/openstreetmap/testing/TESTS.md) and the
 The current static inventory covers first-party GDScript under
 `addons/openstreetmap/`, `openstreetmap_demos/`, and `tools/`. Vendored
 frameworks and test code are excluded, specifically both
-`addons/openstreetmap/testing/` and `testing/tests/`. The addon has **29 first-party GDScript files**, including
-`waterways_poly.gd` and `object_positioning.gd`; the current full static scope is 49 files (29 addon, 15
+`addons/openstreetmap/testing/` and `testing/tests/`. The addon has **30 first-party GDScript files**, including
+`waterways_poly.gd`, `object_positioning.gd`, and `examples/basic_map.gd`; the current full static scope is 50 files (30 addon, 15
 demo, and 5 tool files). Python tests are functional checks and are not
 additional GDScript files in this inventory. The separate `testing/smoke/`
 SceneTree script is test code and is likewise excluded from this production
@@ -24,10 +24,15 @@ The current functional verification used `/snap/bin/godot-4` version
 |---|---:|
 | Addon gdUnit4 | **207/207 cases**, 31 suites |
 | Root integration gdUnit4 | **28/28 cases**, 4 suites |
-| Addon Python | **2/2 cases** |
+| Addon Python | **3/3 cases** |
 | Root Python | **8/8 cases** |
 | Demo-switch SceneTree smoke | **passed**, `failures=0` |
-| Combined | **235 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Combined | **235 gdUnit4 cases / 35 suites; 11 Python cases** |
+
+An additional clean-host validation copied only the addon and gdUnit4, without
+the demo directory or root CA certificate. Its import, **207/207 gdUnit4 cases**,
+**3/3 Python cases**, and graphical offline example all passed; the example
+loaded **9 cached tiles with 0 HTTP requests**.
 
 The smoke script is separate from the gdUnit4 and Python case counts. The
 project targets **Godot 4.8**. The Snap 4.8 runs above are functional
@@ -64,7 +69,7 @@ and **13 / 13 functions (100%)**. `scale_bar.gd` reaches **16 / 16 lines**,
 
 The union column merges covered line, branch, and function keys from both
 tracefiles; it is not a third engine run. Percentages from the separate
-sessions overlap and must not be added. The current scope has 49 files, whereas
+sessions overlap and must not be added. The current scope has 50 files, whereas
 the historical 212-test snapshot below has 43, so the totals are not
 like-for-like targets.
 
@@ -82,7 +87,7 @@ Addon suite names in this matrix are under
 `testing/tests/`. A dedicated suite does not imply complete behavioral or
 rendering coverage.
 
-### Addon files — 29
+### Addon files — 30
 
 | File | Direct addon evidence | Integration evidence and main remaining gap |
 |---|---|---|
@@ -91,6 +96,7 @@ rendering coverage.
 | `addons/openstreetmap/collider.gd` | 2 tests in `test_collider.gd` | Disabled paths and real physics queries remain; root `test_demo_objects.gd` adds car-tree collision evidence. |
 | `addons/openstreetmap/details.gd` | 4 tests in `test_details.gd` | Particle rendering and `condition_mask` behavior remain. |
 | `addons/openstreetmap/draw_ground.gd` | 4 tests in `test_draw_ground.gd`, plus OSM traceability integration | Renderer pixel capture and SubViewport splatmap readback remain. |
+| `addons/openstreetmap/examples/basic_map.gd` | Clean-host import and graphical offline example: 9 cached tiles, 0 HTTP requests | Supplied host template and local ground shader; no dedicated gdUnit case. |
 | `addons/openstreetmap/global/background.gd` | 2 tests in `test_background.gd` | FIFO with multiple actions, errors, and shutdown remain. |
 | `addons/openstreetmap/global/factory.gd` | 3 tests in `test_factory.gd` | The `newnew()` early-return edge case when the pool is larger than requested remains. |
 | `addons/openstreetmap/global/game_state.gd` | 5 tests in `test_game_state.gd` | Corrupt save data and real user-data integration remain; persistence tests use isolated paths. |
@@ -132,10 +138,10 @@ rendering coverage.
 
 | Scope | Files | Test evidence |
 |---|---:|---|
-| Addon | 29 | Every addon file has dedicated or shared addon suite evidence; root integration adds host/demo evidence where noted. |
+| Addon | 30 | Every addon file has dedicated, shared, or clean-host example evidence; root integration adds host/demo evidence where noted. |
 | Demo | 15 | Direct UI/demo-switch behavior checks plus hosting and indirect evidence; see the suite rows above. |
 | Tools | 5 | `check_roof_holes.gd` has 7 root cases; 4 other tools have no dedicated suite. |
-| **Total current static scope** | **49** | Historical LCOV tables below retain their older 43-file scope. |
+| **Total current static scope** | **50** | Historical LCOV tables below retain their older 43-file scope. |
 
 ## Historical LCOV context — 212 tests on Godot 4.7.2
 

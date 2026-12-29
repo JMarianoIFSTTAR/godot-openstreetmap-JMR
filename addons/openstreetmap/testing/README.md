@@ -101,8 +101,8 @@ Verified separately with `/snap/bin/godot-4` version
 | Check | Result |
 |---|---:|
 | Addon gdUnit4 | **207/207 cases**, 31 suites |
-| Addon Python (`test_addon_subproject.py`) | **2/2 cases** |
-| Addon total | **209 cases** |
+| Addon Python (`test_addon_subproject.py`) | **3/3 cases** |
+| Addon total | **210 cases** |
 
 The Snap 4.8 run above contains functional test results for the Godot 4.8
 target, not a coverage run. No external network access or graphical renderer

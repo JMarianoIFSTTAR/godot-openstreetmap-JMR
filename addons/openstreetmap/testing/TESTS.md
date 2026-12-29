@@ -1,6 +1,6 @@
 # Addon test inventory
 
-This is the inventory for the addon-owned suites in [`tests/`](tests/). It contains **207 gdUnit4 cases across 31 suites** plus **2 Python cases**. Monorepo integration suites are listed separately in the [root integration inventory](../../../testing/TESTS.md).
+This is the inventory for the addon-owned suites in [`tests/`](tests/). It contains **207 gdUnit4 cases across 31 suites** plus **3 Python cases**. Monorepo integration suites are listed separately in the [root integration inventory](../../../testing/TESTS.md).
 
 Test names are copied from the GDScript and Python sources. The addon suite uses addon resources, temporary fixtures, and fake transports; integration cases are intentionally not duplicated here.
 
@@ -15,7 +15,7 @@ python3 -m unittest discover -s addons/openstreetmap/testing/tests -p 'test_*.py
 
 The runner defaults `GODOT_BIN` to `/snap/bin/godot-4`; set `GODOT_BIN` to another Godot 4 binary when needed. See the [addon test guide](README.md) for the host layout, development dependency, autoloads, and output directories.
 
-Verified with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **207/207 gdUnit4 cases** and **2/2 Python cases** passed. The project targets **Godot 4.8**; this is not a new coverage measurement.
+Verified with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **207/207 gdUnit4 cases** and **3/3 Python cases** passed. The project targets **Godot 4.8**; this is not a new coverage measurement.
 
 ## gdUnit4 summary
 
@@ -420,12 +420,13 @@ This suite is addon-owned despite its name.
 | 1 | `test_grass_polygons_create_a_mesh_surface()` |
 | 2 | `test_sport_polygons_are_grouped_by_surface_id()` |
 
-## Python addon checks — 2 tests
+## Python addon checks — 3 tests
 
 | Suite | Test case | Purpose |
 |---|---|---|
 | `test_addon_subproject.py` | `test_runtime_references_stay_inside_subproject()` | Runtime resource references stay inside the addon subproject. |
 | `test_addon_subproject.py` | `test_shared_runtime_resources_are_addon_local()` | Shared runtime resources are present below the addon directory. |
-| **Python total** | **2** | |
+| `test_addon_subproject.py` | `test_osm_wiki_reference_registry()` | Registry IDs/rules, canonical wiki URL format, and source pointers are validated. |
+| **Python total** | **3** | |
 
-The Python source is [`tests/test_addon_subproject.py`](tests/test_addon_subproject.py). Together with the gdUnit4 cases, this addon inventory contains **209 cases**.
+The Python source is [`tests/test_addon_subproject.py`](tests/test_addon_subproject.py). Together with the gdUnit4 cases, this addon inventory contains **210 cases**.

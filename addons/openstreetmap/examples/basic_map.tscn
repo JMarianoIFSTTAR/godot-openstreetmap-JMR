@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://addons/openstreetmap/examples/basic_map.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://addons/openstreetmap/map.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://addons/openstreetmap/examples/ground.tscn" id="3_ground"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+background_color = Color(0.491119, 0.717295, 0.816406, 1)
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.5
+
+[node name="BasicMap" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 305, 500, 305)
+current = true
+fov = 60.0
+far = 2000.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.325859, 0.945418, 0, -0.945418, 0.325859, 0, 39.6899, 0.910561)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+map_objects = [ExtResource("3_ground")]

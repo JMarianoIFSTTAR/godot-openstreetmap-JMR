@@ -1,6 +1,6 @@
 # Root integration test inventory
 
-This is the inventory for the monorepo integration suites in [`tests/`](tests/). It contains **28 gdUnit4 cases across 4 suites** plus **8 Python cases**. Addon-owned suites are documented separately in [the addon test inventory](../addons/openstreetmap/testing/TESTS.md) (207 gdUnit4 cases and 2 Python cases). A separate SceneTree smoke script is documented below and is not included in these case counts.
+This is the inventory for the monorepo integration suites in [`tests/`](tests/). It contains **28 gdUnit4 cases across 4 suites** plus **8 Python cases**. Addon-owned suites are documented separately in [the addon test inventory](../addons/openstreetmap/testing/TESTS.md) (207 gdUnit4 cases and 3 Python cases). A separate SceneTree smoke script is documented below and is not included in these case counts.
 
 Test names are copied from the source files. These suites cover the demo consumer, host configuration, and standalone tools rather than duplicating the addon inventory.
 

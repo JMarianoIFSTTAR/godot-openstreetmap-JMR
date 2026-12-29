@@ -46,9 +46,14 @@ integration suite checks the monorepo host's TLS configuration separately.
 ## Install in another project
 
 1. Copy only `addons/openstreetmap/` to `<your-project>/addons/openstreetmap/`.
-2. Register the autoloads shown in the addon user guide.
-3. Configure TLS trust for HTTPS downloads.
-4. Instance `res://addons/openstreetmap/map.tscn` and configure `map_objects`.
+2. Copy `addons/openstreetmap/examples/host-project.godot` to the host project
+   root as `project.godot`, or register the autoloads shown in the addon user guide.
+3. Configure TLS trust for HTTPS downloads. The supplied template uses the
+   operating system trust store by default; a host-owned CA bundle can be set
+   explicitly instead.
+4. Run `res://addons/openstreetmap/examples/basic_map.tscn`, or instance
+   `res://addons/openstreetmap/map.tscn` in your own scene and configure
+   `map_objects`.
 
 The demo directory, root-level assets, and `.godot/` cache are not required.
 For development testing only, also install gdUnit4 at
@@ -78,9 +83,11 @@ The distribution boundary is checked by:
 
 - importing the main project and searching addon runtime files for external
   `res://` references;
-- copying only the addon into a clean temporary Godot project, registering the
-  documented autoloads, importing it, and loading its scripts, scenes, and
-  resources without the demo directory;
+- copying only the addon into a clean temporary Godot project, using the supplied
+  host template, importing it, and loading its scripts, scenes, and resources
+  without the demo directory;
+- running `examples/basic_map.tscn` graphically with a populated tile cache and
+  no network or monorepo demo directory;
 - installing gdUnit4 as a development dependency in that clean host and running
   the addon gdUnit4 and Python tests there, without the monorepo demo directory
   or root CA certificate;

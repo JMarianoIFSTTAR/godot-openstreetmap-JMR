@@ -10,11 +10,11 @@ smoke script; they are related but are not one undifferentiated suite.
 |---|---|---:|---|
 | Addon gdUnit4 | `addons/openstreetmap/testing/tests/` | 31 suites, 207 cases | `addons/openstreetmap/testing/run_tests.sh`; `addons/openstreetmap/testing/{logs,results}/` |
 | Root demo/host/tools integration gdUnit4 | `testing/tests/` | 4 suites, 28 cases | root runner below; `testing/{logs,results}/` |
-| Addon Python | `addons/openstreetmap/testing/tests/test_addon_subproject.py` | 2 cases | separate `unittest` discovery |
+| Addon Python | `addons/openstreetmap/testing/tests/test_addon_subproject.py` | 3 cases | separate `unittest` discovery |
 | Root Python | `testing/tests/test_purge_cache.py`, `testing/tests/test_shader_organization.py` | 6 + 2 = 8 cases | separate `unittest` discovery |
 | Demo-switch SceneTree smoke | `testing/smoke/demo_switch_smoke.gd` | 1 separate script | root runner below; `testing/logs/demo-switch-smoke.log` |
 
-The combined total is **235 gdUnit4 cases across 35 suites** and **10 Python
+The combined total is **235 gdUnit4 cases across 35 suites** and **11 Python
 cases**, plus **1 separate SceneTree smoke script** (not a gdUnit4 case). See the [addon test guide](../addons/openstreetmap/testing/README.md)
 and [addon inventory](../addons/openstreetmap/testing/TESTS.md), or the
 [root integration inventory](TESTS.md), for exact test names. The static and
@@ -39,10 +39,10 @@ suite separately:
 |---|---:|
 | Addon gdUnit4 | **207/207** |
 | Root integration gdUnit4 | **28/28** |
-| Addon Python | **2/2** |
+| Addon Python | **3/3** |
 | Root Python | **8/8** |
 | Demo-switch SceneTree smoke | **passed**, `failures=0` |
-| Combined | **235 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Combined | **235 gdUnit4 cases / 35 suites; 11 Python cases** |
 
 These are functional test results for the Godot 4.8 target, not new coverage
 percentages.

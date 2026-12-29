@@ -19,6 +19,17 @@ The reference documentation for OpenStreetMap data and tags is defined by the
 The local guides describe this addon's implementation and coverage; they do not
 replace that reference.
 
+## OSM mapping reference registry
+
+[`osm_wiki_references.json`](osm_wiki_references.json) is the canonical local
+inventory of supported OSM conversion and rendering rules. Each entry has a
+traceability ID, a list of supported rules, and canonical English `Key:` or
+`Tag:` wiki references. Scripts point to an entry with a `Wiki registry: ID`
+comment; conversion and rendering may share one entry to avoid duplicate drift.
+The registry is documentation only and introduces no runtime network request.
+Its format, unique IDs/rules, canonical URL format, and source pointers are
+checked by `test_addon_subproject.py` in the addon Python suite.
+
 The project is tested with **Godot 4.8**. It is a scene/script addon, not an
 editor plugin: there is no `plugin.cfg` to enable in the Godot editor.
 
@@ -62,6 +73,13 @@ directory, including the house preview, its wall and roof materials, and the
 shared textures used by the demos. The `openstreetmap_demos/` folder is not
 required, and no runtime reference targets `res://openstreetmap_demos/`.
 
+A ready-to-run example and host template are included in `examples/`. Copy
+`examples/host-project.godot` to the host project root as `project.godot`, or use
+it as the configuration reference, then run
+`res://addons/openstreetmap/examples/basic_map.tscn`.
+The example contains a camera, light, map, geolocation script and a local ground
+renderer; it does not require the demo consumer.
+
 The base renderer scenes can still require you to assign materials, meshes, or
 item scenes through `map_objects`, as described below. These are configuration
 choices, not hidden dependencies on the monorepo.
@@ -100,7 +118,10 @@ redirects, and local file errors are not retried. TLS certificate validation use
 a current CA bundle supplied by the host project. The host can use the operating
 system trust store or set `network/tls/certificate_bundle_override` to its own
 bundle. The monorepo's root-level `ca-certificates.crt` is only an example and is
-not an addon dependency.
+not an addon dependency. The supplied `examples/host-project.godot` uses the operating
+system trust store by default. To use a custom bundle, set
+`network/tls/certificate_bundle_override` to a host-owned PEM file; no monorepo
+CA file is required.
 
 After a terminal failure, the tile uses a valid cached TWM or OSM XML file when
 available. Otherwise it leaves `Downloading`, shows `Error`, and displays the
@@ -110,7 +131,9 @@ pending retry.
 
 ### 3. Create a map scene
 
-A minimal scene has a camera, light, and an instance of the addon's map scene:
+The included `examples/basic_map.tscn` is a complete minimal scene with a camera,
+light, map and local ground renderer. To create your own scene, use the same
+structure:
 
 ```text
 Node3D (root script)
@@ -234,7 +257,9 @@ The addon uses the following user-data paths:
 
 A valid cached TWM file can be loaded without network access, and valid cached
 OSM XML can be converted offline. Cache lookup happens before downloading and is
-repeated after a terminal download failure. To force a fresh download, close the
+repeated after a terminal download failure. The included example supports the
+same offline path: after a successful first download, subsequent runs can load
+the cached tile without network access. To force a fresh download, close the
 project and delete `user://tiles3d/`. Clearing the cache is also a good first step
 after changing the zoom or TWM format version.
 

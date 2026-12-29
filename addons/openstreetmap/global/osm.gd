@@ -165,6 +165,7 @@ func is_valid(f):
 ## The output starts with `TWM_ID` and `TWM_VERSION`, followed by the sections
 ## described in `docs/twm-format.md`.
 ## Traceability: OSM-CONVERT, TWM-WRITE, OSM-POINTS, OSM-AREAS, OSM-LINEAR.
+## Wiki registry: OSM-CONVERT, OSM-POINTS, OSM-AREAS, OSM-LINEAR.
 static func gen_twm(in_file, out_file, x, y):
 	var parser := XMLParser.new()
 	var open_error := parser.open(in_file)

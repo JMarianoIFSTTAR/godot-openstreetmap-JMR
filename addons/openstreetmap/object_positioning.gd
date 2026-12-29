@@ -5,6 +5,7 @@
 ## carriageway, as is common for `highway=traffic_signals` nodes.
 ## The same road geometry also supports the car demo's explicit oneway checks.
 ## Traceability: OBJECT-RENDER, DEMO-ONEWAY.
+## Wiki registry: OSM-POINTS, ROAD-RENDER.
 extends RefCounted
 
 const OSM = preload("res://addons/openstreetmap/global/osm.gd")

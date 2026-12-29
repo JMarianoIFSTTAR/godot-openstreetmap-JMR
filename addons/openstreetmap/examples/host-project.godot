@@ -1,0 +1,31 @@
+; Copy this file as project.godot in the root of a clean Godot project after copying the addon.
+; The example uses the operating system trust store for TLS by default.
+
+config_version=5
+
+[application]
+
+config/name="OpenStreetMap Addon Example"
+run/main_scene="res://addons/openstreetmap/examples/basic_map.tscn"
+config/features=PackedStringArray("4.8")
+
+[autoload]
+
+osm="*res://addons/openstreetmap/global/osm.gd"
+geometry="*res://addons/openstreetmap/global/geometry.gd"
+game_state="*res://addons/openstreetmap/global/game_state.gd"
+http="*res://addons/openstreetmap/global/http.gd"
+meshes="*res://addons/openstreetmap/global/meshes.gd"
+background="*res://addons/openstreetmap/global/background.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[network]
+
+; Optional host-owned CA bundle:
+; tls/certificate_bundle_override="res://path/to/cacert.pem"

@@ -40,6 +40,7 @@ const CLOSE_EPSILON = 0.01
 ## `railway_height + rail_height_offset`, using the physical gauge for its
 ## class converted from metres to tile world units at the parent tile latitude.
 ## Traceability: RAIL-RENDER.
+## Wiki registry: RAIL-RENDER, OSM-LINEAR.
 func update_data(data):
 	var generated_mesh := ArrayMesh.new()
 	var ballast_vertices := PackedVector3Array()
