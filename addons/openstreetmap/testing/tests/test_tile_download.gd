@@ -126,6 +126,17 @@ func _wait_for_ground() -> bool:
 	return false
 
 
+func _assert_compact_indicators() -> void:
+	for state_name in ["Downloading", "Converting", "Loading", "Waiting"]:
+		var indicator := tile.get_node("State/" + state_name) as Sprite3D
+		assert_int(indicator.billboard).is_equal(1)
+		assert_bool(indicator.flip_h).is_false()
+		assert_int(indicator.texture.get_width()).is_equal(64)
+		assert_int(indicator.texture.get_height()).is_equal(64)
+		var world_width := indicator.pixel_size * indicator.texture.get_width() * indicator.get_global_transform().basis.get_scale().x
+		assert_float(world_width).is_equal_approx(24.0, 0.001)
+
+
 func test_update_tile_configures_bounded_retry_and_failure_callbacks() -> void:
 	await _make_fixture()
 	var twm_path := temp_dir + "/tile.twm"
@@ -142,6 +153,7 @@ func test_update_tile_configures_bounded_retry_and_failure_callbacks() -> void:
 	await get_tree().process_frame
 	assert_bool(tile.get_node("State/Downloading").visible).is_true()
 	assert_bool(tile.get_node("State/Error").visible).is_false()
+	_assert_compact_indicators()
 
 
 func test_retry_then_valid_download_loads_tile() -> void:

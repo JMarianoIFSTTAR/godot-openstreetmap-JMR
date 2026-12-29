@@ -62,7 +62,7 @@ Node3D                     scene script (simple/test.gd or equivalent)
 │   ├── GroundTextureGenerator   SubViewport 1024×1024 (offscreen)
 │   │   └── DrawGround           Node2D painter (draw_ground.gd)
 │   └── tile_3d_<x>_<y>          instances of tile3d.tscn, one per visible tile
-│       ├── State                billboards: Downloading/Converting/Loading/Waiting
+│       ├── State                compact billboards: Downloading/Converting/Loading/Waiting
 │       └── <renderers>          instances of the map_objects list (buildings,
 │                                ground, roads, water, grass, objects, collider…)
 ├── DirectionalLight

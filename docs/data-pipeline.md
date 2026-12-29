@@ -16,6 +16,11 @@ label; only one is shown at a time (`set_state()`):
 | `Waiting` | Queued upstream of a conversion; also the resting state. |
 | (none / `Ready`) | Tile fully rendered. |
 
+The four active states use 64×64 pixel icons displayed as 24-world-unit,
+camera-facing billboards. These compact symbols replace the former large text
+banners and keep repeated tile indicators unobtrusive. The `Error` label and
+map notification retain the detailed failure information.
+
 ## Cache layout (`user://tiles3d/`)
 
 Created by `map.gd:_ready()`:

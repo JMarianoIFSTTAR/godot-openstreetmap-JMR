@@ -62,7 +62,10 @@ A `GridContainer` with two `OptionButton`s (**Country**, **City**) and two
 `LineEdit`s displaying **Latitude** / **Longitude**. In every demo it is hosted
 under the `UserInterface` `CanvasLayer`, anchored to the bottom-left with 16 px
 margins. The project uses `canvas_items` stretch with `expand` aspect so the UI
-scales while the logical viewport grows to fit different window aspects.
+scales while the logical viewport grows to fit different window aspects. The
+latitude/longitude labels and fields share an opaque dark `StyleBoxFlat` with
+4 px corners, matching the dropdowns and keeping the text readable over map
+imagery.
 
 #### Headless layout verification
 
@@ -76,8 +79,9 @@ Godot 4.7.2 headless measurements on 2026-12-28 produced these logical rectangle
 | 800×600 | 1280×960 | `(16, 800)` — 460×144 | 1280×960 |
 
 The selector remains inside the logical viewport and the menu fills it at all
-three sizes. These are headless layout measurements, not a graphical visual
-confirmation; checking the actual rendering in a real window remains necessary.
+three sizes. Separate Vulkan captures on 2026-12-29 at 1280×720 and 640×360
+confirmed the opaque text backgrounds and the unchanged 460×144 selector size;
+these supplement the headless measurements.
 
 `locations.gd`:
 

@@ -402,6 +402,14 @@ func test_locations_layout_stays_inside_viewport() -> void:
 	add_child(layer)
 	var locations = LOCATIONS_SCENE.instantiate()
 	layer.add_child(locations)
+	var text_background := locations.get_node("Latitude").get_theme_stylebox("normal") as StyleBoxFlat
+	assert_bool(text_background != null).is_true()
+	for control_name in ["LatitudeLabel", "Latitude", "LongitudeLabel", "Longitude"]:
+		var control := locations.get_node(control_name) as Control
+		assert_bool(control.get_theme_stylebox("normal") == text_background).is_true()
+	if text_background != null:
+		assert_float(text_background.bg_color.a).is_equal_approx(1.0, 0.001)
+		assert_int(text_background.corner_radius_top_left).is_equal(4)
 	for window_size in [Vector2i(1280, 720), Vector2i(640, 360), Vector2i(800, 600)]:
 		window.size = window_size
 		await get_tree().process_frame

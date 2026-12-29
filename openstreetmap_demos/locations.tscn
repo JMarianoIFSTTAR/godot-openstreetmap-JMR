@@ -1,6 +1,22 @@
-[gd_scene load_steps=2 format=3 uid="uid://lecy11mwj2sp"]
+[gd_scene load_steps=3 format=3 uid="uid://lecy11mwj2sp"]
 
 [ext_resource type="Script" path="res://openstreetmap_demos/locations.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_text_background"]
+bg_color = Color(0.075, 0.075, 0.075, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.28, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
 
 [node name="Locations" type="GridContainer"]
 anchors_preset = 2
@@ -25,20 +41,30 @@ size_flags_horizontal = 3
 [node name="LatitudeLabel" type="Label" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_text_background")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+vertical_alignment = 1
 text = "Latitude"
 
 [node name="Latitude" type="LineEdit" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_text_background")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 
 [node name="LongitudeLabel" type="Label" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_text_background")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+vertical_alignment = 1
 text = "Longitude"
 
 [node name="Longitude" type="LineEdit" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_text_background")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 
 [connection signal="item_selected" from="Country" to="." method="select_country"]
 [connection signal="item_selected" from="City" to="." method="select_city"]

@@ -32,10 +32,10 @@ The monorepo includes demo scenes that exercise the addon and show its integrati
 4. Use the **Locations** panel to choose a country and city. The first visit to
    an area requires an internet connection; subsequent visits can use the local
    cache.
-5. Wait for the tile indicators to disappear. The indicators show downloading,
-   conversion, waiting, and loading states while a tile is prepared. If a
-   download exhausts its retries, an **Error** indicator and a map notification
-   explain whether valid cached data is being used.
+5. Wait for the compact tile icons to disappear. Small camera-facing symbols
+   show downloading, conversion, waiting, and loading states while a tile is
+   prepared. If a download exhausts its retries, an **Error** indicator and a
+   map notification explain whether valid cached data is being used.
 
 The simple demo also supports clicking the ground to move the camera. The car
 and third-person demos provide their own movement controls; see the
