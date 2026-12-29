@@ -100,19 +100,45 @@ Before converting, the OSM file is scanned with `XMLParser`:
 The result is written as a `.twm` file — binary layout in
 [`twm-format.md`](twm-format.md).
 
+### Underground filtering (TWM v26)
+
+Explicitly underground features are omitted during conversion, rather than
+being projected onto the surface:
+
+- `location=underground`, `location=basement`, or `location=in tunnel` when
+  used as the complete value;
+- `tunnel=*` with any value other than `no` or an empty value;
+- `level` containing only negative numeric values, including semicolon lists
+  such as `-2;-1`.
+
+A `layer` value is deliberately **not** sufficient: OSM defines it as relative
+vertical ordering, not proof of absolute underground elevation. Mixed levels
+such as `level=-1;0` and mixed location values are retained because the TWM has
+no per-segment elevation information with which to remove only their
+underground portion. Unrecognized level syntax is also retained conservatively.
+
+Point insertion is deferred until the end of each OSM node, so filtering works
+regardless of tag order and underground points do not affect de-duplication.
+Ways are filtered after their geometry has been retained for relation assembly;
+underground building relations and their standalone member records are omitted.
+This is tag-based omission, not clipping below `y = 0`: the renderer has no DEM
+or underground altitude model. TWM v26 keeps the v25 byte layout and invalidates
+older caches so the filter is applied on the next load.
+
 ### OSM element coverage
 
-Only `node` and `way` elements are read; OSM **relations** (e.g.
-`multipolygon`) are ignored. Everything is laid out on a **flat ground
-plane**: there is no terrain elevation / DEM input. Elements are kept only
-when they intersect the tile (per-feature rules below).
+Only `node` and `way` elements are read, plus building **multipolygon
+relations**; other relations are ignored. Everything is laid out on a **flat
+ground plane**: there is no terrain elevation / DEM input. Explicitly
+underground elements are omitted as described above. Other elements are kept
+only when they intersect the tile (per-feature rules below).
 
 #### Point features (node tags)
 
 | OSM tag | `.twm` section (`data.*`) | Godot output |
 |---|---|---|
 | `natural=tree` | `trees` | trees |
-| `crossing=traffic_signals` **or** `highway=traffic_signals` | `traffic_lights` (stored as "rocks" internally) | traffic lights |
+| `crossing=traffic_signals` **or** `highway=traffic_signals` | `traffic_lights` (stored as "rocks" internally) | traffic lights; raw node position retained, rendered pole moved roadside |
 | `amenity=post_box` | `postboxes` | postboxes |
 | `amenity=fountain` **or** `amenity=drinking_water` | `fountains` | fountains |
 | `highway=bus_stop` | `bus_stops` | bus stops |
@@ -128,6 +154,14 @@ points closer than a minimum distance: `0.05` tile units for trees and
 traffic lights, `0.5` for all the other point features (postboxes,
 fountains, bus stops, street lamps, benches, railway infrastructure points,
 and catenary masts).
+
+Traffic-light conversion stores the source node position unchanged. At render
+time only, `object_positioning.gd` may move the pole beside the nearest road
+using the road width/class and a deterministic clearance; this avoids putting
+an OSM signal node that lies on the carriageway in the middle of the rendered
+road. The TWM therefore remains a faithful source-position record, while the
+roadside placement is a documented renderer approximation (see
+[`rendering.md`](rendering.md#street-objects)).
 
 #### Way features (way tags)
 
@@ -175,6 +209,13 @@ Supporting attributes:
 
 - `lanes` on a highway sets the road width (`SPLAT_SIZE·lanes/128`, default
   1 lane);
+- `lane_markings=yes` on a highway is stored as `data.roads[].lane_markings`;
+  `no`, an absent tag, and other values are stored as false. The reader also
+  exposes `lane_count`. The tag does not describe exact marking geometry, so
+  the renderer uses the documented dashed-center-line approximation on normal
+  multi-lane roads only (see [`rendering.md`](rendering.md) and the
+  [OSM wiki](https://wiki.openstreetmap.org/wiki/Key:lane_markings)). The
+  physical `separation=*` tag is not treated as an equivalent;
 - `service=parking_aisle` on a `highway=service` marks the road
   (`data.roads[].parking_aisle`): renderers may draw it narrower and with a
   distinct material (see [`rendering.md`](rendering.md));
@@ -207,7 +248,7 @@ Spatial rules:
 
 #### Not represented
 
-- relations / multipolygons (holes, multi-part areas);
+- relations other than the supported building outer/inner multipolygons;
 - terrain elevation — everything sits on the flat ground plane;
 - labels and names (streets, places) — no text rendering;
 - POIs other than the point feature types above;
@@ -220,7 +261,8 @@ Spatial rules:
 ## Step 4 — loading (`load_twm`)
 
 `tile3d.gd:load_twm()` reads the `.twm`, checks `TWM_ID`/`TWM_VERSION` (on
-mismatch the file is deleted and the download re-run), exposes it as the
+mismatch the TWM is regenerated from valid cached OSM, or the tile goes back
+through download when the OSM cache is also invalid), exposes it as the
 `data` dictionary and:
 
 1. fills: `data.buildings`, `data.grass`, `data.water`, `data.waterways`, `data.roads`, `data.railways`,

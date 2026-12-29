@@ -86,10 +86,12 @@ these supplement the headless measurements.
 `locations.gd`:
 
 1. reads `res://openstreetmap_demos/cities.json` at startup;
-2. fills the Country list, then the City list for `cities[0]`;
-3. on `Country.item_selected` → `select_country(i)` refills the City list;
+2. fills the Country list and selects the default **France / Valenciennes**
+   (falling back to the first entry if those names are absent);
+3. on `Country.item_selected` → `select_country(i)` refills the City list and
+   selects its first city;
 4. on `City.item_selected` → `select_city(i)` shows lat/lon and emits
-   `new_location(lat, lon)` (also emitted once at startup for the first city).
+   `new_location(lat, lon)` (also emitted once at startup for the default city).
 
 The Lat/Lon fields are **display-only**: only the Country/City dropdowns emit
 `new_location`. The demo scene connects that signal to the actor/teleport.

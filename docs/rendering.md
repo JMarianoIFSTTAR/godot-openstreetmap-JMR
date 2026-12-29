@@ -58,15 +58,29 @@ The road width coming from the data is `SPLAT_SIZE · lanes / 128`
 different material (sidewalk look; the `simple` demo uses a neutral concrete
 material without emission).
 
-The road surface material is exported by the scene (`roads.tscn`): the
-`simple` demo uses the standard openstreetmap-carto `secondary` fill
-`#F7FABF` (`Color(0.969, 0.98, 0.749, 1)`, `metallic = 0`, `roughness = 0.9`),
-matching the dominant motorized highway classes around Valenciennes
-(`secondary`, `residential`, from an Overpass query in a 900 m radius around
-the demo center). The `simple` environment (`test.tscn`) uses
-`ambient_light_energy = 0.5` with `ambient_light_sky_contribution = 0`; at the
-previous 0.2 the ambient light crushed shadowed geometry, so the road fill
-read as near-black whatever its albedo.
+The road surface material is exported by the scene (`roads.tscn`). The
+`simple` demo uses a very dark asphalt fill (`Color(0.02, 0.02, 0.02, 1)`,
+`metallic = 0`, `roughness = 0.9`); `third_person` applies the same dark tint
+to its street texture. This deliberate contrast makes the light lane markings
+readable. The `simple` environment (`test.tscn`) retains
+`ambient_light_energy = 0.5` with `ambient_light_sky_contribution = 0`.
+
+**Lane markings** are an intentional approximation of OSM
+[`lane_markings=yes`](https://wiki.openstreetmap.org/wiki/Key:lane_markings),
+not a reconstruction of the exact painted geometry. `roads_poly.gd` draws one
+dashed center line only when `render_roads` and `render_lane_markings` are
+enabled, the road is a normal road (not a parking aisle, standalone cycleway,
+or cycle-lane road), `lane_markings` is true, and `lane_count > 1`. `no`, an
+absent tag, and marked single-lane roads produce no marking surface.
+
+The dash and gap lengths are both `4.0` world units, the ribbon half-width is
+`2.0` (widened to remain visible at the maximum demo altitude), and the marking
+height is `road_height + 0.001`. The default material
+is very light grey (`Color(0.95, 0.95, 0.95, 1)`), unshaded, and double-sided;
+`lane_marking_material` can override it. The phase continues across polyline
+segments. The simple and third-person `road_sides.tscn` scenes and the car
+`cycleways.tscn` scene explicitly set `render_lane_markings = false`, so road
+sides and cycleway-only views do not acquire center lines.
 
 **Railway alignments** are stored separately in `data.railways` (see
 [`data-pipeline.md`](data-pipeline.md)). The TWM reader exposes each record as
@@ -180,7 +194,7 @@ Roads tagged `service=parking_aisle` are carried through the TWM as
 - **narrower** than regular roads of the same lane count
   (`parking_aisle_width_scale = 0.5`, default);
 - with the **`parking_aisle_material`** export when set (the `simple` demo
-  provides a darker grey), otherwise the regular `material`.
+  provides a distinct lighter grey), otherwise the regular `material`.
 
 ## Street objects
 
@@ -190,7 +204,7 @@ positions from the data:
 - `object_type` export enum: `Trees`, `Traffic lights`, `Postboxes`,
   `Fountains`, `Bus stops`, `Street lamps`, `Benches`;
 - scenes are selected deterministically: `(p.x + p.y) % scenes.size()`, with a
-  random `rotate_y((p.x + p.y) * 6.28)`;
+  deterministic `rotate_y((p.x + p.y) * 6.28)`;
 - instances are reused across tiles per `objects`/`multi_mesh` pools.
 
 `multi_mesh.gd` (MultiMeshInstance3D) renders the same object positions as a
@@ -200,6 +214,26 @@ MultiMesh — used by `trees.tscn` in several demos:
   the exported value, with a deterministic per-instance variance of ±20%
   derived from the position, so the same trees keep their size on reload.
   Set it on the wrapper scene, e.g. `size = 2.0` doubles the trees.
+
+**Traffic-light roadside approximation.** `object_positioning.gd` is shared by
+both renderers and is applied only when `object_type` is `Traffic lights`.
+The raw OSM node coordinates in `data.traffic_lights` and in the TWM are not
+changed. For a light on or near a carriageway, the helper finds the closest
+usable road segment and moves the rendered pole perpendicular to it by the
+road ribbon half-width plus a clearance. The width calculation mirrors
+`roads_poly.gd`, including road class and the default parking-aisle scale;
+standalone cycleways are ignored. The exports `traffic_light_lane_width` (default 1.5),
+`traffic_light_border_width` (default 0), and `traffic_light_clearance`
+(default 1.0 world unit) must match the road renderer's width settings. The
+shared demo scene uses `1.2`, `0.8`, and `1.0` respectively, covering its road
+and sidewalk ribbons.
+
+Placement is deterministic. A point already clear of all road envelopes stays
+at its source position. Otherwise the preferred side is checked against every
+road, then the opposite side, then diagonal candidates for intersections where
+both perpendicular sides are blocked. This is a visual approximation, not a
+reconstruction of OSM `traffic_signals:direction` or exact signal geometry;
+other object categories retain their original positions.
 
 ## Detail particles
 

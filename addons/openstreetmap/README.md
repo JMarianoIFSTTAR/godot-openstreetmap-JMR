@@ -174,8 +174,8 @@ they produce the intended result.
 | `platforms_poly.tscn` | Raised transit platform slabs. | Assign `material`; adjust `platform_height_m` and `minimum_platform_height`. |
 | `catenary_masts.tscn` | Solid catenary masts with cantilevers aimed at the nearest railway. | Assign `mast_scene` (defaults to `catenary_mast.tscn`); the scene scales with tile latitude and provides its own collision. |
 | `zones_poly.tscn` | Grass, water, parking, and sports polygons. | Use one configured instance per zone; assign material and height. Sport surfaces can use `surface_materials`. |
-| `objects.tscn` | Instances complete scenes at POI positions. | Set `object_type` and a non-empty `scenes` array. The base scene has no item scenes by default. |
-| `multi_mesh.tscn` | Repeated mesh instances for POIs such as trees. | Set `object_type`, assign `mesh`, and adjust `size`. |
+| `objects.tscn` | Instances complete scenes at POI positions. | Set `object_type` and a non-empty `scenes` array. The base scene has no item scenes by default. For traffic lights, match `traffic_light_lane_width` and `traffic_light_border_width` to the road renderer and set `traffic_light_clearance`. |
+| `multi_mesh.tscn` | Repeated mesh instances for POIs such as trees. | Set `object_type`, assign `mesh`, and adjust `size`. Traffic lights use the same roadside positioning exports as `objects.tscn`. |
 | `collider.tscn` | Ground and building-wall physics shapes. | Add it to `map_objects` when a character or vehicle needs collision; `ground` and `walls` default to true. |
 | `details.tscn` | Experimental GPU particle details. | Assign a mesh and configure the particle material. The current shader has some transform assignments commented out, so validate the result visually. |
 
@@ -211,7 +211,11 @@ The data dictionary contains `buildings`, `grass`, `water`, `waterways`, `parkin
 `traffic_lights`, `postboxes`, `fountains`, `bus_stops`, `street_lamps`, and
 `benches`. Polygon and point coordinates are `Vector2` values in tile-local
 units: X points east and Y points south. The 3D renderers map that second
-coordinate to world Z.
+coordinate to world Z. `traffic_lights` retains these raw OSM coordinates in
+the tile data; `object_positioning.gd` applies a deterministic roadside offset
+only in the `objects.gd` and `multi_mesh.gd` renderers. Other point categories
+are not moved. See the monorepo rendering guide for the width/clearance
+settings and intersection fallback.
 
 In the monorepo, see [Rendering](../../docs/rendering.md) for renderer-specific
 materials and settings, and [Data pipeline](../../docs/data-pipeline.md) for the

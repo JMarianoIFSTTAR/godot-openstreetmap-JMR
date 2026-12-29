@@ -4,19 +4,18 @@ Practical recipes for adapting the demos without touching the addon internals.
 
 ## Change the default start location
 
-The **simple** demo starts at a hard-coded position in `_ready()`:
+All three demos use the shared location picker. Its default is defined by name
+in `openstreetmap_demos/locations.gd`:
 
 ```gdscript
-# openstreetmap_demos/simple/test.gd
-func _ready():
-    teleport(50.3579317, 3.5234846)   # Valenciennes
+const DEFAULT_COUNTRY = "France"
+const DEFAULT_CITY = "Valenciennes"
 ```
 
-Replace `lat, lon` with any coordinates. The map re-centers there on launch
-and downloads the tiles on first view. The **car** and **third_person** demos
-have no hard-coded start: they use the first city of `cities.json` (the picker
-emits `new_location` once at startup) — to change their default, move your
-city to the front of its country's list.
+Replace these values with a country and city present in `cities.json`. The
+picker selects the matching entries, displays their coordinates, and emits
+`new_location` once at startup so the demo re-centers there. If either name is
+not found, the picker falls back to the first country or city.
 
 ## Add a city to the picker
 
