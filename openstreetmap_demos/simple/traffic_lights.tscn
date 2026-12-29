@@ -7,3 +7,6 @@
 
 object_type = 1
 scenes = [ExtResource("2")]
+traffic_light_lane_width = 1.2
+traffic_light_border_width = 0.8
+traffic_light_clearance = 1.0

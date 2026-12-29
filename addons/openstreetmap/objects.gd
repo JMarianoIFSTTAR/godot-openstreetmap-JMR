@@ -7,11 +7,19 @@
 ## unused instances are freed so the pool stays bounded by the current data.
 extends Node3D
 
+const OBJECT_POSITIONING = preload("res://addons/openstreetmap/object_positioning.gd")
+
 ## Which object category to render. Maps to keys in the tile data dictionary.
 @export_enum("Trees", "Traffic lights", "Postboxes", "Fountains", "Bus stops", "Street lamps", "Benches", "Railway stations", "Railway halts", "Railway tram stops") var object_type: int = 0
 ## Scenes to instantiate; must be nonempty. Each entry is a PackedScene, selected
 ## by `int(x + y) % scenes.size()` rather than round-robin.
 @export var scenes : Array = []
+## Road ribbon settings used only to place traffic lights beside carriageways.
+## Match the configured `roads_poly.gd` lane width and border width.
+@export var traffic_light_lane_width : float = 1.5
+@export var traffic_light_border_width : float = 0.0
+## Extra world-unit clearance beyond the estimated road ribbon edge.
+@export var traffic_light_clearance : float = 1.0
 
 var objects := []
 
@@ -27,9 +35,12 @@ func _ready():
 ## Removes all existing children first. Each position selects a scene with
 ## `int(x + y) % scenes.size()`; `scenes` must be nonempty. Cached instances are
 ## reused when available, otherwise new ones are instantiated. Before applying
-## the requested translation `(x, 0, y)` and Y rotation `(x + y) * 6.28` radians,
-## each instance transform is reset to identity. Unused cached instances are
-## freed after the update, bounding each pool by the current object count.
+## the translation and Y rotation `(x + y) * 6.28` radians, each instance
+## transform is reset to identity. Traffic lights use a road-aware roadside
+## translation from `object_positioning.gd`; all other categories retain their
+## raw `(x, 0, y)` position. Scene selection and rotation use the source point.
+## Unused cached instances are freed after the update, bounding each pool by
+## the current object count.
 ## Traceability: OBJECT-RENDER.
 func update_data(data):
 	var choice := scenes.size()
@@ -38,14 +49,20 @@ func update_data(data):
 	var object_count := PackedInt32Array()
 	for i in range(choice):
 		object_count.append(0)
+	var roads: Variant = data.get("roads", [])
 	for p in data[OBJECT_NAMES[object_type]]:
+		var render_position: Vector2 = p
+		if object_type == 1:
+			render_position = OBJECT_POSITIONING.traffic_light_position(
+				p, roads, traffic_light_lane_width, traffic_light_border_width, traffic_light_clearance
+			)
 		var object_index := int(p.x+p.y) % choice
 		if object_count[object_index] == objects[object_index].size():
 			objects[object_index].append(scenes[object_index].instantiate()) #TODO
 		var object: Variant = objects[object_index][object_count[object_index]]
 		object_count[object_index] += 1
 		object.transform = Transform3D.IDENTITY
-		object.translate(Vector3(p.x, 0, p.y))
+		object.translate(Vector3(render_position.x, 0, render_position.y))
 		object.rotate_y((p.x+p.y)*6.28)
 		add_child(object)
 	for i in range(choice):
