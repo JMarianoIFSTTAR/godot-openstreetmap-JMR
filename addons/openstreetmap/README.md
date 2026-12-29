@@ -12,6 +12,13 @@ The addon downloads OSM data tile by tile, converts it to a local binary cache,
 and builds 3D ground, roads, buildings, zones, points of interest, and optional
 collision shapes.
 
+## OpenStreetMap reference documentation
+
+The reference documentation for OpenStreetMap data and tags is defined by the
+[English-language OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Map_Features).
+The local guides describe this addon's implementation and coverage; they do not
+replace that reference.
+
 The project is tested with **Godot 4.7.2**. It is a scene/script addon, not an
 editor plugin: there is no `plugin.cfg` to enable in the Godot editor.
 
