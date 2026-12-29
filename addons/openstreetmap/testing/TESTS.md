@@ -1,6 +1,6 @@
 # Addon test inventory
 
-This is the inventory for the addon-owned suites in [`tests/`](tests/). It contains **200 gdUnit4 cases across 31 suites** plus **2 Python cases**. Monorepo integration suites are listed separately in the [root integration inventory](../../../testing/TESTS.md).
+This is the inventory for the addon-owned suites in [`tests/`](tests/). It contains **207 gdUnit4 cases across 31 suites** plus **2 Python cases**. Monorepo integration suites are listed separately in the [root integration inventory](../../../testing/TESTS.md).
 
 Test names are copied from the GDScript and Python sources. The addon suite uses addon resources, temporary fixtures, and fake transports; integration cases are intentionally not duplicated here.
 
@@ -15,7 +15,7 @@ python3 -m unittest discover -s addons/openstreetmap/testing/tests -p 'test_*.py
 
 The runner defaults `GODOT_BIN` to `/snap/bin/godot-4`; set `GODOT_BIN` to another Godot 4 binary when needed. See the [addon test guide](README.md) for the host layout, development dependency, autoloads, and output directories.
 
-Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **200/200 gdUnit4 cases** and **2/2 Python cases** passed. The project still targets **Godot 4.7.2**; this verification is not a project migration or a new coverage measurement.
+Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6b1d9928d`: **207/207 gdUnit4 cases** and **2/2 Python cases** passed. The project still targets **Godot 4.7.2**; this verification is not a project migration or a new coverage measurement.
 
 ## gdUnit4 summary
 
@@ -37,22 +37,22 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | `test_map.gd` | 11 |
 | `test_map2polygons.gd` | 1 |
 | `test_meshes.gd` | 6 |
-| `test_multi_mesh.gd` | 3 |
-| `test_objects.gd` | 3 |
+| `test_multi_mesh.gd` | 4 |
+| `test_objects.gd` | 6 |
 | `test_osm.gd` | 32 |
-| `test_osm_conversion.gd` | 14 |
-| `test_osm_traceability.gd` | 3 |
+| `test_osm_conversion.gd` | 15 |
+| `test_osm_traceability.gd` | 4 |
 | `test_pipeline_integration.gd` | 1 |
 | `test_platforms_poly.gd` | 5 |
 | `test_polygon_clamp_test.gd` | 2 |
 | `test_railways_poly.gd` | 6 |
 | `test_render_ground.gd` | 3 |
-| `test_roads_poly.gd` | 8 |
+| `test_roads_poly.gd` | 9 |
 | `test_skeleton_test.gd` | 1 |
 | `test_tile_download.gd` | 6 |
 | `test_waterways_poly.gd` | 2 |
 | `test_zones_poly.gd` | 2 |
-| **gdUnit4 total** | **200** |
+| **gdUnit4 total** | **207** |
 
 ## Detailed gdUnit4 inventory
 
@@ -245,21 +245,25 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 5 | `test_straight_skeleton_roof_emits_geometry()` |
 | 6 | `test_polygons_add_with_holes_emits_ring_triangles()` |
 
-### `test_multi_mesh.gd` — 3 tests
+### `test_multi_mesh.gd` — 4 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_update_data_sets_instance_count_and_3d_format()` |
 | 2 | `test_object_type_selects_matching_position_array()` |
 | 3 | `test_empty_positions_clear_instances()` |
+| 4 | `test_traffic_light_uses_roadside_position()` |
 
-### `test_objects.gd` — 3 tests
+### `test_objects.gd` — 6 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
 | 1 | `test_reused_instances_reset_transform_and_bound_pool()` | Reused instances reset position, rotation and scale; unused pool entries are freed. |
 | 2 | `test_scene_selection_and_pool_bounds()` | Points select the expected scene pool, and unused pools are released independently. |
-| 3 | `test_object_type_uses_matching_data_key()` | `object_type` selects the matching tile-data key and ignores other categories. |
+| 3 | `test_object_type_uses_matching_data_key()` | `object_type` selects the matching tile-data key and ignores other categories, even when road data is present. |
+| 4 | `test_traffic_light_moves_to_deterministic_roadside()` | A centerline light moves beyond the road half-width, keeps its raw OSM point, and repeats the same placement. |
+| 5 | `test_traffic_light_width_class_and_degenerate_geometry()` | Road class and demo width settings affect clearance; already-clear points and zero-length segments are handled safely. |
+| 6 | `test_traffic_light_avoids_crossing_roads()` | Perpendicular and diagonal fallback placement clears both roads at an intersection. |
 
 ### `test_osm.gd` — 32 tests
 
@@ -298,7 +302,7 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 31 | `test_is_valid_deletes_html_error_page()` | An HTML error page is rejected and deleted. |
 | 32 | `test_add_building_does_not_modify_input_ring()` | Building conversion does not mutate the input ring. |
 
-### `test_osm_conversion.gd` — 14 tests
+### `test_osm_conversion.gd` — 15 tests
 
 | # | Test case | Purpose |
 |---:|---|---|
@@ -316,14 +320,16 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 12 | `test_gen_twm_stores_road_class_per_highway_value()` | Each highway value is stored with its expected road class. |
 | 13 | `test_gen_twm_skips_ways_with_insufficient_geometry()` | Ways without enough usable geometry are skipped without aborting conversion. |
 | 14 | `test_gen_twm_converts_open_waterways_and_preserves_closed_water()` | Open waterways are serialized as lines while closed water remains a polygon. |
+| 15 | `test_gen_twm_stores_lane_markings_flag()` | `lane_markings=yes`, `no`, absent, and single-lane fixtures retain the expected lane count and marking flag in TWM v26. |
 
-### `test_osm_traceability.gd` — 3 tests
+### `test_osm_traceability.gd` — 4 tests
 
 | # | Test case |
 |---:|---|
 | 1 | `test_all_documented_point_features_are_converted_and_loaded()` |
 | 2 | `test_all_documented_area_variants_and_sport_surfaces_are_loaded()` |
 | 3 | `test_load_twm_rebuilds_stale_header()` |
+| 4 | `test_explicit_underground_features_are_filtered_without_losing_surface_features()` |
 
 ### `test_pipeline_integration.gd` — 1 test
 
@@ -369,7 +375,7 @@ This suite is addon-owned despite its name.
 | 2 | `test_generate_image_rasterizes_grass_polygon()` |
 | 3 | `test_init_clears_geometry_and_free_image_drops_terrain()` |
 
-### `test_roads_poly.gd` — 8 tests
+### `test_roads_poly.gd` — 9 tests
 
 | # | Test case |
 |---:|---|
@@ -381,6 +387,7 @@ This suite is addon-owned despite its name.
 | 6 | `test_tagged_cycle_lanes_draw_on_both_road_edges()` |
 | 7 | `test_road_class_scales_regular_road_width()` |
 | 8 | `test_parking_aisle_keeps_its_scale_regardless_of_road_class()` |
+| 9 | `test_lane_markings_are_dashed_and_require_multi_lane_opt_in()` |
 
 ### `test_skeleton_test.gd` — 1 test
 
@@ -421,4 +428,4 @@ This suite is addon-owned despite its name.
 | `test_addon_subproject.py` | `test_shared_runtime_resources_are_addon_local()` | Shared runtime resources are present below the addon directory. |
 | **Python total** | **2** | |
 
-The Python source is [`tests/test_addon_subproject.py`](tests/test_addon_subproject.py). Together with the gdUnit4 cases, this addon inventory contains **202 cases**.
+The Python source is [`tests/test_addon_subproject.py`](tests/test_addon_subproject.py). Together with the gdUnit4 cases, this addon inventory contains **209 cases**.

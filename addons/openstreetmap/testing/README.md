@@ -100,9 +100,9 @@ Verified separately with `/snap/bin/godot-4` version
 
 | Check | Result |
 |---|---:|
-| Addon gdUnit4 | **200/200 cases**, 31 suites |
+| Addon gdUnit4 | **207/207 cases**, 31 suites |
 | Addon Python (`test_addon_subproject.py`) | **2/2 cases** |
-| Addon total | **202 cases** |
+| Addon total | **209 cases** |
 
 The Snap 4.8 run above is functional verification only, not a Godot project
 migration or a coverage run. The project target remains Godot 4.7.2. No

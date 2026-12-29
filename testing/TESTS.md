@@ -1,6 +1,6 @@
 # Root integration test inventory
 
-This is the inventory for the monorepo integration suites in [`tests/`](tests/). It contains **23 gdUnit4 cases across 4 suites** plus **8 Python cases**. Addon-owned suites are documented separately in [the addon test inventory](../addons/openstreetmap/testing/TESTS.md) (200 gdUnit4 cases and 2 Python cases).
+This is the inventory for the monorepo integration suites in [`tests/`](tests/). It contains **23 gdUnit4 cases across 4 suites** plus **8 Python cases**. Addon-owned suites are documented separately in [the addon test inventory](../addons/openstreetmap/testing/TESTS.md) (207 gdUnit4 cases and 2 Python cases).
 
 Test names are copied from the source files. These suites cover the demo consumer, host configuration, and standalone tools rather than duplicating the addon inventory.
 
@@ -63,7 +63,7 @@ Verified separately with `/snap/bin/godot-4` version `4.8.stable.mono.official.6
 | 9 | `test_scale_indicator_tracks_simple_zoom_and_follow_cameras()` | Mouse-wheel, explicit zoom, live tilt, and provider-group changes update the readout; follow cameras show N/A without losing their scale. |
 | 10 | `test_scale_indicator_stays_below_compass_without_overlapping_controls()` | The indicator stays below the compass at three window sizes, updates ground scale after live viewport resizes, avoids all controls, and ignores mouse input. |
 | 11 | `test_locations_are_hosted_under_user_interface()` | Locations and the compass are hosted under the demo UserInterface with the expected signal wiring. |
-| 12 | `test_locations_loads_cities_and_emits_selected_coordinates()` | City JSON loading, country/city selection, and coordinate signals work for initial and subsequent selections. |
+| 12 | `test_locations_loads_cities_and_emits_selected_coordinates()` | City JSON loading, default France/Valenciennes selection, coordinate signals, and subsequent selections work correctly. |
 | 13 | `test_locations_layout_stays_inside_viewport()` | The location picker stays inside the viewport and coordinate labels/fields share an opaque background at multiple window sizes. |
 | 14 | `test_stretch_settings_keep_menu_full_rect()` | Project stretch settings and menu anchors keep the menu at full rect. |
 

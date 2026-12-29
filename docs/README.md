@@ -12,7 +12,7 @@ here is derived from the actual source code of this repository.
 - [`addon-subproject.md`](addon-subproject.md) — the addon/demo boundary,
   distribution scope, and clean-project validation procedure.
 - [Addon test guide](../addons/openstreetmap/testing/README.md) — standalone
-  host layout, addon gdUnit4/Python commands, and the 200 + 2 addon inventory.
+  host layout, addon gdUnit4/Python commands, and the 207 + 2 addon inventory.
 - [Root test guide](../testing/README.md) — root integration and combined
   runners, both Python discovery commands, and coverage artifacts.
 - [`architecture.md`](architecture.md) — subproject layout, host autoloads and

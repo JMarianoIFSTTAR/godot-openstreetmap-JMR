@@ -10,8 +10,8 @@ the [addon inventory](../addons/openstreetmap/testing/TESTS.md) and the
 The current static inventory covers first-party GDScript under
 `addons/openstreetmap/`, `openstreetmap_demos/`, and `tools/`. Vendored
 frameworks and test code are excluded, specifically both
-`addons/openstreetmap/testing/` and `testing/tests/`. The addon has **28 first-party GDScript files**, including
-`waterways_poly.gd`; the current full static scope is 47 files (28 addon, 14
+`addons/openstreetmap/testing/` and `testing/tests/`. The addon has **29 first-party GDScript files**, including
+`waterways_poly.gd` and `object_positioning.gd`; the current full static scope is 48 files (29 addon, 14
 demo, and 5 tool files). Python tests are functional checks and are not
 additional GDScript files in this inventory.
 
@@ -20,11 +20,11 @@ The current functional verification used `/snap/bin/godot-4` version
 
 | Check | Result |
 |---|---:|
-| Addon gdUnit4 | **200/200 cases**, 31 suites |
+| Addon gdUnit4 | **207/207 cases**, 31 suites |
 | Root integration gdUnit4 | **23/23 cases**, 4 suites |
 | Addon Python | **2/2 cases** |
 | Root Python | **8/8 cases** |
-| Combined | **223 gdUnit4 cases / 35 suites; 10 Python cases** |
+| Combined | **230 gdUnit4 cases / 35 suites; 10 Python cases** |
 
 The project still targets **Godot 4.7.2**. The Snap 4.8 run above is functional
 verification only: it does not establish a project migration or a coverage run.
@@ -34,20 +34,20 @@ Coverage CI runs `res://addons/openstreetmap/testing/tests/` and
 `addon-coverage.lcov` and `integration-coverage.lcov` artifacts. Both test
 directories are excluded from production coverage.
 
-## Current gdcov measurement — 223 tests on Godot 4.7.2
+## Current gdcov measurement — 230 tests on Godot 4.7.2
 
 On 2026-12-29 (UTC), `gdcov 4.7.2.stable.custom_build.ed1daf0bf` ran both
-suites successfully: **200/200 addon cases** and **23/23 integration cases**.
+suites successfully: **207/207 addon cases** and **23/23 integration cases**.
 No stable `gdcov 4.8` runner was available; the published 4.8 runner was an RC.
 
-| Scope and metric | Addon session (200 cases) | Integration session (23 cases) | Union (223 cases) |
+| Scope and metric | Addon session (207 cases) | Integration session (23 cases) | Union (230 cases) |
 |---|---:|---:|---:|
-| All 47 files — lines | 2461 / 3839 (64.1%) | 483 / 3839 (12.6%) | **2881 / 3839 (75.0%)** |
-| All 47 files — branches | 556 / 997 (55.8%) | 83 / 997 (8.3%) | **637 / 997 (63.9%)** |
-| All 47 files — functions | 196 / 306 (64.1%) | 56 / 306 (18.3%) | **245 / 306 (80.1%)** |
-| Addon 28 files — lines | 2461 / 2723 (90.4%) | 63 / 2723 (2.3%) | **2461 / 2723 (90.4%)** |
-| Addon 28 files — branches | 556 / 719 (77.3%) | 2 / 719 (0.3%) | **556 / 719 (77.3%)** |
-| Addon 28 files — functions | 196 / 209 (93.8%) | 7 / 209 (3.3%) | **196 / 209 (93.8%)** |
+| All 48 files — lines | 2635 / 4036 (65.3%) | 500 / 4036 (12.4%) | **3066 / 4036 (76.0%)** |
+| All 48 files — branches | 613 / 1077 (56.9%) | 88 / 1077 (8.2%) | **698 / 1077 (64.8%)** |
+| All 48 files — functions | 204 / 314 (65.0%) | 56 / 314 (17.8%) | **253 / 314 (80.6%)** |
+| Addon 29 files — lines | 2635 / 2909 (90.6%) | 69 / 2909 (2.4%) | **2635 / 2909 (90.6%)** |
+| Addon 29 files — branches | 613 / 795 (77.1%) | 3 / 795 (0.4%) | **613 / 795 (77.1%)** |
+| Addon 29 files — functions | 204 / 217 (94.0%) | 7 / 217 (3.2%) | **204 / 217 (94.0%)** |
 
 For the #79 component, the integration and union tracefiles cover
 `scale_indicator.gd` at **106 / 116 lines (91.4%)**, **34 / 40 branches (85.0%)**,
@@ -56,7 +56,7 @@ and **13 / 13 functions (100%)**. `scale_bar.gd` reaches **16 / 16 lines**,
 
 The union column merges covered line, branch, and function keys from both
 tracefiles; it is not a third engine run. Percentages from the separate
-sessions overlap and must not be added. The current scope has 47 files, whereas
+sessions overlap and must not be added. The current scope has 48 files, whereas
 the historical 212-test snapshot below has 43, so the totals are not
 like-for-like targets.
 
@@ -65,7 +65,7 @@ Generated tracefiles are `testing/results/addon-coverage.lcov` and
 `testing/logs/gdcov-addon.log` and `testing/logs/gdcov-integration.log`.
 They are ignored artifacts. The numerical LCOV tables below are retained
 **historical 212-test/Godot 4.7.2 measurements** (and older snapshots), not the
-current 223-test measurement.
+current 230-test measurement.
 
 ## Current static test matrix
 
@@ -74,7 +74,7 @@ Addon suite names in this matrix are under
 `testing/tests/`. A dedicated suite does not imply complete behavioral or
 rendering coverage.
 
-### Addon files — 28
+### Addon files — 29
 
 | File | Direct addon evidence | Integration evidence and main remaining gap |
 |---|---|---|
@@ -89,13 +89,14 @@ rendering coverage.
 | `addons/openstreetmap/global/geometry.gd` | 30 tests in `test_geometry.gd` | Complex straight skeletons and additional edge cases remain. |
 | `addons/openstreetmap/global/http.gd` | **19 addon tests** in `addons/openstreetmap/testing/tests/test_http.gd` | Root `testing/tests/test_host_tls.gd` adds **1 host TLS integration case**. Native `HTTPRequest` network integration and chunked transfers remain; queueing, retries, cancellation, redirects, and buffers use a fake transport. |
 | `addons/openstreetmap/global/meshes.gd` | 6 tests in `test_meshes.gd` | Additional wall/roof edge cases and full renderer integration remain. |
-| `addons/openstreetmap/global/osm.gd` | 32 tests in `test_osm.gd`, **14 tests** in `test_osm_conversion.gd`, and 3 in `test_osm_traceability.gd` | Additional malformed inputs and less common feature/tag combinations remain; the 14 conversion cases include open waterways and closed water. |
+| `addons/openstreetmap/global/osm.gd` | 32 tests in `test_osm.gd`, **15 tests** in `test_osm_conversion.gd`, and 4 in `test_osm_traceability.gd` | Additional malformed inputs and less common feature/tag combinations remain; the conversion cases include open waterways, closed water, lane-marking flags, and explicit underground filtering. |
 | `addons/openstreetmap/ground.gd` | 4 tests in `test_ground.gd` | Generated-texture integration remains. |
-| `addons/openstreetmap/multi_mesh.gd` | 3 tests in `test_multi_mesh.gd` | Instance transform readback needs a renderer-capable test. |
-| `addons/openstreetmap/objects.gd` | **3 addon tests** in `addons/openstreetmap/testing/tests/test_objects.gd` | Root `testing/tests/test_demo_objects.gd` adds **1 demo integration case** for car-tree ground collision. Other object categories, distinct scene contents, and invalid inputs remain. |
+| `addons/openstreetmap/multi_mesh.gd` | 4 tests in `test_multi_mesh.gd` | Headless dummy transform readback is limited; a renderer-capable assertion covers traffic-light placement. |
+| `addons/openstreetmap/objects.gd` | **6 addon tests** in `addons/openstreetmap/testing/tests/test_objects.gd` | Root `testing/tests/test_demo_objects.gd` adds **1 demo integration case** for car-tree ground collision. Traffic-light roadside placement is covered; other object categories, distinct scene contents, and invalid inputs remain. |
+| `addons/openstreetmap/object_positioning.gd` | Shared evidence from `test_objects.gd` (6 cases) and `test_multi_mesh.gd` (1 case) | Exact signal direction, complex miter joins, and dense road-network placement remain approximations. |
 | `addons/openstreetmap/platforms_poly.gd` | 5 tests in `test_platforms_poly.gd` | Material fallback, degenerate polygons, and real scene integration remain. |
 | `addons/openstreetmap/railways_poly.gd` | 6 tests in `test_railways_poly.gd` | Closed-ring smoothing, multiple tracks, and real scene integration remain. |
-| `addons/openstreetmap/roads_poly.gd` | 8 tests in `test_roads_poly.gd`, plus pipeline integration | Full renderer-scene integration and ring-smoothing limitations remain. |
+| `addons/openstreetmap/roads_poly.gd` | 9 tests in `test_roads_poly.gd`, plus pipeline integration | Full renderer-scene integration and ring-smoothing limitations remain; dashed geometry and multi-lane opt-in conditions are covered. |
 | `addons/openstreetmap/scripts/ground_details.gd` | 2 tests in `test_ground_details.gd` | Transform readback and out-of-bounds positions remain. |
 | `addons/openstreetmap/scripts/house.gd` | 2 tests in `test_house.gd` | Editor `Polygon2D` synchronization and straight-skeleton roof paths remain. |
 | `addons/openstreetmap/scripts/map.gd` | 11 tests in `test_map.gd` | Native renderer image readback remains under `GPU-VISUAL`; cache setup, `map_objects`, notifications, image fallback, and ground-texture queueing are covered. |
@@ -122,10 +123,10 @@ rendering coverage.
 
 | Scope | Files | Test evidence |
 |---|---:|---|
-| Addon | 28 | Every addon file has a dedicated addon suite or suites; root integration adds host/demo evidence where noted. |
+| Addon | 29 | Every addon file has dedicated or shared addon suite evidence; root integration adds host/demo evidence where noted. |
 | Demo | 14 | 6 scripts have direct UI/compass/scale checks, 6 have hosting/indirect checks, and 2 have no dedicated behavioral suite. |
 | Tools | 5 | `check_roof_holes.gd` has 7 root cases; 4 other tools have no dedicated suite. |
-| **Total current static scope** | **47** | Historical LCOV tables below retain their older 43-file scope. |
+| **Total current static scope** | **48** | Historical LCOV tables below retain their older 43-file scope. |
 
 ## Historical LCOV context — 212 tests on Godot 4.7.2
 
