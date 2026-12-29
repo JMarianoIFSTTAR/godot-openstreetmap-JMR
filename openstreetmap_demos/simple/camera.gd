@@ -5,6 +5,8 @@
 ## moved (during click-to-move animation or keyboard panning).
 extends Node3D
 
+const MAX_ZOOM = 10.0
+
 @onready var rotate_y = get_node("RotateY")
 @onready var rotate_x = get_node("RotateY/RotateX")
 @onready var camera = get_node("RotateY/RotateX/Camera")
@@ -15,9 +17,10 @@ var moving = false
 ## Target position in world coordinates when moving to a clicked point.
 var target_pos = Vector3(0, 0, 0)
 
-## Zoom level, clamped to [1, 10]. Scales the camera child's local offset
-## position and its near/far planes; the FOV stays fixed at 60 degrees.
-var zoom = 1 : set = set_zoom, get = get_zoom
+## Zoom level, clamped to [1, 10]. Starts at 10 (the highest altitude).
+## Scales the camera child's local offset position and its near/far planes;
+## the FOV stays fixed at 60 degrees.
+var zoom = MAX_ZOOM : set = set_zoom, get = get_zoom
 
 ## Whether the left mouse button is currently held for dragging.
 var drag = false
@@ -33,6 +36,7 @@ var touch_pos = Vector2(0, 0)
 signal moved_to(p)
 
 func _ready():
+	set_zoom(MAX_ZOOM)
 	set_physics_process(true)
 	set_process_input(true)
 
@@ -60,7 +64,7 @@ func get_zoom():
 func set_zoom(z):
 	zoom = z
 	if zoom < 1: zoom = 1
-	if zoom > 10: zoom = 10
+	if zoom > MAX_ZOOM: zoom = MAX_ZOOM
 	rotate_camera(0, 0)
 	camera.set_perspective(60, zoom, zoom*750)
 
@@ -95,7 +99,7 @@ func _input(event):
 func _physics_process(delta):
 	if moving:
 		var t = get_position()
-		t += 150*delta*(target_pos-t).normalized()
+		t += 300*delta*(target_pos-t).normalized()
 		set_position(t)
 		if (target_pos-t).length() < 10:
 			moving = false

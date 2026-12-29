@@ -130,13 +130,18 @@ and catenary masts).
 |---|---|---|
 | `building` (any value) | `buildings` | extruded volume + roof |
 | `landuse=grass` **or** `natural=grassland` | `grass` | flat grass zone |
-| `natural=water`, `waterway=*` **or** `water=*` | `water` | flat water plane |
+| `natural=water`, `water=*` or closed `waterway=*` | `water` | flat water plane |
+| open `waterway=*` | `waterways` | linear blue ribbon |
 | `amenity=parking` (closed way) | `parking` | flat parking-lot surface |
 | `leisure=stadium`, `pitch`, `sports_centre` **or** `sports_hall` | `sport` | flat sports surface |
 | `highway=*` (except `footway`, `path`) | `roads` | road ribbon along the polyline |
 | `highway=cycleway` | `roads` with cycleway type | light ribbon at 25% of regular road width |
 | `cycleway=lane` or `cycleway=track` on a road | `roads` with cycle-lane type | two light ribbons offset to the road edges |
 | `railway=platform`, `public_transport=platform`, or `highway=platform` (closed way) | `platforms` | raised concrete platform slab |
+
+Open `waterway=*` ways are stored in the dedicated `waterways` section and
+rendered as ribbons. Closed waterway ways remain in `water`; open
+`natural=water` and `water=*` ways are still ignored.
 
 Pedestrian paths are deliberately **not represented**: `highway=footway` and
 `highway=path` ways are skipped (they were previously drawn as thin road
@@ -182,6 +187,7 @@ Spatial rules:
 - building: kept when its centroid is inside the tile;
 - road: kept when at least one of its nodes is inside the tile;
 - water: the polygon is clamped to the tile rect;
+- waterways: kept when the polyline crosses the tile rect, with vertices retained;
 - grassland, parking, sport: kept unconditionally.
 
 #### Rendering choices (see [`rendering.md`](rendering.md))
@@ -212,7 +218,7 @@ Spatial rules:
 mismatch the file is deleted and the download re-run), exposes it as the
 `data` dictionary and:
 
-1. fills: `data.buildings`, `data.grass`, `data.water`, `data.roads`, `data.railways`,
+1. fills: `data.buildings`, `data.grass`, `data.water`, `data.waterways`, `data.roads`, `data.railways`,
    `data.platforms`, `data.railway_stations`, `data.railway_halts`,
    `data.railway_tram_stops`, `data.catenary_masts`, `data.trees`,
    `data.traffic_lights`, `data.postboxes`, `data.fountains`, `data.bus_stops`,

@@ -43,6 +43,11 @@ func _draw_water(empty_vec2_array: PackedVector2Array) -> void:
 	if data.has("water"):
 		for w in data.water:
 			draw_colored_polygon(w, Color(0.667, 0.827, 0.875), empty_vec2_array, null) # Careful: antialiasing
+	if data.has("waterways"):
+		for waterway in data.waterways:
+			var points: Variant = waterway.get("points", PackedVector2Array())
+			if points.size() > 1:
+				draw_polyline(points, Color(0.667, 0.827, 0.875), 2.0)
 
 
 func _draw_grass(empty_vec2_array: PackedVector2Array) -> void:

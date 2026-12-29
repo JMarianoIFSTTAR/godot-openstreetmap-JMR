@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.25, 0.28, 0.32, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="2"]
+albedo_color = Color(0.12, 0.45, 0.28, 1)
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="3"]
+top_radius = 0.06
+bottom_radius = 0.08
+height = 1.8
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="4"]
+size = Vector3(0.75, 0.45, 0.08)
+
+[node name="RailwayHalt" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("3")
+surface_material_override/0 = SubResource("1")
+
+[node name="Sign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.08)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("2")

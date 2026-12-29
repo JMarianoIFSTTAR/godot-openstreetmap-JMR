@@ -10,9 +10,9 @@ The demos mount (approximately, they differ slightly):
 
 | Demo | map_objects |
 |---|---|
-| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects), railways, platforms, catenary masts |
-| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts |
-| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts |
+| simple | buildings, ground, trees (multi_mesh), fountain (objects), roads, road_sides, grass, water, parking, sport (zones), stones (details), traffic lights, bus stops, street lamps, benches (objects), railways, platforms, catenary masts, waterways |
+| car | buildings, ground, trees, fountain, post_boxes, grass (details), traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts, waterways |
+| third_person | buildings, ground, trees (multi_mesh), fountain, post_boxes, roads, road_sides, grass, water, traffic lights, bus stops, street lamps, benches, collider, railways, platforms, catenary masts, waterways |
 
 ## Ground (splatmap texture)
 
@@ -105,8 +105,10 @@ simple, car, and third-person demos.
 
 **Railway infrastructure points** are loaded separately as
 `data.railway_stations`, `data.railway_halts`, and
-`data.railway_tram_stops`. They are available to demo scenes but do not
-instantiate dedicated station or stop meshes yet. Catenary masts
+`data.railway_tram_stops`. The three demos instantiate simple dedicated
+markers through `openstreetmap_demos/simple/railway_stations.tscn`,
+`railway_halts.tscn`, and `railway_tram_stops.tscn`. These markers represent
+point features; they do not reconstruct station footprints. Catenary masts
 (`power=catenary_mast`) are stored in `data.catenary_masts` and rendered by
 `catenary_masts.gd` (scene `catenary_masts.tscn`): each position instances
 `catenary_mast.tscn` (steel mast, concrete footing, cantilever and dropper),
@@ -143,6 +145,12 @@ the per-scene `height` (0.02 in the `simple` demo). The parking surfaces
 (`amenity=parking` footprints) share the same pipeline; the `simple` demo adds
 a dedicated `parking.tscn` with a neutral concrete material, and the ground
 splatmap stamps them light grey (`draw_ground.gd`).
+
+Open `waterway=*` ways are exposed as `data.waterways` and rendered by
+`waterways_poly.gd` as flat blue ribbons. The scene exports `material`, `width`
+(default `2.0` world units) and `height` (default `0.03`); it is registered in
+all three demos. Closed water polygons continue to use `zones_poly.gd`, and
+`draw_ground.gd` also stamps the linear waterways into the ground splatmap.
 
 Sports facilities (`leisure=stadium`, `pitch`, `sports_centre`,
 `sports_hall`) are carried as `data.sport` and rendered the same way:

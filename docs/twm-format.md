@@ -5,7 +5,7 @@ Custom binary tile format produced by `osm.gen_twm()` and consumed by
 
 ```
 magic   u16 = 7938        (TWM_ID)
-version u8  = 23          (TWM_VERSION)
+version u8  = 24          (TWM_VERSION)
 ```
 
 Cache revalidation history: v11 and v12 shared the same byte layout (v12
@@ -39,7 +39,9 @@ crossing a tile is converted even when every simplified vertex lies outside it.
 v23 adds a per-road width class byte (`road_class`, derived from the OSM
 `highway` value: 0 normal, 1 major motorway/trunk, 2 primary, 3 minor
 service/living_street/pedestrian) so the renderer can apply per-class width
-multipliers (1.0 / 1.5 / 1.25 / 0.5).
+multipliers (1.0 / 1.5 / 1.25 / 0.5). v24 appends a linear waterway section
+after the general point lists: open `waterway=*` ways are stored as polylines,
+while closed waterway polygons remain in the existing `water` section.
 
 All integers are little-endian, written with `FileAccess.store_*`; all
 coordinates are `f32` pairs `(x, y)` in **tile-local world units** (x east,
@@ -107,6 +109,8 @@ u16  street_lamps_count
   then count × (x, y)
 u16  benches_count
   then count × (x, y)
+u16  waterway_count
+  per waterway: u16 node_count, then node_count × (x, y)
 ```
 
 ## Reading side
@@ -139,6 +143,7 @@ data.catenary_masts
 data.trees / data.traffic_lights / data.postboxes / data.fountains /
 data.bus_stops / data.street_lamps / data.benches
                      # PackedVector2Array of positions
+data.waterways       # [ { points: PackedVector2Array } ] open waterway polylines
 ```
 
 If `TWM_ID` or `TWM_VERSION` does not match, the file is treated as stale:

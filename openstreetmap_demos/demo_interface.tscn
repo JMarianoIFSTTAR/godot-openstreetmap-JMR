@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://bwn11q77t1244"]
+[gd_scene load_steps=3 format=3 uid="uid://bwn11q77t1244"]
 
 [ext_resource type="Script" path="res://openstreetmap_demos/demo_interface.gd" id="1"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/compass.tscn" id="2"]
 
 [node name="UserInterface" type="CanvasLayer"]
 script = ExtResource("1")
@@ -20,11 +21,15 @@ offset_bottom = 48.0
 text = "Restart"
 
 [node name="FPS" type="Label" parent="."]
+anchor_right = 1.0
 offset_left = 16.0
 offset_top = 56.0
-offset_right = 640.0
+offset_right = -160.0
 offset_bottom = 80.0
 text = "xxxx FPS"
+text_overrun_behavior = 3
+
+[node name="Compass" parent="." instance=ExtResource("2")]
 
 [connection signal="pressed" from="BackToMenu" to="." method="_on_BackToMenu_pressed"]
 [connection signal="pressed" from="Restart" to="." method="_on_restart_pressed"]

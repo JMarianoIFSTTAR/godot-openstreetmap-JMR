@@ -2,8 +2,8 @@
 ## simple/test.tscn, and third_person/test.tscn all use this script.
 ## Handles ground click events (moving the camera and recentering the
 ## map) and provides a teleport function that repositions the map grid
-## for given geographic coordinates. _ready() hard-codes an initial
-## teleport to Valenciennes, France (50.3579317, 3.5234846).
+## for given geographic coordinates. _ready() applies the location currently
+## displayed by UserInterface/Locations.
 extends Node3D
 
 @onready var camera = get_node_or_null("Camera")
@@ -17,7 +17,11 @@ var y = null
 var event_timestamp = 0
 
 func _ready():
-	teleport(50.3579317, 3.5234846)
+	var locations = get_node_or_null("UserInterface/Locations")
+	if locations != null:
+		var lat := float(locations.get_node("Latitude").text)
+		var lon := float(locations.get_node("Longitude").text)
+		teleport(lat, lon)
 
 func _on_Ground_input_event(_c, event, click_pos, _click_normal, _shape_idx):
 	if event is InputEventMouseButton:

@@ -8,14 +8,14 @@
 extends Node3D
 
 ## Which object category to render. Maps to keys in the tile data dictionary.
-@export_enum("Trees", "Traffic lights", "Postboxes", "Fountains", "Bus stops", "Street lamps", "Benches") var object_type: int = 0
+@export_enum("Trees", "Traffic lights", "Postboxes", "Fountains", "Bus stops", "Street lamps", "Benches", "Railway stations", "Railway halts", "Railway tram stops") var object_type: int = 0
 ## Scenes to instantiate; must be nonempty. Each entry is a PackedScene, selected
 ## by `int(x + y) % scenes.size()` rather than round-robin.
 @export var scenes : Array = []
 
 var objects := []
 
-const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches" ]
+const OBJECT_NAMES = [ "trees", "traffic_lights", "postboxes", "fountains", "bus_stops", "street_lamps", "benches", "railway_stations", "railway_halts", "railway_tram_stops" ]
 
 func _ready():
 	for i in range(scenes.size()):

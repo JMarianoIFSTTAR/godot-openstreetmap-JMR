@@ -9,7 +9,7 @@ const ZOOM = 16
 const TILE_SIZE = 256 * 156412.0 / (1 << ZOOM)
 
 const TWM_ID      = 7938
-const TWM_VERSION = 23
+const TWM_VERSION = 24
 const ROAD_TYPE_NORMAL = 0
 const ROAD_TYPE_CYCLEWAY = 1
 const ROAD_TYPE_CYCLE_LANE = 2
@@ -172,6 +172,7 @@ static func gen_twm(in_file, out_file, x, y):
 	var houses := [ ]
 	var grasslands := [ ]
 	var water := [ ]
+	var waterways := [ ]
 	var parkings := [ ]
 	var sports := [ ]
 	var roads := [ ]
@@ -305,6 +306,8 @@ static func gen_twm(in_file, out_file, x, y):
 				elif (k == "natural" && v == "water") || k == "waterway" || k == "water":
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "water"
+					if k == "waterway":
+						stack[stack_size-2].waterway = v
 				elif k == "amenity" && v == "parking":
 					if stack[stack_size-2].get("type", "none") != "building":
 						stack[stack_size-2].type = "parking"
@@ -350,6 +353,9 @@ static func gen_twm(in_file, out_file, x, y):
 			if stack.back().name == "way":
 				var way_nodes: Variant = stack.back().nodes
 				var way_type: String = stack.back().type
+				if way_type == "water" && stack.back().has("waterway"):
+					if way_nodes.size() >= 2 && way_nodes.front() != way_nodes.back():
+						way_type = "waterway"
 				# Keep the (processed) geometry for multipolygon relations.
 				if way_nodes.size() >= 2:
 					way_points[stack.back().id] = way_nodes
@@ -367,6 +373,9 @@ static func gen_twm(in_file, out_file, x, y):
 						grasslands.append(grassland_nodes)
 					else:
 						push_warning("tile "+str(x)+"_"+str(y)+": grassland polygon has problems")
+				elif way_type == "waterway":
+					if polyline_crosses_rect(way_nodes, rect):
+						waterways.append({ nodes = way_nodes })
 				elif way_type == "water":
 					var water_nodes: Variant = stack.back().nodes
 					if water_nodes.front() == water_nodes.back():
@@ -535,6 +544,12 @@ static func gen_twm(in_file, out_file, x, y):
 	store_list(out, bus_stops)
 	store_list(out, street_lamps)
 	store_list(out, benches)
+	out.store_16(waterways.size())
+	for waterway in waterways:
+		out.store_16(waterway.nodes.size())
+		for v in waterway.nodes:
+			out.store_float(v.x)
+			out.store_float(v.y)
 	out.close()
 	return true
 

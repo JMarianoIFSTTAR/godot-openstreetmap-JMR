@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/openstreetmap/waterways_poly.gd" id="1"]
+[ext_resource type="Material" path="res://addons/openstreetmap/materials/waterway_material.tres" id="2"]
+
+[node name="Waterways" type="MeshInstance3D"]
+cast_shadow = 0
+script = ExtResource("1")
+material = ExtResource("2")
+width = 2.0
+height = 0.03

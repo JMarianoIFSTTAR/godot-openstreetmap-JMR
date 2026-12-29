@@ -134,6 +134,53 @@ func _convert(input_path: String, output_path: String):
 	return osm.gen_twm(input_path, output_path, TILE_X, TILE_Y)
 
 
+func _skip_points(file: FileAccess) -> void:
+	var count := file.get_16()
+	for i in range(count):
+		file.get_float()
+		file.get_float()
+
+
+func _skip_rings(file: FileAccess) -> void:
+	var count := file.get_16()
+	for i in range(count):
+		_skip_points(file)
+
+
+## Skips all sections preceding the appended waterways section and returns
+## the number of polygon water records encountered along the way.
+func _skip_to_waterways(file: FileAccess) -> int:
+	var building_count := file.get_16()
+	for i in range(building_count):
+		file.get_8()
+		_skip_points(file)
+		var hole_count := file.get_8()
+		for h in range(hole_count):
+			_skip_points(file)
+	_skip_rings(file) # grassland
+	var water_count := file.get_16()
+	for i in range(water_count):
+		_skip_points(file)
+	_skip_rings(file) # parking
+	var sport_count := file.get_16()
+	for i in range(sport_count):
+		file.get_8()
+		_skip_points(file)
+	var road_count := file.get_16()
+	for i in range(road_count):
+		for b in range(4):
+			file.get_8()
+		_skip_points(file)
+	var railway_count := file.get_16()
+	for i in range(railway_count):
+		file.get_8()
+		_skip_points(file)
+	_skip_rings(file) # platforms
+	for i in range(11): # railway infrastructure and general point lists
+		_skip_points(file)
+	return water_count
+
+
 func test_gen_twm_converts_building_fixture() -> void:
 	var input = _write_fixture("building.osm", BUILDING_FIXTURE)
 	var output = input.get_base_dir() + "/building.twm"
@@ -649,7 +696,56 @@ func test_gen_twm_skips_ways_with_insufficient_geometry() -> void:
 		return
 	assert_int(file.get_16()).is_equal(osm.TWM_ID)
 	assert_int(file.get_8()).is_equal(osm.TWM_VERSION)
-	for i in range(19):
+	for i in range(20):
 		assert_int(file.get_16()).is_equal(0)
+	assert_int(file.get_position()).is_equal(file.get_length())
+	file.close()
+
+
+const WATERWAY_FIXTURE = """
+<osm>
+  <node id='1' lon='0.0001' lat='-0.0001'/>
+  <node id='2' lon='0.0002' lat='-0.00015'/>
+  <node id='3' lon='0.0003' lat='-0.0001'/>
+  <node id='4' lon='0.0001' lat='-0.0002'/>
+  <node id='5' lon='0.0003' lat='-0.0002'/>
+  <node id='6' lon='0.0002' lat='-0.0003'/>
+  <way id='10'>
+    <nd ref='1'/><nd ref='2'/><nd ref='3'/>
+    <tag k='waterway' v='stream'/>
+  </way>
+  <way id='11'>
+    <nd ref='4'/><nd ref='5'/><nd ref='6'/><nd ref='4'/>
+    <tag k='waterway' v='river'/>
+  </way>
+  <way id='12'>
+    <nd ref='1'/><nd ref='2'/>
+    <tag k='natural' v='water'/>
+  </way>
+</osm>
+"""
+
+
+func test_gen_twm_converts_open_waterways_and_preserves_closed_water() -> void:
+	var input = _write_fixture("waterways.osm", WATERWAY_FIXTURE)
+	var output = input.get_base_dir() + "/waterways.twm"
+	assert_bool(_convert(input, output)).is_true()
+
+	var file = FileAccess.open(output, FileAccess.READ)
+	assert_bool(file != null).is_true()
+	if file == null:
+		return
+	assert_int(file.get_16()).is_equal(osm.TWM_ID)
+	assert_int(file.get_8()).is_equal(osm.TWM_VERSION)
+	var water_count := _skip_to_waterways(file)
+	assert_int(water_count).is_equal(1) # The closed river remains a polygon.
+	assert_int(file.get_16()).is_equal(1) # One open waterway; open natural=water is skipped.
+	var point_count := file.get_16()
+	assert_int(point_count).is_equal(3)
+	var line := PackedVector2Array()
+	for i in range(point_count):
+		line.append(Vector2(file.get_float(), file.get_float()))
+	assert_bool(line[0].x < line[1].x).is_true()
+	assert_bool(line[1].x < line[2].x).is_true()
 	assert_int(file.get_position()).is_equal(file.get_length())
 	file.close()

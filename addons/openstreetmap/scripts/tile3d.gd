@@ -182,7 +182,8 @@ func finish_update(success: bool, twm_file_name: String, osm_file_name: String) 
 ## railway polylines with inline railway class IDs; railway platform polygons;
 ## railway stations, halts, tram stops, and catenary masts; then point lists
 ## for trees, traffic lights, postboxes, fountains, bus stops, street lamps,
-## and benches. Loaded sport polygons and surface IDs are exposed
+## and benches; linear waterway polylines are appended after those lists.
+## Loaded sport polygons and surface IDs are exposed
 ## as parallel `data.sport` and `data.sport_surface` arrays. Coordinates are
 ## tile-local world-unit Vector2 values (X east, Y south). Road width is
 ## `SPLAT_SIZE * lanes / 128`; each road also carries a type and parking-aisle
@@ -345,6 +346,16 @@ func load_twm(twm_file_name, osm_file_name):
 			var oy := file.get_float()
 			positions_list.append(Vector2(ox, oy))
 		data[object_type] = positions_list
+	# Read linear waterways appended in TWM v24.
+	data.waterways = []
+	var waterways_count := file.get_16()
+	for i in range(waterways_count):
+		var line := PackedVector2Array()
+		var point_count := file.get_16()
+		for j in range(point_count):
+			line.append(Vector2(file.get_float(), file.get_float()))
+		if line.size() > 1:
+			data.waterways.append({ points = line })
 	for c in get_children():
 		if c.has_method("update_data"):
 			c.update_data(data)

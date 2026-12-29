@@ -156,6 +156,7 @@ they produce the intended result.
 | `ground.tscn` | Tile-sized ground plane and generated splatmap. | Assign a surface material. `use_splatmap` must be enabled to receive the generated texture. |
 | `roads_poly.tscn` | Road ribbons and optional parking aisles. | Assign `material`; configure lane width, border, height, and optional aisle material/scale. |
 | `railways_poly.tscn` | Railway ballast beds and twin rails. | Assign `material` (rails) and `ballast_material`; gauge and ballast widths are in metres and scale with tile latitude. |
+| `waterways_poly.tscn` | Linear waterway ribbons. | Assign `material`; configure `width` and `height`. Consumes `data.waterways`. |
 | `platforms_poly.tscn` | Raised transit platform slabs. | Assign `material`; adjust `platform_height_m` and `minimum_platform_height`. |
 | `catenary_masts.tscn` | Solid catenary masts with cantilevers aimed at the nearest railway. | Assign `mast_scene` (defaults to `catenary_mast.tscn`); the scene scales with tile latitude and provides its own collision. |
 | `zones_poly.tscn` | Grass, water, parking, and sports polygons. | Use one configured instance per zone; assign material and height. Sport surfaces can use `surface_materials`. |
@@ -190,7 +191,7 @@ func set_center(offset: Vector2) -> void:
     pass
 ```
 
-The data dictionary contains `buildings`, `grass`, `water`, `parking`, `sport`,
+The data dictionary contains `buildings`, `grass`, `water`, `waterways`, `parking`, `sport`,
 `sport_surface`, `roads`, `railways`, `platforms`, `railway_stations`,
 `railway_halts`, `railway_tram_stops`, `catenary_masts`, `trees`,
 `traffic_lights`, `postboxes`, `fountains`, `bus_stops`, `street_lamps`, and

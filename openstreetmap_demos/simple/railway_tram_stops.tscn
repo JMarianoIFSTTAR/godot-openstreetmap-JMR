@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/openstreetmap/objects.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://openstreetmap_demos/simple/objects/railway_tram_stop.tscn" id="2"]
+
+[node name="RailwayTramStops" instance=ExtResource("1")]
+object_type = 9
+scenes = [ExtResource("2")]
